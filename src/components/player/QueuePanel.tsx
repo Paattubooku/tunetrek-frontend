@@ -57,7 +57,7 @@ export function QueuePanel() {
                 <>
                   <p className="px-2 pt-2 pb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Now playing</p>
                   <div className="flex items-center gap-3 rounded-xl bg-primary/10 p-2">
-                    <Artwork image={song.image} size="small" rounded="rounded-lg" className="size-11" />
+                    <Artwork image={song.image} eager size="small" rounded="rounded-lg" className="size-11" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-primary">{song.title}</p>
                       <p className="truncate text-sm text-muted-foreground">{artistNames(song)}</p>

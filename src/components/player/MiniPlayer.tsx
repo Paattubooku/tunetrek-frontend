@@ -58,7 +58,7 @@ export function MiniPlayer() {
           >
             {!open && (
               <motion.div layoutId="np-art" className="size-11 shrink-0">
-                <Artwork image={song.image} size="medium" rounded="rounded-lg" className="size-11" />
+                <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-11" />
               </motion.div>
             )}
             {open && <div className="size-11 shrink-0" />}
@@ -79,7 +79,7 @@ export function MiniPlayer() {
               <button type="button" onClick={() => setNowPlaying(true)} aria-label="Open now playing" className="group relative size-14 shrink-0">
                 {!open && (
                   <motion.div layoutId="np-art" className="size-14">
-                    <Artwork image={song.image} size="medium" rounded="rounded-lg" className="size-14 shadow-lg" />
+                    <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-14 shadow-lg" />
                   </motion.div>
                 )}
                 <span className="absolute inset-0 grid place-items-center rounded-lg bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
