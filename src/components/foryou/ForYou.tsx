@@ -43,7 +43,7 @@ export function ForYou() {
         </motion.section>
       ) : (
         !!d.mixes.length && (
-          <motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }}>
+          <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5, ease: "easeOut" }}>
             <RevealText text="Made for you" className="font-display text-xl font-bold tracking-tight sm:text-2xl" />
             <p className="mb-3 text-sm text-muted-foreground">Mixes from what you play, updated daily</p>
             <HRow label="Made for you">

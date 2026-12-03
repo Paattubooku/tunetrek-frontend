@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { HRow } from "./HRow";
 import { MediaCard, MediaCardSkeleton } from "./MediaCard";
 import { RevealText } from "@/components/motion/RevealText";
+import { REVEAL_DURATION, REVEAL_EASE } from "@/components/motion/use-stagger-reveal";
 
 /** Same card widths as the Radio rows, so every horizontal row in the app feels alike. */
 const slide = "w-[40%] shrink-0 snap-start sm:w-[28%] md:w-[22%] lg:w-[17%] xl:w-[14.5%]";
@@ -16,7 +17,7 @@ const slide = "w-[40%] shrink-0 snap-start sm:w-[28%] md:w-[22%] lg:w-[17%] xl:w
 export function Shelf({ title, subtitle, items, action, loading }: { title: string; subtitle?: string; items?: Card[]; action?: React.ReactNode; loading?: boolean }) {
   if (!loading && !items?.length) return null;
   return (
-    <motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.4, ease: "easeOut" }}>
+    <section>
       <div className="mb-3 flex items-end justify-between gap-4">
         <div className="min-w-0">
           <RevealText text={title} className="truncate font-display text-xl font-bold tracking-tight sm:text-2xl" />
@@ -41,7 +42,7 @@ export function Shelf({ title, subtitle, items, action, loading }: { title: stri
           ))}
         </HRow>
       )}
-    </motion.section>
+    </section>
   );
 }
 
@@ -53,10 +54,10 @@ export function CardGrid({ items, className }: { items: Card[]; className?: stri
       {items.map((it, i) => (
         <motion.div
           key={`${it.type}-${it.id}-${i}`}
-          initial={{ opacity: 0, y: 28, scale: 0.94 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-          transition={{ type: "spring", stiffness: 170, damping: 22, mass: 0.9, delay: (i % 6) * 0.06 }}
+          transition={{ duration: REVEAL_DURATION, ease: REVEAL_EASE, delay: (i % 6) * 0.07 }}
         >
           <MediaCard item={it} />
         </motion.div>
