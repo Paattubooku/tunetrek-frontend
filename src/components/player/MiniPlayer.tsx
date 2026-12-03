@@ -4,14 +4,16 @@ import { Link } from "react-router";
 import { Artwork } from "@/components/media/Artwork";
 import { LikeButton } from "@/components/media/LikeButton";
 import { useArtColor } from "@/hooks/use-art-color";
-import { img } from "@/lib/api/types";
+import { artistNames, img } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { current, usePlayer } from "@/stores/player";
 import { NextButton, PlayPause, PrevButton, QueueButton, RepeatButton, SeekBar, ShuffleButton, VolumeControl } from "./controls";
 
-function Artists({ className }: { className?: string }) {
+function Artists({ className, plain }: { className?: string; plain?: boolean }) {
   const song = usePlayer(current);
   if (!song) return null;
+  // On mobile the whole bar opens the player, so names must not be separate tap targets.
+  if (plain) return <p className={cn("truncate text-sm text-muted-foreground", className)}>{artistNames(song)}</p>;
   return (
     <p className={cn("truncate text-sm text-muted-foreground", className)}>
       {song.artists.slice(0, 3).map((a, i) => (
@@ -62,7 +64,7 @@ export function MiniPlayer() {
             {open && <div className="size-11 shrink-0" />}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{song.title}</p>
-              <Artists className="text-xs" />
+              <Artists plain className="text-xs text-foreground/70" />
             </div>
             <LikeButton item={song} />
             <PlayPause size="sm" />
