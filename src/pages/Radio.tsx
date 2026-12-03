@@ -69,7 +69,7 @@ function ArtistStation() {
   const languages = useLanguages();
   const res = useInfiniteQuery(searchKindQuery("artists", dq));
   const artists = (res.data?.pages[0]?.items ?? []).slice(0, 8);
-  const start = (c: Card) => void playStation({ type: "artist", name: cardTitle(c), artistId: c.id, ...(languages[0] ? { lang: languages[0] } : {}) }, { id: `artist:${c.id}`, title: cardTitle(c) });
+  const start = (c: Card) => void playStation({ type: "artist", name: cardTitle(c), artistId: c.id, ...(languages.length ? { lang: languages.join(",") } : {}) }, { id: `artist:${c.id}`, title: cardTitle(c) });
   return (
     <section>
       <SectionTitle>Start an artist station</SectionTitle>
