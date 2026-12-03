@@ -1,4 +1,5 @@
 import { GripVerticalIcon, Trash2Icon, XIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -9,7 +10,7 @@ import { Artwork } from "@/components/media/Artwork";
 import { EqBars } from "@/components/media/EqBars";
 import { Button } from "@/components/ui/button";
 import { artistNames, type Song } from "@/lib/api/types";
-import { formatDuration } from "@/lib/utils";
+import { cn, formatDuration } from "@/lib/utils";
 import { useBackToClose } from "@/hooks/use-back-to-close";
 import { current, usePlayer } from "@/stores/player";
 
@@ -133,21 +134,103 @@ export function QueuePanel() {
   );
 }
 
-/** One draggable queue row. Only the grip starts a drag, so touch scrolling the list still works. */
+const LONG_PRESS_MS = 380;
+const MOVE_TOLERANCE = 8;
+
+/**
+ * One draggable queue row. Two ways to reorder: the grip drags straight away, and a long press
+ * anywhere on the row picks it up. A quick swipe still scrolls the list and a tap still plays.
+ */
 function QueueRow({ song: s, position }: { song: Song; position: number }) {
   const controls = useDragControls();
+  const ref = useRef<HTMLLIElement>(null);
+  const [lifted, setLifted] = useState(false);
+  const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const active = useRef(false);
+  const justDragged = useRef(false);
+
+  const cancelPress = () => {
+    if (press.current) clearTimeout(press.current.timer);
+    press.current = null;
+  };
+
+  // While a long-press drag is active, stop the list from scrolling under the finger.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const block = (e: TouchEvent) => {
+      if (active.current && e.cancelable) e.preventDefault();
+    };
+    el.addEventListener("touchmove", block, { passive: false });
+    return () => el.removeEventListener("touchmove", block);
+  }, []);
+  useEffect(() => cancelPress, []);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest("[data-no-press]"))
+      return;
+    const native = e.nativeEvent;
+    cancelPress();
+    press.current = {
+      x: e.clientX,
+      y: e.clientY,
+      timer: window.setTimeout(() => {
+        press.current = null;
+        active.current = true;
+        justDragged.current = true;
+        setLifted(true);
+        navigator.vibrate?.(12);
+        controls.start(native);
+      }, LONG_PRESS_MS),
+    };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const p = press.current;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > MOVE_TOLERANCE)
+      cancelPress();
+  };
+  const release = () => {
+    cancelPress();
+    if (active.current) {
+      active.current = false;
+      setLifted(false);
+    }
+  };
+
   return (
     <Reorder.Item
+      ref={ref}
       value={s}
       dragListener={false}
       dragControls={controls}
-      className="group flex items-center gap-1 rounded-xl bg-popover p-2 hover:bg-foreground/5"
-      whileDrag={{ scale: 1.02, boxShadow: "0 12px 30px rgb(0 0 0 / 0.35)" }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onDragEnd={release}
+      onContextMenu={(e) => e.preventDefault()}
+      // A long press that turned into a drag shouldn't also count as a tap on the row.
+      onClickCapture={(e) => {
+        if (justDragged.current) {
+          justDragged.current = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      className={cn(
+        "group flex items-center gap-1 rounded-xl bg-popover p-2 select-none [-webkit-touch-callout:none] hover:bg-foreground/5",
+        lifted && "relative z-10 ring-2 ring-primary/60",
+      )}
+      whileDrag={{ scale: 1.03, boxShadow: "0 12px 30px rgb(0 0 0 / 0.35)" }}
     >
       <button
         type="button"
+        data-no-press
         aria-label={`Reorder ${s.title}`}
-        onPointerDown={(e) => controls.start(e)}
+        onPointerDown={(e) => {
+          justDragged.current = false;
+          controls.start(e);
+        }}
         className="-m-1 grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-muted-foreground/60 active:cursor-grabbing"
       >
         <GripVerticalIcon className="size-4" />
@@ -155,6 +238,9 @@ function QueueRow({ song: s, position }: { song: Song; position: number }) {
       <button
         type="button"
         className="flex min-w-0 flex-1 items-center gap-3 pl-1 text-left"
+        onPointerDown={() => {
+          justDragged.current = false;
+        }}
         onClick={() => usePlayer.getState().jumpTo(position)}
         aria-label={`Play ${s.title}`}
       >
@@ -177,6 +263,7 @@ function QueueRow({ song: s, position }: { song: Song; position: number }) {
       <Button
         variant="ghost"
         size="icon-sm"
+        data-no-press
         aria-label={`Remove ${s.title} from queue`}
         className="hidden [@media(hover:hover)]:group-hover:grid [@media(hover:none)]:grid"
         onClick={() => usePlayer.getState().removeAt(position)}
