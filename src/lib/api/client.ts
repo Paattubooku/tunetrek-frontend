@@ -1,7 +1,7 @@
 import { clearSession, readSession, saveSession } from "./session";
 import type { Session } from "./types";
 
-export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "https://tunetrek-api-paattubookus-projects.vercel.app";
+export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "https://tunetrek-api.vercel.app";
 
 export class ApiError extends Error {
   constructor(

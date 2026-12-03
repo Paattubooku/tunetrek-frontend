@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "api:types": "openapi-typescript https://tunetrek-api-paattubookus-projects.vercel.app/openapi.json -o src/lib/api/schema.d.ts"
+    "api:types": "openapi-typescript https://tunetrek-api.vercel.app/openapi.json -o src/lib/api/schema.d.ts"
   },
   "engines": {
     "node": ">=20"
