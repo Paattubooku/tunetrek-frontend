@@ -1,11 +1,10 @@
-// Stream URLs from the signed-in /v1/me/stream endpoint, cached in memory and fetched in batches
-// so the next tracks in the queue are ready before they are needed.
+// Stream URLs from /v1/stream, cached in memory and fetched in batches so the next tracks in the
+// queue are ready before they are needed.
 import API_URL from '../config/api.js';
-import { getAccessToken } from '../lib/session.js';
 
 const cache = new Map(); // id -> { urls, at }
 const pending = new Map(); // id -> Promise
-const TTL = 50 * 60 * 1000; // under the API's 1 h private cache
+const TTL = 50 * 60 * 1000; // refresh before the API's 1 h cache window
 const ORDER = ['320', '160', '96'];
 
 const fresh = (id) => {
@@ -15,11 +14,7 @@ const fresh = (id) => {
 
 const fetchBatch = (ids) => {
     const p = (async () => {
-        const token = await getAccessToken();
-        if (!token) return;
-        const res = await fetch(`${API_URL}/v1/me/stream?ids=${ids.map(encodeURIComponent).join(',')}`, {
-            headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch(`${API_URL}/v1/stream?ids=${ids.map(encodeURIComponent).join(',')}`);
         if (!res.ok) return;
         const { streams } = await res.json();
         for (const s of streams) cache.set(s.id, { urls: s.urls, at: Date.now() });
