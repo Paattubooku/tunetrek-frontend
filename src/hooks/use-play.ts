@@ -1,8 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { toast } from "sonner";
-import { albumQuery, artistQuery, playlistQuery, startStation, type StationReq } from "@/lib/api/queries";
-import { type Card, cardTitle, isSong, type Song } from "@/lib/api/types";
+import { albumQuery, artistQuery, playlistQuery, startPersonalStation, startStation, type StationReq } from "@/lib/api/queries";
+import { type Card, cardTitle, type Image, isSong, type Song } from "@/lib/api/types";
+import { type RecentStation, useRecentStations } from "@/stores/recent-stations";
 import { current, usePlayer } from "@/stores/player";
 import { usePrefs } from "@/stores/prefs";
 import { stationFor } from "@/lib/radio";
@@ -63,7 +64,9 @@ export function usePlayCard() {
   );
 }
 
-export async function playStation(req: StationReq, meta: { id: string; title: string }, keepCurrentId?: string) {
+type StationMeta = { id: string; title: string; image?: Image; color?: string };
+
+export async function playStation(req: StationReq, meta: StationMeta, keepCurrentId?: string) {
   const t = toast.loading(`Tuning in to ${meta.title}…`);
   try {
     const { stationId, songs } = await startStation(req);
@@ -78,9 +81,29 @@ export async function playStation(req: StationReq, meta: { id: string; title: st
     if (keepCurrentId && current(p)?.id === keepCurrentId) p.startRadioAfterCurrent(songs, source, stationId);
     else p.playList(songs, 0, source, stationId);
     toast.success(`${meta.title} radio`, { id: t, description: "Endless songs, picked for you." });
+    useRecentStations.getState().remember({ ...meta, image: meta.image ?? songs[0]?.image, target: { kind: "saavn", req } });
   } catch {
     toast.error("That station isn't available right now", { id: t });
   }
 }
+
+/** My Radio and Discovery Radio: endless stations built from the listener's own taste. */
+export async function playPersonal(mode: "mine" | "discovery", meta: StationMeta) {
+  const t = toast.loading(`Tuning in to ${meta.title}…`);
+  try {
+    const { stationId, songs } = await startPersonalStation(mode);
+    if (!songs.length) throw new Error("empty");
+    usePlayer.getState().playList(songs, 0, { kind: "radio", id: meta.id, title: meta.title }, stationId);
+    usePlayer.setState({ radioMode: mode });
+    toast.success(meta.title, { id: t, description: mode === "discovery" ? "Only songs you haven't played yet." : "Your favourites and songs like them." });
+    useRecentStations.getState().remember({ ...meta, image: meta.image ?? songs[0]?.image, target: { kind: "personal", mode } });
+  } catch {
+    toast.error("That station isn't available right now", { id: t });
+  }
+}
+
+/** Start a station again from the "Recently played" row. */
+export const replayStation = (s: RecentStation) =>
+  s.target.kind === "personal" ? playPersonal(s.target.mode, s) : playStation(s.target.req, s);
 
 export const songRadio = (s: Song) => playStation({ type: "song", songId: s.id }, { id: `song:${s.id}`, title: s.title }, s.id);

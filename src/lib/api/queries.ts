@@ -19,6 +19,7 @@ import type {
   Card,
   Favorite,
   Home,
+  Image,
   ItemType,
   MyPlaylist,
   Paged,
@@ -218,6 +219,37 @@ export const stationSongs = (stationId: string, limit = 20) =>
   api<{ stationId: string; songs: Song[] }>(
     `/v1/radio/${encodeURIComponent(stationId)}/songs${qs({ limit, next: 1 })}`,
   );
+
+export type RadioMode = "mine" | "discovery" | "station";
+export type StationCategory = "moods" | "decades" | "artists" | "devotional" | "kids";
+export type DirectoryStation = {
+  id: string;
+  kind: "featured" | "artist";
+  name: string;
+  lang: string;
+  description: string;
+  color: string;
+  image: Image;
+  category: StationCategory;
+};
+export type StationShelf = { key: StationCategory; title: string; stations: DirectoryStation[] };
+export const radioBrowseQuery = (languages: string[]) =>
+  queryOptions({
+    queryKey: ["radio", "browse", languages],
+    queryFn: () => api<{ shelves: StationShelf[] }>(`/v1/radio/browse${qs({ lang: lang(languages) })}`),
+    staleTime: 60 * MIN,
+  });
+export type PersonalStation = { id: "mine" | "discovery"; title: string; subtitle: string; covers: Image[] };
+export type MyRadio = { coldStart: boolean; stations: PersonalStation[]; artists: { id: string; name: string; image: Image }[]; languages: string[] };
+export const myRadioQuery = queryOptions({
+  queryKey: ["me", "radio"],
+  queryFn: () => api<MyRadio>("/v1/me/radio", { auth: true }),
+  staleTime: 15 * MIN,
+});
+export const startPersonalStation = (mode: "mine" | "discovery") =>
+  api<{ stationId: string; songs: Song[] }>("/v1/me/radio/stations", { method: "POST", body: { mode }, auth: true });
+export const nextStationSongs = (body: { stationId: string; mode: RadioMode; exclude: string[]; skipped: string[]; limit?: number }) =>
+  api<{ stationId: string; songs: Song[] }>("/v1/me/radio/next", { method: "POST", body, auth: true });
 
 // ---------- auth ----------
 export async function login(identifier: string, password: string) {
