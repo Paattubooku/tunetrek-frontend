@@ -1,35 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <!-- PWA Manifest -->
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
-    
-    <!-- Theme Color for Mobile Browsers -->
-    <meta name="theme-color" content="#8b5cf6" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1e1e" />
-    
-    <!-- Apple Touch Icon -->
-    <link rel="apple-touch-icon" href="/favicon.png" />
-    
-    <!-- iOS Meta Tags for Web App -->
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0b10" />
+    <meta name="description" content="TuneTrek: music that knows your city." />
+    <link rel="preconnect" href="https://tunetrek-api.vercel.app" crossorigin />
+    <link rel="preconnect" href="https://c.saavncdn.com" />
     <meta name="apple-mobile-web-app-title" content="TuneTrek" />
-    
-    <!-- Description -->
-    <meta name="description" content="Your ultimate music streaming companion - Stream, discover, and enjoy unlimited music" />
-    
+    <meta name="application-name" content="TuneTrek" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TuneTrek" />
+    <meta property="og:title" content="TuneTrek" />
+    <meta property="og:description" content="Music that knows your city." />
+    <meta
+      property="og:image"
+      content="https://tunetrek-frontend.vercel.app/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:image"
+      content="https://tunetrek-frontend.vercel.app/og-image.png"
+    />
     <title>TuneTrek</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
