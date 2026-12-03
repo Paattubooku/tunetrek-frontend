@@ -17,7 +17,14 @@ function wrap(ui: React.ReactNode) {
 }
 
 describe("TrackList", () => {
-  beforeEach(() => usePlayer.setState({ queue: [], index: 0, isPlaying: false, shuffle: false }));
+  beforeEach(() =>
+    usePlayer.setState({
+      queue: [],
+      index: 0,
+      isPlaying: false,
+      shuffle: false,
+    }),
+  );
 
   it("renders tracks and plays the clicked one with the whole list queued", () => {
     const songs = [song("a"), song("b"), song("c")];
@@ -36,5 +43,18 @@ describe("TrackList", () => {
     wrap(<TrackList songs={songs} />);
     fireEvent.click(screen.getByRole("button", { name: "Pause Song a" }));
     expect(usePlayer.getState().isPlaying).toBe(false);
+  });
+
+  it("plays a song when its row or title is tapped, but not when an artist link is", () => {
+    const songs = [song("a"), song("b")];
+    wrap(<TrackList songs={songs} />);
+    fireEvent.click(screen.getByText("Song b"));
+    expect(current(usePlayer.getState())?.id).toBe("b");
+    expect(usePlayer.getState().isPlaying).toBe(true);
+    fireEvent.click(screen.getByText("Song b"));
+    expect(usePlayer.getState().isPlaying).toBe(true);
+    const artist = screen.getAllByRole("link")[0];
+    if (artist) fireEvent.click(artist);
+    expect(current(usePlayer.getState())?.id).toBe("b");
   });
 });

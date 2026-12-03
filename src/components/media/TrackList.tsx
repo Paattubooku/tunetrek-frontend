@@ -23,7 +23,16 @@ type Props = {
 };
 
 /** Responsive track table: number/eq · art · title/artists · album · plays · like · time · menu. */
-export function TrackList({ songs, source, showArt = true, showAlbum = false, showPlays = false, numbered = true, onRemove, className }: Props) {
+export function TrackList({
+  songs,
+  source,
+  showArt = true,
+  showAlbum = false,
+  showPlays = false,
+  numbered = true,
+  onRemove,
+  className,
+}: Props) {
   const playingId = usePlayer((s) => s.queue[s.index]?.id);
   const isPlaying = usePlayer((s) => s.isPlaying);
   const play = (i: number) => {
@@ -31,12 +40,28 @@ export function TrackList({ songs, source, showArt = true, showAlbum = false, sh
     if (songs[i]?.id === playingId) return p.toggle();
     p.playList(songs, i, source);
   };
+  // Tapping anywhere on a row plays it; links, buttons and the song menu keep their own job.
+  const rowTap = (e: React.MouseEvent, i: number) => {
+    if (
+      (e.target as HTMLElement).closest(
+        "a,button,input,[role=menu],[role=menuitem],[role=dialog]",
+      )
+    )
+      return;
+    if (songs[i]?.id === playingId) {
+      if (!usePlayer.getState().isPlaying) usePlayer.getState().toggle();
+      return;
+    }
+    play(i);
+  };
   return (
     <div role="list" className={cn("-mx-3 flex flex-col", className)}>
       <div className="mb-1 hidden grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b px-3 pb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase md:grid md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]">
         <span className="text-center">#</span>
         <span>Title</span>
-        <span className={cn(!showAlbum && !showPlays && "invisible")}>{showAlbum ? "Album" : showPlays ? "Plays" : ""}</span>
+        <span className={cn(!showAlbum && !showPlays && "invisible")}>
+          {showAlbum ? "Album" : showPlays ? "Plays" : ""}
+        </span>
         <span className="flex justify-end pr-10">
           <ClockIcon className="size-4" />
         </span>
@@ -50,51 +75,102 @@ export function TrackList({ songs, source, showArt = true, showAlbum = false, sh
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, delay: Math.min(i, 12) * 0.025 }}
-            onDoubleClick={() => play(i)}
+            onClick={(e) => rowTap(e, i)}
             className={cn(
-              "group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-foreground/5 md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]",
+              "group grid cursor-pointer select-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-foreground/5 md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]",
               active && "bg-primary/10 hover:bg-primary/15",
             )}
           >
-            <button type="button" onClick={() => play(i)} aria-label={active && isPlaying ? `Pause ${s.title}` : `Play ${s.title}`} className="relative grid size-10 place-items-center">
+            <button
+              type="button"
+              onClick={() => play(i)}
+              aria-label={
+                active && isPlaying ? `Pause ${s.title}` : `Play ${s.title}`
+              }
+              className="relative grid size-10 place-items-center"
+            >
               {showArt ? (
                 <>
-                  <Artwork image={s.image} size="small" rounded="rounded-lg" className="size-10" />
-                  <span className={cn("absolute inset-0 grid place-items-center rounded-lg bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100", active && "opacity-100")}>
-                    {active ? <EqBars playing={isPlaying} /> : <PlayIcon className="size-4 fill-current" />}
+                  <Artwork
+                    image={s.image}
+                    size="small"
+                    rounded="rounded-lg"
+                    className="size-10"
+                  />
+                  <span
+                    className={cn(
+                      "absolute inset-0 grid place-items-center rounded-lg bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100",
+                      active && "opacity-100",
+                    )}
+                  >
+                    {active ? (
+                      <EqBars playing={isPlaying} />
+                    ) : (
+                      <PlayIcon className="size-4 fill-current" />
+                    )}
                   </span>
                 </>
               ) : (
                 <>
-                  <span className={cn("text-sm tabular-nums text-muted-foreground group-hover:hidden", active && "hidden")}>{numbered ? i + 1 : "•"}</span>
-                  <span className={cn("hidden group-hover:block", active && "block")}>
-                    {active ? <EqBars playing={isPlaying} /> : <PlayIcon className="size-4 fill-current" />}
+                  <span
+                    className={cn(
+                      "text-sm tabular-nums text-muted-foreground group-hover:hidden",
+                      active && "hidden",
+                    )}
+                  >
+                    {numbered ? i + 1 : "•"}
+                  </span>
+                  <span
+                    className={cn(
+                      "hidden group-hover:block",
+                      active && "block",
+                    )}
+                  >
+                    {active ? (
+                      <EqBars playing={isPlaying} />
+                    ) : (
+                      <PlayIcon className="size-4 fill-current" />
+                    )}
                   </span>
                 </>
               )}
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <Link to={`/song/${s.id}`} className={cn("truncate font-medium hover:underline", active && "text-primary")}>
+                <span
+                  className={cn(
+                    "truncate font-medium",
+                    active && "text-primary",
+                  )}
+                >
                   {s.title}
-                </Link>
+                </span>
                 {s.explicit && <Badge className="shrink-0">E</Badge>}
               </div>
               <div className="truncate text-sm text-muted-foreground">
                 {s.artists.slice(0, 3).map((a, j) => (
                   <span key={a.id + j}>
                     {j > 0 && ", "}
-                    <Link to={`/artist/${a.id}`} className="hover:text-foreground hover:underline">
+                    <Link
+                      to={`/artist/${a.id}`}
+                      className="hover:text-foreground hover:underline"
+                    >
                       {a.name}
                     </Link>
                   </span>
                 ))}
-                {!s.artists.length && (s.subtitle && s.subtitle !== s.title ? s.subtitle : (s.album?.name ?? ""))}
+                {!s.artists.length &&
+                  (s.subtitle && s.subtitle !== s.title
+                    ? s.subtitle
+                    : (s.album?.name ?? ""))}
               </div>
             </div>
             <div className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">
               {showAlbum && s.album ? (
-                <Link to={`/album/${s.album.id}`} className="hover:text-foreground hover:underline">
+                <Link
+                  to={`/album/${s.album.id}`}
+                  className="hover:text-foreground hover:underline"
+                >
                   {s.album.name}
                 </Link>
               ) : showPlays && s.playCount ? (
@@ -102,9 +178,18 @@ export function TrackList({ songs, source, showArt = true, showAlbum = false, sh
               ) : null}
             </div>
             <div className="flex items-center justify-end gap-1">
-              <LikeButton item={s} size="size-4" className="opacity-0 group-hover:opacity-100 aria-pressed:opacity-100 max-md:hidden" />
-              <span className="w-10 text-right text-sm tabular-nums text-muted-foreground max-sm:hidden">{s.durationSec ? formatDuration(s.durationSec) : ""}</span>
-              <SongMenu song={s} {...(onRemove ? { onRemove: () => onRemove(s, i) } : {})} />
+              <LikeButton
+                item={s}
+                size="size-4"
+                className="opacity-0 group-hover:opacity-100 aria-pressed:opacity-100 max-md:hidden"
+              />
+              <span className="w-10 text-right text-sm tabular-nums text-muted-foreground max-sm:hidden">
+                {s.durationSec ? formatDuration(s.durationSec) : ""}
+              </span>
+              <SongMenu
+                song={s}
+                {...(onRemove ? { onRemove: () => onRemove(s, i) } : {})}
+              />
             </div>
           </motion.div>
         );
