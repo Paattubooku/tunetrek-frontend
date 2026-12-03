@@ -1,4 +1,5 @@
 import useEmblaCarousel from "embla-carousel-react";
+import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { motion } from "motion/react";
 import type * as React from "react";
@@ -7,12 +8,14 @@ import { Button } from "@/components/ui/button";
 import type { Card } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { MediaCard, MediaCardSkeleton } from "./MediaCard";
+import { RevealText } from "@/components/motion/RevealText";
 
 const slide = "min-w-0 shrink-0 grow-0 pl-3 sm:pl-4 basis-[42%] sm:basis-[30%] md:basis-[23%] lg:basis-[18.5%] xl:basis-[15.5%] 2xl:basis-[13%]";
 
 /** Horizontal, swipeable shelf (Embla) with arrow buttons that appear when there's more to see. */
 export function Shelf({ title, subtitle, items, action, loading }: { title: string; subtitle?: string; items?: Card[]; action?: React.ReactNode; loading?: boolean }) {
-  const [ref, api] = useEmblaCarousel({ align: "start", dragFree: true, containScroll: "trimSnaps", skipSnaps: true });
+  // Trackpad and shift+wheel swipes glide the shelf too; plain vertical wheel still scrolls the page.
+  const [ref, api] = useEmblaCarousel({ align: "start", dragFree: true, containScroll: "trimSnaps", skipSnaps: true, duration: 30 }, [WheelGesturesPlugin()]);
   const [canPrev, setPrev] = useState(false);
   const [canNext, setNext] = useState(false);
   const sync = useCallback(() => {
@@ -35,7 +38,7 @@ export function Shelf({ title, subtitle, items, action, loading }: { title: stri
     <motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.4, ease: "easeOut" }} className="group/shelf">
       <div className="mb-3 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="truncate font-display text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+          <RevealText text={title} className="truncate font-display text-xl font-bold tracking-tight sm:text-2xl" />
           {subtitle && <p className="truncate text-sm text-muted-foreground">{subtitle}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -50,7 +53,7 @@ export function Shelf({ title, subtitle, items, action, loading }: { title: stri
           </div>
         </div>
       </div>
-      <div className="overflow-hidden" ref={ref}>
+      <div className="overflow-hidden overscroll-x-contain" ref={ref}>
         <div className="-ml-3 flex touch-pan-y sm:-ml-4">
           {loading
             ? Array.from({ length: 7 }, (_, i) => (

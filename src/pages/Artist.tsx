@@ -16,6 +16,7 @@ import { cn, formatCount } from "@/lib/utils";
 import { usePlayer } from "@/stores/player";
 import { ErrorState, LoadMore, SectionTitle } from "./_shared";
 import { HeaderSkeleton } from "./Album";
+import { RevealText } from "@/components/motion/RevealText";
 
 export default function ArtistPage() {
   const { id = "" } = useParams();
@@ -72,9 +73,7 @@ function ArtistHero({ artist: a }: { artist: Artist }) {
             <BadgeCheckIcon className="size-5 fill-sky-500 text-white" /> Verified artist
           </p>
         )}
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-2 font-display text-5xl font-black tracking-tight text-white drop-shadow-lg sm:text-7xl lg:text-8xl">
-          {a.name}
-        </motion.h1>
+        <RevealText as="h1" onLoad delay={0.05} text={a.name} className="mt-2 font-display text-5xl font-black tracking-tight text-white drop-shadow-lg sm:text-7xl lg:text-8xl" />
         {!!a.followers && <p className="mt-3 text-sm font-medium text-white/80">{formatCount(a.followers)} followers</p>}
         <div className="mt-6 flex items-center gap-3">
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.94 }}>

@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useSignedIn } from "@/stores/auth";
 import { LANGUAGES, type Quality, type Theme, usePrefs } from "@/stores/prefs";
 import { ChangePassword } from "./auth/ChangePassword";
+import { RevealText } from "@/components/motion/RevealText";
 
 export default function Settings() {
   const p = usePrefs();
@@ -34,7 +35,7 @@ export default function Settings() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-8 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Settings</h1>
+      <RevealText as="h1" onLoad text="Settings" className="mb-8 font-display text-3xl font-extrabold tracking-tight sm:text-4xl" />
       <div className="flex flex-col gap-6">
         <Panel icon={<LanguagesIcon />} title="Music languages" desc={`Used everywhere: Home, Search, Radio and your mixes. Up to 5.${signedIn ? " Saved to your account." : ""}`}>
           <div className="flex flex-wrap gap-2">

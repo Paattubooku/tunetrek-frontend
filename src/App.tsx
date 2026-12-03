@@ -1,3 +1,5 @@
+import { MotionConfig } from "motion/react";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { lazy, Suspense, useEffect } from "react";
 import { useSyncLanguages } from "@/hooks/use-sync-languages";
 import { createBrowserRouter, RouterProvider } from "react-router";
@@ -62,9 +64,13 @@ export function App() {
     return () => mq.removeEventListener("change", on);
   }, [theme]);
   return (
-    <TooltipProvider>
-      <RouterProvider router={router} />
-      <Toaster position="top-center" theme={theme === "system" ? "system" : theme} richColors closeButton toastOptions={{ className: "!rounded-2xl !font-sans" }} />
-    </TooltipProvider>
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll>
+        <TooltipProvider>
+          <RouterProvider router={router} />
+          <Toaster position="top-center" theme={theme === "system" ? "system" : theme} richColors closeButton toastOptions={{ className: "!rounded-2xl !font-sans" }} />
+        </TooltipProvider>
+      </SmoothScroll>
+    </MotionConfig>
   );
 }

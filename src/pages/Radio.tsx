@@ -9,8 +9,8 @@ import {
   PersonalStationCard,
   RecentStationChip,
   StationTile,
-  stationRow,
 } from "@/components/radio/Stations";
+import { HRow } from "@/components/media/HRow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { useDebounced } from "@/hooks/use-debounce";
@@ -21,6 +21,7 @@ import { useSignedIn } from "@/stores/auth";
 import { usePlayer } from "@/stores/player";
 import { useRecentStations } from "@/stores/recent-stations";
 import { ErrorState, SectionTitle } from "./_shared";
+import { RevealText } from "@/components/motion/RevealText";
 
 const reveal = {
   initial: { opacity: 0, y: 16 },
@@ -59,7 +60,7 @@ function Hero() {
         transition={{ duration: 4, delay: 0.6, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
       />
       <RadioIcon className="size-10" />
-      <h1 className="mt-4 font-display text-4xl font-black tracking-tight sm:text-5xl">Radio</h1>
+      <RevealText as="h1" onLoad delay={0.1} text="Radio" className="mt-4 font-display text-4xl font-black tracking-tight sm:text-5xl" />
       <p className="mt-2 max-w-lg text-white/80">Endless music for every mood, decade and artist. Skip what you don't like and stations learn as they play.</p>
     </section>
   );
@@ -105,11 +106,11 @@ function YourStations() {
       {d.artists.length >= 2 && (
         <motion.section {...reveal}>
           <SectionTitle>Radio from your artists</SectionTitle>
-          <div className={stationRow}>
+          <HRow>
             {d.artists.map((a) => (
               <ArtistStationTile key={a.id} id={`artist:${a.id}`} name={a.name} image={a.image} {...(d.languages.length ? { lang: d.languages.join(",") } : {})} />
             ))}
-          </div>
+          </HRow>
         </motion.section>
       )}
     </>
@@ -122,11 +123,11 @@ function RecentStations() {
   return (
     <motion.section {...reveal}>
       <SectionTitle>Recently played stations</SectionTitle>
-      <div className={stationRow}>
+      <HRow>
         {stations.map((s) => (
           <RecentStationChip key={s.id} station={s} />
         ))}
-      </div>
+      </HRow>
     </motion.section>
   );
 }
@@ -160,13 +161,13 @@ function Directory() {
     <>
       {shelves.map((shelf) => (
         <motion.section key={shelf.key} {...reveal}>
-          <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{shelf.title}</h2>
+          <RevealText text={shelf.title} className="font-display text-xl font-bold tracking-tight sm:text-2xl" />
           <p className="mb-3 text-sm text-muted-foreground">{SUBTITLES[shelf.key]}</p>
-          <div className={stationRow}>
+          <HRow>
             {shelf.key === "artists"
               ? shelf.stations.map((s) => <ArtistStationTile key={s.id} id={s.id} name={s.name} image={s.image} lang={s.lang} />)
               : shelf.stations.map((s) => <StationTile key={s.id} station={s} />)}
-          </div>
+          </HRow>
         </motion.section>
       ))}
     </>

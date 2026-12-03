@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
+import { RevealText } from "@/components/motion/RevealText";
 
 export function PageSpinner() {
   return (
@@ -43,7 +44,11 @@ export function EmptyState({ icon, title, children }: { icon: React.ReactNode; t
 export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-end justify-between gap-4">
-      <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{children}</h2>
+      {typeof children === "string" ? (
+        <RevealText text={children} className="font-display text-xl font-bold tracking-tight sm:text-2xl" />
+      ) : (
+        <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{children}</h2>
+      )}
       {action}
     </div>
   );

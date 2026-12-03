@@ -1,9 +1,11 @@
 import { SparklesIcon } from "lucide-react";
 import { motion } from "motion/react";
+import { HRow } from "@/components/media/HRow";
 import { Shelf } from "@/components/media/Shelf";
 import { Skeleton } from "@/components/ui/skeleton";
 import { forYouQuery, useSignedInQuery } from "@/lib/api/queries";
 import { MixCard } from "./MixCard";
+import { RevealText } from "@/components/motion/RevealText";
 
 const slide = "w-[42%] shrink-0 snap-start sm:w-[30%] md:w-[23%] lg:w-[18.5%] xl:w-[15.5%] 2xl:w-[13%]";
 
@@ -14,7 +16,7 @@ export function ForYou() {
   if (q.isLoading)
     return (
       <section>
-        <h2 className="mb-3 font-display text-xl font-bold tracking-tight sm:text-2xl">Made for you</h2>
+        <RevealText text="Made for you" className="mb-3 font-display text-xl font-bold tracking-tight sm:text-2xl" />
         <div className="flex gap-3 overflow-hidden sm:gap-4">
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className={slide}>
@@ -42,15 +44,15 @@ export function ForYou() {
       ) : (
         !!d.mixes.length && (
           <motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }}>
-            <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">Made for you</h2>
+            <RevealText text="Made for you" className="font-display text-xl font-bold tracking-tight sm:text-2xl" />
             <p className="mb-3 text-sm text-muted-foreground">Mixes from what you play, updated daily</p>
-            <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:scroll-px-0 sm:gap-4 sm:px-0">
+            <HRow label="Made for you">
               {d.mixes.map((m) => (
                 <div key={m.id} className={slide}>
                   <MixCard mix={m} />
                 </div>
               ))}
-            </div>
+            </HRow>
           </motion.section>
         )
       )}

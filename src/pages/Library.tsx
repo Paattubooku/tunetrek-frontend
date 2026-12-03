@@ -13,6 +13,7 @@ import { isSong, type ItemType } from "@/lib/api/types";
 import { useSignedIn } from "@/stores/auth";
 import { useUI } from "@/stores/ui";
 import { EmptyState } from "./_shared";
+import { RevealText } from "@/components/motion/RevealText";
 
 const TABS = [
   ["playlists", "Playlists"],
@@ -45,7 +46,7 @@ export default function Library() {
     );
   return (
     <div>
-      <h1 className="mb-6 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Your library</h1>
+      <RevealText as="h1" onLoad text="Your library" className="mb-6 font-display text-3xl font-extrabold tracking-tight sm:text-4xl" />
       <Tabs value={tab} onValueChange={(v) => setParams(v === "playlists" ? {} : { tab: v }, { replace: true })}>
         <TabsList className="mb-6 w-full justify-start">
           {TABS.map(([v, l]) => (

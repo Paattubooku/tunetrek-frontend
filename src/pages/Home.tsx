@@ -13,6 +13,7 @@ import { cn, greeting } from "@/lib/utils";
 import { useAuth } from "@/stores/auth";
 import { usePlayer } from "@/stores/player";
 import { ErrorState } from "./_shared";
+import { RevealText } from "@/components/motion/RevealText";
 
 export default function Home() {
   const languages = useLanguages();
@@ -29,17 +30,17 @@ export default function Home() {
   return (
     <div className="page-stack">
       <section>
-        <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="font-display text-2xl font-extrabold tracking-tight min-[380px]:text-3xl sm:text-4xl">
-          {greeting()}
-          {username && <span className="text-gradient">, {username}</span>}
-        </motion.h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight min-[380px]:text-3xl sm:text-4xl" aria-label={`${greeting()}${username ? `, ${username}` : ""}`}>
+          <RevealText as="span" onLoad text={greeting()} />
+          {username && <RevealText as="span" onLoad delay={0.18} text={`, ${username}`} wordClassName="text-gradient" />}
+        </h1>
       </section>
 
       {songs.length ? <Spotlight songs={songs.slice(0, 6)} /> : trending.isLoading ? <Skeleton className="h-44 w-full rounded-3xl sm:h-64 lg:h-80" /> : null}
 
       {!!quick.length && (
         <section className="@container">
-          <h2 className="mb-3 font-display text-xl font-bold tracking-tight sm:text-2xl">Jump back in</h2>
+          <RevealText text="Jump back in" className="mb-3 font-display text-xl font-bold tracking-tight sm:text-2xl" />
           <div className="grid grid-cols-1 gap-2 @[22rem]:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4 sm:gap-3">
             {quick.map((s, i) => (
               <QuickTile key={s.id} song={s} list={quick} index={i} />
