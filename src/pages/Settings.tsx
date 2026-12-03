@@ -1,7 +1,6 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckIcon, LanguagesIcon, MonitorIcon, MoonIcon, PaletteIcon, SparklesIcon, SunIcon, WavesIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect } from "react";
 import { toast } from "sonner";
 import { Recommendations } from "@/components/foryou/RecommendationSettings";
 import { prefsQuery, savePrefs } from "@/lib/api/queries";
@@ -14,12 +13,17 @@ export default function Settings() {
   const p = usePrefs();
   const signedIn = useSignedIn();
   const server = useQuery({ ...prefsQuery, enabled: signedIn });
-  const save = useMutation({ mutationFn: savePrefs, onError: () => toast.error("Couldn't sync your languages") });
-
-  // Pull languages saved on the account once.
-  useEffect(() => {
-    if (server.data?.languages?.length) usePrefs.getState().setLanguages(server.data.languages);
-  }, [server.data]);
+  const qc = useQueryClient();
+  // Saved on the account (loaded app-wide by useSyncLanguages); mixes rebuild in the new languages.
+  const save = useMutation({
+    mutationFn: savePrefs,
+    onError: () => toast.error("Couldn't sync your languages"),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: prefsQuery.queryKey });
+      void qc.invalidateQueries({ queryKey: ["me", "for-you"] });
+      void qc.invalidateQueries({ queryKey: ["me", "mix"] });
+    },
+  });
 
   const toggleLang = (l: string) => {
     const next = p.languages.includes(l) ? p.languages.filter((x) => x !== l) : [...p.languages, l];
@@ -32,7 +36,7 @@ export default function Settings() {
     <div className="mx-auto max-w-3xl">
       <h1 className="mb-8 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Settings</h1>
       <div className="flex flex-col gap-6">
-        <Panel icon={<LanguagesIcon />} title="Music languages" desc={`Shapes Home, Trending and Radio. Up to 5.${signedIn ? " Synced to your account." : ""}`}>
+        <Panel icon={<LanguagesIcon />} title="Music languages" desc={`Used everywhere: Home, Search, Radio and your mixes. Up to 5.${signedIn ? " Saved to your account." : ""}`}>
           <div className="flex flex-wrap gap-2">
             {LANGUAGES.map((l) => {
               const on = p.languages.includes(l);

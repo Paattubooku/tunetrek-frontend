@@ -12,7 +12,6 @@ import { artistNames, isSong, type Song } from "@/lib/api/types";
 import { cn, greeting } from "@/lib/utils";
 import { useAuth } from "@/stores/auth";
 import { usePlayer } from "@/stores/player";
-import { LANGUAGES, usePrefs } from "@/stores/prefs";
 import { ErrorState } from "./_shared";
 
 export default function Home() {
@@ -34,7 +33,6 @@ export default function Home() {
           {greeting()}
           {username && <span className="text-gradient">, {username}</span>}
         </motion.h1>
-        <LanguageChips />
       </section>
 
       {songs.length ? <Spotlight songs={songs.slice(0, 6)} /> : trending.isLoading ? <Skeleton className="h-44 w-full rounded-3xl sm:h-64 lg:h-80" /> : null}
@@ -87,38 +85,6 @@ export default function Home() {
             )}
         </div>
       )}
-    </div>
-  );
-}
-
-function LanguageChips() {
-  const languages = usePrefs((p) => p.languages);
-  const setLanguages = usePrefs((p) => p.setLanguages);
-  const toggle = (l: string) => setLanguages(languages.includes(l) ? languages.filter((x) => x !== l) : [...languages, l]);
-  return (
-    <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:px-0">
-      <button
-        type="button"
-        onClick={() => setLanguages([])}
-        className={cn("shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition", !languages.length ? "border-transparent bg-foreground text-background" : "text-muted-foreground hover:text-foreground")}
-      >
-        For you
-      </button>
-      {LANGUAGES.slice(0, 10).map((l) => {
-        const on = languages.includes(l);
-        return (
-          <motion.button
-            layout
-            key={l}
-            type="button"
-            aria-pressed={on}
-            onClick={() => toggle(l)}
-            className={cn("shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium capitalize transition-colors", on ? "border-transparent bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}
-          >
-            {l}
-          </motion.button>
-        );
-      })}
     </div>
   );
 }

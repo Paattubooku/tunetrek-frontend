@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import { useSyncLanguages } from "@/hooks/use-sync-languages";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Toaster } from "sonner";
 import { AppShell } from "@/components/layout/AppShell";
@@ -51,6 +52,7 @@ const router = createBrowserRouter([
 
 export function App() {
   const theme = usePrefs((p) => p.theme);
+  useSyncLanguages();
   useEffect(() => {
     applyTheme(theme);
     if (theme !== "system") return;
