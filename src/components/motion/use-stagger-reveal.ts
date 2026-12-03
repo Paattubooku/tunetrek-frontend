@@ -79,22 +79,22 @@ export function useStaggerReveal<T extends HTMLElement>(
     delete el.dataset.reveal;
     // Wait for the covers so people watch real artwork appear, not grey placeholders.
     // Left to finish on its own: stopping it in a cleanup would skip the reveal under StrictMode.
-    void coversReady(kids)
-      .then(() =>
-        animate(
-          kids,
-          { opacity: [0, 1], filter: [REVEAL_FROM.filter, REVEAL_TO.filter] },
-          {
-            duration: REVEAL_DURATION,
-            ease: REVEAL_EASE,
-            delay: (i: number) => Math.min(i, MAX_STEPS) * STEP,
-          },
-        ),
-      )
-      // Leave no filter behind: it would make each card its own layer for nothing.
-      .then(() => {
-        for (const k of kids) k.style.removeProperty("filter");
-      });
+    void coversReady(kids).then(() =>
+      animate(
+        kids,
+        { opacity: [0, 1], filter: [REVEAL_FROM.filter, REVEAL_TO.filter] },
+        {
+          duration: REVEAL_DURATION,
+          ease: REVEAL_EASE,
+          delay: (i: number) => Math.min(i, MAX_STEPS) * STEP,
+          // After the last frame is written, drop the filter so each card is exactly as before.
+          onComplete: () =>
+            requestAnimationFrame(() => {
+              for (const k of kids) k.style.removeProperty("filter");
+            }),
+        },
+      ),
+    );
   }, [ref, ready, inView, reduce]);
 
   return ref;

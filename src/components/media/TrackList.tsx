@@ -1,5 +1,4 @@
 import { ClockIcon, PlayIcon } from "lucide-react";
-import { motion } from "motion/react";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,17 +9,7 @@ import { Artwork } from "./Artwork";
 import { EqBars } from "./EqBars";
 import { LikeButton } from "./LikeButton";
 import { SongMenu } from "./SongMenu";
-import {
-  REVEAL_DURATION,
-  REVEAL_EASE,
-  REVEAL_FROM,
-  REVEAL_MARGIN,
-  REVEAL_TO,
-} from "@/components/motion/use-stagger-reveal";
-
-/** Songs that get their own beat when a list first appears; later ones reveal as they scroll in. */
-const SONG_STAGGER_ROWS = 10;
-const SONG_STEP = 0.06;
+import { useListReveal } from "@/components/motion/use-list-reveal";
 
 type Props = {
   songs: Song[];
@@ -68,8 +57,16 @@ export function TrackList({
     }
     play(i);
   };
+  // Songs sharpen in as they reach the screen, all the way down the list.
+  const listRef = useListReveal<HTMLDivElement>(
+    songs.map((s) => s.id).join(","),
+  );
   return (
-    <div role="list" className={cn("-mx-3 flex flex-col", className)}>
+    <div
+      ref={listRef}
+      role="list"
+      className={cn("-mx-3 flex flex-col", className)}
+    >
       <div className="mb-1 hidden grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b px-3 pb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase md:grid md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]">
         <span className="text-center">#</span>
         <span>Title</span>
@@ -83,19 +80,9 @@ export function TrackList({
       {songs.map((s, i) => {
         const active = s.id === playingId;
         return (
-          <motion.div
+          <div
             role="listitem"
             key={`${s.id}-${i}`}
-            // Same soft blur-to-sharp fade as the cards: the first screenful staggers in,
-            // later songs reveal one by one as they scroll in.
-            initial={REVEAL_FROM}
-            whileInView={REVEAL_TO}
-            viewport={{ once: true, margin: REVEAL_MARGIN }}
-            transition={{
-              duration: REVEAL_DURATION,
-              ease: REVEAL_EASE,
-              delay: i < SONG_STAGGER_ROWS ? i * SONG_STEP : 0,
-            }}
             onClick={(e) => rowTap(e, i)}
             className={cn(
               "group grid cursor-pointer select-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-foreground/5 md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]",
@@ -213,7 +200,7 @@ export function TrackList({
                 {...(onRemove ? { onRemove: () => onRemove(s, i) } : {})}
               />
             </div>
-          </motion.div>
+          </div>
         );
       })}
     </div>
