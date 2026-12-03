@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { supabase } from '../lib/supabase.js';
+import { register } from '../api/v1.js';
 
 export default function Signup() {
     const [username, setUsername] = useState('');
@@ -26,19 +26,16 @@ export default function Signup() {
             if (!/^[A-Za-z0-9_.]{3,30}$/.test(username)) {
                 throw new Error('Username must be 3-30 characters: letters, numbers, _ or .');
             }
-            // The username is kept in user metadata; the profile row is created on first sign-in
-            // (see Login), because the account may need e-mail confirmation first.
-            const { error: signUpError } = await supabase.auth.signUp({
-                email,
-                password,
-                options: { data: { username }, emailRedirectTo: `${window.location.origin}/login` },
-            });
-            if (signUpError) throw new Error(signUpError.message);
+            if (password.length < 8) throw new Error('Password must be at least 8 characters.');
+            // The API claims the username at sign-up (409 if taken) and sends the confirmation e-mail.
+            const res = await register(username, email, password);
 
-            alert("Registration successful! Check your e-mail to confirm your account, then log in.");
+            alert(res.needsConfirmation
+                ? "Registration successful! Check your e-mail to confirm your account, then log in."
+                : "Registration successful! You can now log in.");
             navigate('/login');
         } catch (err) {
-            setError(err.message);
+            setError(err.status === 409 ? 'That username is taken. Try another.' : err.message);
         } finally {
             setLoading(false);
         }

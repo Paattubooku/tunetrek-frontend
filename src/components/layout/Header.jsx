@@ -7,8 +7,7 @@ import { setCurrentTrack, setQueue } from '../../store/slices/playerSlice';
 import { extractIdFromUrl } from '../../utils/imageUtils';
 import { decodeHtmlEntities } from '../../utils/stringUtils';
 import TrackMenu from '../common/TrackMenu';
-import { search as searchApi } from '../../api/v1.js';
-import { supabase } from '../../lib/supabase.js';
+import { search as searchApi, logout as apiLogout } from '../../api/v1.js';
 
 export default function Header() {
     const dispatch = useAppDispatch();
@@ -372,7 +371,7 @@ export default function Header() {
                                     </button>
                                     <button
                                         onClick={() => {
-                                            supabase.auth.signOut();
+                                            apiLogout();
                                             dispatch(logout());
                                             window.location.href = '/login';
                                         }}

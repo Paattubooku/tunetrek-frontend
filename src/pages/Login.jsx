@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../store/slices/authSlice';
 import { login, getProfile, setProfile } from '../api/v1.js';
-import { supabase } from '../lib/supabase.js';
+import { saveSession } from '../lib/session.js';
 
 export default function Login() {
     const [username, setUsername] = useState('');
@@ -22,18 +22,15 @@ export default function Login() {
             // `username` field accepts a username or an email.
             const { session } = await login(username.trim(), password);
 
-            // Hand the session to supabase-js so it refreshes tokens automatically.
-            await supabase.auth.setSession({
-                access_token: session.access_token,
-                refresh_token: session.refresh_token,
-            });
+            // Stored locally; refreshed automatically before it expires (src/lib/session.js).
+            saveSession(session);
 
             let profileName = session.user?.user_metadata?.username || null;
             try {
                 const profile = await getProfile();
                 profileName = profile.username || profileName;
                 if (!profile.username && profileName) {
-                    // First sign-in after e-mail confirmation: create the profile row from sign-up metadata.
+                    // Accounts created before the sign-up trigger: create the profile from metadata.
                     await setProfile(profileName);
                 }
             } catch {
@@ -41,7 +38,6 @@ export default function Login() {
             }
             const user = { id: session.user.id, email: session.user.email, username: profileName || session.user.email };
 
-            localStorage.setItem('token', session.access_token);
             localStorage.setItem('user', JSON.stringify(user));
             dispatch(setUser(user));
 

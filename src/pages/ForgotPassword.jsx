@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../lib/supabase.js';
+import { forgotPassword } from '../api/v1.js';
 
 export default function ForgotPassword() {
     const [email, setEmail] = useState('');
@@ -13,20 +13,12 @@ export default function ForgotPassword() {
         setMessage('');
 
         try {
-            const { error } = await supabase.auth.resetPasswordForEmail(email, {
-                redirectTo: `${window.location.origin}/reset-password`,
-            });
-
-            if (!error) {
-                setStatus('success');
-                setMessage('If that e-mail has an account, a reset link is on its way.');
-            } else {
-                setStatus('error');
-                setMessage(error.message || 'Request failed');
-            }
+            await forgotPassword(email);
+            setStatus('success');
+            setMessage('If that e-mail has an account, a reset link is on its way.');
         } catch (error) {
             setStatus('error');
-            setMessage('Network error. Please try again.');
+            setMessage(error.status === 429 ? 'Too many requests. Please wait a minute.' : 'Network error. Please try again.');
         }
     };
 

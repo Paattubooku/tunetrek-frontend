@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useOutletContext } from 'react-router-dom';
 import { getHighQualityImage, extractIdFromUrl } from '../utils/imageUtils';
 import { decodeHtmlEntities } from '../utils/stringUtils';
 import { useAppDispatch } from '../store/hooks';
@@ -8,7 +8,7 @@ import { setCurrentTrack, setQueue } from '../store/slices/playerSlice';
 import TrackMenu from '../components/common/TrackMenu';
 import { addToFavorites, removeFromFavorites, fetchFavorites } from '../utils/favoritesUtils';
 import { showToast } from '../utils/toastUtils';
-import { getPlaylist } from '../api/v1.js';
+import { getPlaylist, getRelated } from '../api/v1.js';
 
 export default function PlaylistDetails() {
     const { id } = useParams();
@@ -18,8 +18,10 @@ export default function PlaylistDetails() {
     const [loading, setLoading] = useState(true);
     const { currentTrack } = useSelector((state) => state.player);
     const { user } = useSelector((state) => state.auth);
-    // "More like this" modules have no /v1 equivalent yet; the sections stay hidden while this is empty.
-    const [modulesData] = useState([]);
+    const { selectedLanguages } = useOutletContext() || {};
+    const langRef = useRef(selectedLanguages);
+    langRef.current = selectedLanguages;
+    const [modulesData, setModulesData] = useState([]);
     const [isFavorited, setIsFavorited] = useState(false);
     const containerRef = useRef(null);
 
@@ -35,6 +37,11 @@ export default function PlaylistDetails() {
             setLoading(true);
             try {
                 setPlaylistData(await getPlaylist(id));
+                // Related rows load after the page renders (one call; the API prefetches it).
+                setModulesData([]);
+                getRelated('playlists', id, langRef.current)
+                    .then((rows) => setModulesData(rows.filter((m) => m.data.length > 0)))
+                    .catch(() => setModulesData([]));
             } catch (error) {
                 console.error("Error fetching playlist details:", error);
             } finally {

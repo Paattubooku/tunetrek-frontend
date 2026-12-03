@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getHighQualityImage, extractIdFromUrl } from '../utils/imageUtils';
 import { decodeHtmlEntities } from '../utils/stringUtils';
-import { getAlbum } from '../api/v1.js';
+import { getAlbum, getRelated } from '../api/v1.js';
 import { useAppDispatch } from '../store/hooks';
 import { setCurrentTrack, setQueue } from '../store/slices/playerSlice';
 import TrackMenu from '../components/common/TrackMenu';
@@ -19,8 +19,7 @@ export default function AlbumDetails() {
     const [loading, setLoading] = useState(true);
     const { currentTrack } = useSelector((state) => state.player);
     const { user } = useSelector((state) => state.auth);
-    // "More like this" modules have no /v1 equivalent yet; the sections stay hidden while this is empty.
-    const [modulesData] = useState([]);
+    const [modulesData, setModulesData] = useState([]);
     const [isFavorited, setIsFavorited] = useState(false);
     const containerRef = useRef(null);
 
@@ -36,6 +35,11 @@ export default function AlbumDetails() {
             setLoading(true);
             try {
                 setAlbumData(await getAlbum(id));
+                // Related rows load after the page renders (one call; the API prefetches it).
+                setModulesData([]);
+                getRelated('albums', id)
+                    .then((rows) => setModulesData(rows.filter((m) => m.data.length > 0)))
+                    .catch(() => setModulesData([]));
             } catch (error) {
                 console.error("Error fetching album details:", error);
             } finally {
