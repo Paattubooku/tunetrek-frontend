@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { HRow } from "./HRow";
 import { MediaCard, MediaCardSkeleton } from "./MediaCard";
 import { RevealText } from "@/components/motion/RevealText";
-import { REVEAL_DURATION, REVEAL_EASE } from "@/components/motion/use-stagger-reveal";
+import { REVEAL_DURATION, REVEAL_EASE, REVEAL_FROM, REVEAL_TO } from "@/components/motion/use-stagger-reveal";
 
 /** Same card widths as the Radio rows, so every horizontal row in the app feels alike. */
 const slide = "w-[40%] shrink-0 snap-start sm:w-[28%] md:w-[22%] lg:w-[17%] xl:w-[14.5%]";
@@ -54,10 +54,10 @@ export function CardGrid({ items, className }: { items: Card[]; className?: stri
       {items.map((it, i) => (
         <motion.div
           key={`${it.type}-${it.id}-${i}`}
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
+          initial={REVEAL_FROM}
+          whileInView={REVEAL_TO}
           viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-          transition={{ duration: REVEAL_DURATION, ease: REVEAL_EASE, delay: (i % 6) * 0.07 }}
+          transition={{ duration: REVEAL_DURATION, ease: REVEAL_EASE, delay: (i % 6) * 0.09 }}
         >
           <MediaCard item={it} />
         </motion.div>
