@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CheckIcon, KeyboardIcon, LanguagesIcon, MonitorIcon, MoonIcon, PaletteIcon, SunIcon, WavesIcon } from "lucide-react";
+import { CheckIcon, LanguagesIcon, MonitorIcon, MoonIcon, PaletteIcon, SunIcon, WavesIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -77,29 +77,6 @@ export default function Settings() {
 
         {signedIn && <ChangePassword />}
 
-        <Panel icon={<KeyboardIcon />} title="Keyboard shortcuts">
-          <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-            {[
-              ["Play / pause", "Space"],
-              ["Search", "⌘K or /"],
-              ["Seek ±10s", "← →"],
-              ["Previous / next", "⇧← ⇧→"],
-              ["Volume", "↑ ↓"],
-              ["Mute", "M"],
-              ["Shuffle", "S"],
-              ["Repeat", "R"],
-              ["Now playing", "F"],
-              ["Queue", "Q"],
-            ].map(([a, k]) => (
-              <div key={a} className="flex items-center justify-between border-b border-border/60 py-1.5">
-                <dt className="text-muted-foreground">{a}</dt>
-                <dd>
-                  <kbd className="rounded-md border bg-secondary px-2 py-0.5 font-sans text-xs">{k}</kbd>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
         <p className="text-center text-xs text-muted-foreground">TuneTrek v2 · Music catalogue via the TuneTrek API</p>
       </div>
     </div>
