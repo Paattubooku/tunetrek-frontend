@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { setUser } from '../store/slices/authSlice';
-import API_URL from '../config/api.js';
+import { login, getProfile, setProfile } from '../api/v1.js';
+import { saveSession } from '../lib/session.js';
 
 export default function Login() {
     const [username, setUsername] = useState('');
@@ -18,28 +19,31 @@ export default function Login() {
         setLoading(true);
 
         try {
-            const response = await fetch(`${API_URL}/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password }),
-            });
+            // `username` field accepts a username or an email.
+            const { session } = await login(username.trim(), password);
 
-            const data = await response.json();
+            // Stored locally; refreshed automatically before it expires (src/lib/session.js).
+            saveSession(session);
 
-            if (!response.ok) {
-                throw new Error(data.error || 'Login failed');
+            let profileName = session.user?.user_metadata?.username || null;
+            try {
+                const profile = await getProfile();
+                profileName = profile.username || profileName;
+                if (!profile.username && profileName) {
+                    // Accounts created before the sign-up trigger: create the profile from metadata.
+                    await setProfile(profileName);
+                }
+            } catch {
+                /* profile is optional for display */
             }
+            const user = { id: session.user.id, email: session.user.email, username: profileName || session.user.email };
 
-            // Success
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('user', JSON.stringify(data.user));
-
-            // Dispatch to Redux store
-            dispatch(setUser(data.user));
+            localStorage.setItem('user', JSON.stringify(user));
+            dispatch(setUser(user));
 
             navigate('/'); // Redirect to home
         } catch (err) {
-            setError(err.message);
+            setError(err.status === 401 ? 'Invalid username or password' : (err.message || 'Login failed'));
         } finally {
             setLoading(false);
         }

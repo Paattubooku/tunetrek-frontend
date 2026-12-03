@@ -98,7 +98,7 @@ export default function AlbumMenu({ data, className = "" }) {
         try {
             let success;
             if (wasFavorited) {
-                success = await removeFromFavorites(user.id, data.id);
+                success = await removeFromFavorites(user.id, data.id, 'album');
             } else {
                 success = await addToFavorites(user.id, data, 'album');
             }

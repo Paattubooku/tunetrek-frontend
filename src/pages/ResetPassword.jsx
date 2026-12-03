@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
-import API_URL from '../config/api.js';
+import { useNavigate } from 'react-router-dom';
+import { setPassword } from '../api/v1.js';
 
 export default function ResetPassword() {
-    const { token } = useParams(); // This will cause an error as useParams is no longer imported.
     const navigate = useNavigate();
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -13,32 +12,26 @@ export default function ResetPassword() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (newPassword.length < 6) return setMessage("Password must be at least 6 characters.");
+        if (newPassword.length < 8) return setMessage("Password must be at least 8 characters.");
         if (newPassword !== confirmPassword) return setMessage("Passwords do not match.");
 
         setStatus('loading');
         setMessage('');
 
         try {
-            const response = await fetch(`${API_URL}/reset-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ token, newPassword }),
-            });
+            // The e-mailed link lands here with #access_token=…&type=recovery.
+            const hash = new URLSearchParams(window.location.hash.slice(1));
+            const recoveryToken = hash.get('access_token');
+            if (!recoveryToken) throw new Error('This reset link is invalid or has expired. Request a new one.');
 
-            const data = await response.json();
-
-            if (response.ok) {
-                setStatus('success');
-                setMessage(data.message);
-                setTimeout(() => navigate('/login'), 3000); // Redirect after 3s
-            } else {
-                setStatus('error');
-                setMessage(data.error || 'Reset failed');
-            }
+            await setPassword(newPassword, recoveryToken);
+            window.history.replaceState(null, '', window.location.pathname); // drop the token from the URL
+            setStatus('success');
+            setMessage('Password updated. Redirecting to login...');
+            setTimeout(() => navigate('/login'), 3000); // Redirect after 3s
         } catch (error) {
             setStatus('error');
-            setMessage('Network error. Please try again.');
+            setMessage(error.message || 'Reset failed. Please try again.');
         }
     };
 

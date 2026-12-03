@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { setPlaying, togglePlayPause, nextTrack, previousTrack, setVolume, toggleQueue, addRangeToQueue, toggleRepeat, toggleShuffle } from '../../store/slices/playerSlice';
-import { extractIdFromUrl, getHighQualityImage } from '../../utils/imageUtils';
+import { getHighQualityImage } from '../../utils/imageUtils';
 import { decodeHtmlEntities } from '../../utils/stringUtils';
 import { addToFavorites, removeFromFavorites, fetchFavorites } from '../../utils/favoritesUtils';
 import { showToast } from '../../utils/toastUtils';
 import { addToRecentlyPlayed } from '../../utils/recentlyPlayedUtils';
 import TrackMenu from '../common/TrackMenu';
-import API_URL from '../../config/api.js';
+import { getStationSongs } from '../../api/v1.js';
+import { getStreamUrls, prefetchStreams } from '../../api/stream.js';
 
 export default function FooterPlayer() {
     const dispatch = useDispatch();
@@ -116,6 +117,13 @@ export default function FooterPlayer() {
         }
     }, [progress, duration]);
 
+    // --- Prefetch streams for the next tracks so skipping is instant ---
+    useEffect(() => {
+        if (!currentTrack || !queue?.length) return;
+        const i = queue.findIndex((t) => t.id === currentTrack.id);
+        prefetchStreams(queue.slice(i + 1, i + 11).map((t) => t.id));
+    }, [currentTrack, queue]);
+
     // --- Media URL Fetching ---
     useEffect(() => {
         let isMounted = true;
@@ -127,60 +135,9 @@ export default function FooterPlayer() {
             setAudioSrc(null);
 
             try {
-                let src = currentTrack.media_url || null;
-                let encryptedUrl = currentTrack.encrypted_media_url || currentTrack.more_info?.encrypted_media_url;
-
-                // If no encrypted URL, try fetching details
-                if (!src && !encryptedUrl) {
-                    const id = extractIdFromUrl(currentTrack.perma_url || currentTrack.url) || currentTrack.id;
-                    if (id) {
-                        try {
-                            const res = await fetch(`${API_URL}/details/${id}/${currentTrack.type || 'song'}`);
-                            const data = await res.json();
-                            encryptedUrl = data.encrypted_media_url || data.more_info?.encrypted_media_url;
-                        } catch (e) {
-                            console.warn("Failed to fetch track details:", e);
-                        }
-                    }
-                }
-
-                // If we have an encrypted URL, resolve it to a stream URL
-                if (!src && encryptedUrl) {
-                    const id = extractIdFromUrl(currentTrack.perma_url || currentTrack.url) || currentTrack.id;
-                    try {
-                        const res = await fetch(`${API_URL}/mediaURL/${id}/${encodeURIComponent(encryptedUrl)}`);
-                        const data = await res.json();
-
-                        if (data.links) {
-                            if (Array.isArray(data.links)) {
-                                // Prioritize 320kbps for best quality
-                                const quality320 = data.links.find(l => l.quality === '320kbps');
-                                const quality160 = data.links.find(l => l.quality === '160kbps');
-                                const quality96 = data.links.find(l => l.quality === '96kbps');
-
-                                // Select highest available quality
-                                if (quality320) {
-                                    src = quality320.link;
-                                    console.log('🎵 Playing at 320kbps (High Quality)');
-                                } else if (quality160) {
-                                    src = quality160.link;
-                                    console.log('🎵 Playing at 160kbps (Medium Quality)');
-                                } else if (quality96) {
-                                    src = quality96.link;
-                                    console.log('🎵 Playing at 96kbps (Low Quality)');
-                                } else {
-                                    // Fallback to last available
-                                    src = data.links[data.links.length - 1]?.link;
-                                    console.log('🎵 Playing at fallback quality');
-                                }
-                            } else {
-                                src = data.links;
-                            }
-                        }
-                    } catch (e) {
-                        console.warn("Media URL resolution failed:", e);
-                    }
-                }
+                // One call to the API (usually answered from its memory, or already prefetched).
+                const urls = await getStreamUrls(currentTrack.id);
+                let src = urls[0] || null;
 
                 if (isMounted) {
                     if (src) {
@@ -219,8 +176,7 @@ export default function FooterPlayer() {
 
             isFetchingRadio.current = true;
 
-            fetch(`https://mserver-pi.vercel.app/moreRadioNew/${stationId}/20`)
-                .then(res => res.json())
+            getStationSongs(stationId, 20)
                 .then(newSongs => {
                     if (Array.isArray(newSongs) && newSongs.length > 0) {
                         const formatted = newSongs.map(s => ({
@@ -320,7 +276,7 @@ export default function FooterPlayer() {
         try {
             let success;
             if (wasFavorited) {
-                success = await removeFromFavorites(user.id, currentTrack.id);
+                success = await removeFromFavorites(user.id, currentTrack.id, 'song');
                 if (success) showToast('Removed from Favorites', 'unfavorite');
             } else {
                 success = await addToFavorites(user.id, currentTrack, 'song');

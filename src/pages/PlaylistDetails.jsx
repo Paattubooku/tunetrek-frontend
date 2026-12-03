@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useOutletContext } from 'react-router-dom';
 import { getHighQualityImage, extractIdFromUrl } from '../utils/imageUtils';
 import { decodeHtmlEntities } from '../utils/stringUtils';
 import { useAppDispatch } from '../store/hooks';
@@ -8,7 +8,7 @@ import { setCurrentTrack, setQueue } from '../store/slices/playerSlice';
 import TrackMenu from '../components/common/TrackMenu';
 import { addToFavorites, removeFromFavorites, fetchFavorites } from '../utils/favoritesUtils';
 import { showToast } from '../utils/toastUtils';
-import API_URL from '../config/api.js';
+import { getPlaylist, getRelated } from '../api/v1.js';
 
 export default function PlaylistDetails() {
     const { id } = useParams();
@@ -18,6 +18,9 @@ export default function PlaylistDetails() {
     const [loading, setLoading] = useState(true);
     const { currentTrack } = useSelector((state) => state.player);
     const { user } = useSelector((state) => state.auth);
+    const { selectedLanguages } = useOutletContext() || {};
+    const langRef = useRef(selectedLanguages);
+    langRef.current = selectedLanguages;
     const [modulesData, setModulesData] = useState([]);
     const [isFavorited, setIsFavorited] = useState(false);
     const containerRef = useRef(null);
@@ -33,63 +36,12 @@ export default function PlaylistDetails() {
         const fetchPlaylistDetails = async () => {
             setLoading(true);
             try {
-                const response = await fetch(`${API_URL}/details/${id}/playlist`);
-                const data = await response.json();
-                setPlaylistData(data);
-
-                // Extract modules data and fetch actual content
-                if (data.modules) {
-                    const moduleKeys = Object.keys(data.modules).filter(key => key !== 'list');
-
-                    // Fetch data for each module
-                    const modulesWithData = await Promise.all(
-                        moduleKeys.map(async (key) => {
-                            const module = data.modules[key];
-
-                            try {
-                                // Call otherDetails API with source and source_params
-                                const params = new URLSearchParams(module.source_params).toString();
-
-                                const moduleResponse = await fetch(`${API_URL}/otherDetails/${encodeURIComponent(module.title)}/${module.source}/${params || '_'}`);
-                                const moduleData = await moduleResponse.json();
-
-                                // The response is wrapped in an object with the title as key
-                                // Extract the actual data array
-                                const actualData = moduleData[module.title] || moduleData;
-
-                                return {
-                                    key,
-                                    title: module.title || key,
-                                    source: module.source,
-                                    source_params: module.source_params,
-                                    data: actualData, // Actual fetched data
-                                    ...module
-                                };
-                            } catch (error) {
-                                console.error(`Error fetching module ${key}:`, error);
-                                return {
-                                    key,
-                                    title: module.title || key,
-                                    source: module.source,
-                                    source_params: module.source_params,
-                                    data: null,
-                                    error: true,
-                                    ...module
-                                };
-                            }
-                        })
-                    );
-
-                    // Filter out modules with errors or no data
-                    const validModules = modulesWithData.filter(module =>
-                        !module.error &&
-                        module.data &&
-                        Array.isArray(module.data) &&
-                        module.data.length > 0
-                    );
-
-                    setModulesData(validModules);
-                }
+                setPlaylistData(await getPlaylist(id));
+                // Related rows load after the page renders (one call; the API prefetches it).
+                setModulesData([]);
+                getRelated('playlists', id, langRef.current)
+                    .then((rows) => setModulesData(rows.filter((m) => m.data.length > 0)))
+                    .catch(() => setModulesData([]));
             } catch (error) {
                 console.error("Error fetching playlist details:", error);
             } finally {
@@ -152,7 +104,7 @@ export default function PlaylistDetails() {
         try {
             let success;
             if (wasFavorited) {
-                success = await removeFromFavorites(user.id, playlistData.id);
+                success = await removeFromFavorites(user.id, playlistData.id, 'playlist');
                 if (success) showToast('Removed from Favorites', 'unfavorite');
             } else {
                 success = await addToFavorites(user.id, playlistData, 'playlist');

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import API_URL from '../config/api.js';
+import { register } from '../api/v1.js';
 
 export default function Signup() {
     const [username, setUsername] = useState('');
@@ -23,24 +23,19 @@ export default function Signup() {
         setLoading(true);
 
         try {
-            const response = await fetch(`${API_URL}/register`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, email, password }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Registration failed');
+            if (!/^[A-Za-z0-9_.]{3,30}$/.test(username)) {
+                throw new Error('Username must be 3-30 characters: letters, numbers, _ or .');
             }
+            if (password.length < 8) throw new Error('Password must be at least 8 characters.');
+            // The API claims the username at sign-up (409 if taken) and sends the confirmation e-mail.
+            const res = await register(username, email, password);
 
-            // Success
-            // navigate('/login'); // Removed direct navigation
-            alert("Registration successful! You can now log in.");
+            alert(res.needsConfirmation
+                ? "Registration successful! Check your e-mail to confirm your account, then log in."
+                : "Registration successful! You can now log in.");
             navigate('/login');
         } catch (err) {
-            setError(err.message);
+            setError(err.status === 409 ? 'That username is taken. Try another.' : err.message);
         } finally {
             setLoading(false);
         }

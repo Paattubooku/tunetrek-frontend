@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import API_URL from '../config/api.js';
+import { forgotPassword } from '../api/v1.js';
 
 export default function ForgotPassword() {
     const [email, setEmail] = useState('');
@@ -13,24 +13,12 @@ export default function ForgotPassword() {
         setMessage('');
 
         try {
-            const response = await fetch(`${API_URL}/forgot-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email }),
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                setStatus('success');
-                setMessage(data.message);
-            } else {
-                setStatus('error');
-                setMessage(data.error || 'Request failed');
-            }
+            await forgotPassword(email);
+            setStatus('success');
+            setMessage('If that e-mail has an account, a reset link is on its way.');
         } catch (error) {
             setStatus('error');
-            setMessage('Network error. Please try again.');
+            setMessage(error.status === 429 ? 'Too many requests. Please wait a minute.' : 'Network error. Please try again.');
         }
     };
 

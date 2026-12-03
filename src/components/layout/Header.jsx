@@ -4,10 +4,10 @@ import { useAppDispatch, usePreferences, useAuth } from '../../store/hooks';
 import { setSelectedLanguages } from '../../store/slices/preferencesSlice';
 import { logout } from '../../store/slices/authSlice';
 import { setCurrentTrack, setQueue } from '../../store/slices/playerSlice';
-import { getHighQualityImage, extractIdFromUrl } from '../../utils/imageUtils';
+import { extractIdFromUrl } from '../../utils/imageUtils';
 import { decodeHtmlEntities } from '../../utils/stringUtils';
 import TrackMenu from '../common/TrackMenu';
-import API_URL from '../../config/api.js';
+import { search as searchApi, logout as apiLogout } from '../../api/v1.js';
 
 export default function Header() {
     const dispatch = useAppDispatch();
@@ -82,44 +82,7 @@ export default function Header() {
             if (searchQuery.trim().length > 2) {
                 setLoading(true);
                 try {
-                    const langParam = selectedLanguages.length > 0 ? selectedLanguages.join(',') : 'tamil,english';
-                    const response = await fetch(`${API_URL}/search?q=${encodeURIComponent(searchQuery)}&language=${langParam}`);
-                    if (!response.ok) throw new Error('Search failed');
-
-                    const responseData = await response.json();
-
-                    const mapItem = (item, typeOverride) => ({
-                        ...item,
-                        title: item.title,
-                        image: getHighQualityImage(item.image),
-                        type: typeOverride || item.type,
-                        subtitle: item.description || item.subtitle || item.music || ''
-                    });
-
-                    const extractData = (key) => {
-                        if (responseData[key] && responseData[key].data && Array.isArray(responseData[key].data)) {
-                            return responseData[key].data;
-                        }
-                        return [];
-                    };
-
-                    const categorizedResults = {};
-
-                    if (responseData["Top Results"] && responseData["Top Results"].data) {
-                        categorizedResults["Top Results"] = responseData["Top Results"].data.map(i => mapItem(i));
-                    }
-
-                    const songs = extractData("Songs");
-                    if (songs.length > 0) categorizedResults["Songs"] = songs.map(i => mapItem(i, 'song'));
-
-                    const albums = extractData("Albums");
-                    if (albums.length > 0) categorizedResults["Albums"] = albums.map(i => mapItem(i, 'album'));
-
-                    const artists = extractData("Artists");
-                    if (artists.length > 0) categorizedResults["Artists"] = artists.map(i => mapItem(i, 'artist'));
-
-                    const playlists = extractData("Playlists");
-                    if (playlists.length > 0) categorizedResults["Playlists"] = playlists.map(i => mapItem(i, 'playlist'));
+                    const categorizedResults = await searchApi(searchQuery, selectedLanguages);
 
                     setSearchResults(categorizedResults);
                 } catch (error) {
@@ -408,6 +371,7 @@ export default function Header() {
                                     </button>
                                     <button
                                         onClick={() => {
+                                            apiLogout();
                                             dispatch(logout());
                                             window.location.href = '/login';
                                         }}

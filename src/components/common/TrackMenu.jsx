@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { addToQueue, playNext, setCurrentTrack, setQueue, setStationId } from '../../store/slices/playerSlice';
 import { getHighQualityImage, extractIdFromUrl } from '../../utils/imageUtils';
 import { addToFavorites, removeFromFavorites, fetchFavorites } from '../../utils/favoritesUtils';
-import API_URL from '../../config/api.js';
+import { createRadioFromSong, getSong } from '../../api/v1.js';
+import { getStreamUrls } from '../../api/stream.js';
 
 export default function TrackMenu({ song, className = "" }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -161,14 +162,7 @@ export default function TrackMenu({ song, className = "" }) {
                 return;
             }
 
-            const response = await fetch(`https://mserver-pi.vercel.app/radioNew?query=${id}`);
-
-            console.log("radio response", response);
-            if (!response.ok) {
-                throw new Error(`Radio API returned ${response.status}`);
-            }
-
-            const data = await response.json();
+            const data = await createRadioFromSong(id);
 
             if (data.songs && data.songs.length > 0) {
                 const formattedSongs = data.songs.map(s => ({
@@ -242,7 +236,7 @@ export default function TrackMenu({ song, className = "" }) {
         try {
             let success;
             if (wasFavorited) {
-                success = await removeFromFavorites(user.id, song.id);
+                success = await removeFromFavorites(user.id, song.id, 'song');
             } else {
                 success = await addToFavorites(user.id, song, 'song');
             }
@@ -274,9 +268,8 @@ export default function TrackMenu({ song, className = "" }) {
             navigate(`/album/${albumId}`);
         }
         else {
-            const response = await fetch(`${API_URL}/details/${extractIdFromUrl(song.url)}/song`);
-            const data = await response.json();
-            navigate(`/album/${extractIdFromUrl(data.more_info.album_url || data.album_url)}`);
+            const data = await getSong(song.id);
+            if (data?.more_info?.album_url) navigate(`/album/${extractIdFromUrl(data.more_info.album_url)}`);
         }
     };
 
@@ -297,43 +290,8 @@ export default function TrackMenu({ song, className = "" }) {
                 throw new Error('No song ID found');
             }
 
-            // Fetch encrypted media URL if not available
-            let encryptedUrl = song.encrypted_media_url || song.more_info?.encrypted_media_url;
-
-            if (!encryptedUrl) {
-                const detailsRes = await fetch(`${API_URL}/details/${id}/song`);
-                const detailsData = await detailsRes.json();
-                encryptedUrl = detailsData.encrypted_media_url || detailsData.more_info?.encrypted_media_url;
-            }
-
-            if (!encryptedUrl) {
-                throw new Error('No media URL found');
-            }
-
-            // Get media URL
-            const mediaRes = await fetch(`${API_URL}/mediaURL/${id}/${encodeURIComponent(encryptedUrl)}`);
-            const mediaData = await mediaRes.json();
-
-            let downloadUrl = null;
-
-            if (mediaData.links && Array.isArray(mediaData.links)) {
-                // Prioritize 320kbps for best quality
-                const quality320 = mediaData.links.find(l => l.quality === '320kbps');
-                const quality160 = mediaData.links.find(l => l.quality === '160kbps');
-                const quality96 = mediaData.links.find(l => l.quality === '96kbps');
-
-                if (quality320) {
-                    downloadUrl = quality320.link;
-                } else if (quality160) {
-                    downloadUrl = quality160.link;
-                } else if (quality96) {
-                    downloadUrl = quality96.link;
-                } else {
-                    downloadUrl = mediaData.links[mediaData.links.length - 1]?.link;
-                }
-            } else if (mediaData.links) {
-                downloadUrl = mediaData.links;
-            }
+            // Best available quality from the API's signed-in stream endpoint.
+            const downloadUrl = (await getStreamUrls(id))[0] || null;
 
             if (!downloadUrl) {
                 throw new Error('No download URL found');
