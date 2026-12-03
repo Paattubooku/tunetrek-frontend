@@ -54,7 +54,7 @@ export function usePlayCard() {
           return p.playList(a.topSongs ?? [], 0, { kind: "artist", id: c.id, title: a.name });
         }
         // Radio cards: artist stations by artist, featured stations in their own language.
-        return playStation(stationFor(c, usePrefs.getState().languages[0]), { id: c.id, title: cardTitle(c) });
+        return playStation(stationFor(c, usePrefs.getState().languages.join(",")), { id: c.id, title: cardTitle(c) });
       } catch {
         toast.error(`Couldn't play “${cardTitle(c)}”`);
       }

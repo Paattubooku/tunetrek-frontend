@@ -5,7 +5,8 @@ const str = (c: Card, k: "subtitle" | "permaUrl"): string => (k in c ? String((c
 
 /**
  * How JioSaavn starts a station from a card:
- * - Artist stations ("Artist Radio", permaUrl /artist/…, id = artist id): webradio.createArtistStation by artist name.
+ * - Artist stations ("Artist Radio", permaUrl /artist/…, id = artist id): webradio.createArtistStation by artist name,
+ *   in the listener's languages (`prefLang` may be a comma list; the API sends them as JioSaavn's language cookie).
  * - Featured stations ("Tamil Radio", permaUrl /radio/tamil-featured-station/…): webradio.createFeaturedStation
  *   by name in the station's *own* language. Any other language returns an empty station.
  */

@@ -88,7 +88,7 @@ function ArtistHero({ artist: a }: { artist: Artist }) {
               {playing ? <PauseIcon className="size-6 fill-current" /> : <PlayIcon className="ml-0.5 size-6 fill-current" />}
             </Button>
           </motion.div>
-          <Button variant="glass" onClick={() => void playStation({ type: "artist", name: a.name, artistId: a.id, ...(languages[0] ? { lang: languages[0] } : {}) }, { id: `artist:${a.id}`, title: a.name })}>
+          <Button variant="glass" onClick={() => void playStation({ type: "artist", name: a.name, artistId: a.id, ...(languages.length ? { lang: languages.join(",") } : {}) }, { id: `artist:${a.id}`, title: a.name })}>
             <RadioIcon /> Artist radio
           </Button>
           <LikeButton item={a} size="size-6" className="text-white/80" />
