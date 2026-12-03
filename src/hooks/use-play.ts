@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { toast } from "sonner";
 import { albumQuery, artistQuery, playlistQuery, startStation, type StationReq } from "@/lib/api/queries";
 import { type Card, cardTitle, isSong, type Song } from "@/lib/api/types";
-import { usePlayer } from "@/stores/player";
+import { current, usePlayer } from "@/stores/player";
 import { usePrefs } from "@/stores/prefs";
 
 /** Where a card links to, or null when it has no page of its own. */
@@ -63,16 +63,20 @@ export function usePlayCard() {
   );
 }
 
-export async function playStation(req: StationReq, meta: { id: string; title: string }) {
+export async function playStation(req: StationReq, meta: { id: string; title: string }, keepCurrentId?: string) {
   const t = toast.loading(`Tuning in to ${meta.title}…`);
   try {
     const { stationId, songs } = await startStation(req);
     if (!songs.length) throw new Error("empty");
-    usePlayer.getState().playList(songs, 0, { kind: "radio", id: meta.id, title: meta.title }, stationId);
+    const p = usePlayer.getState();
+    const source = { kind: "radio", id: meta.id, title: meta.title } as const;
+    // Radio seeded from the song that's already playing: keep it playing, just queue the rest.
+    if (keepCurrentId && current(p)?.id === keepCurrentId) p.startRadioAfterCurrent(songs, source, stationId);
+    else p.playList(songs, 0, source, stationId);
     toast.success(`${meta.title} radio`, { id: t, description: "Endless songs, picked for you." });
   } catch {
     toast.error("That station isn't available right now", { id: t });
   }
 }
 
-export const songRadio = (s: Song) => playStation({ type: "song", songId: s.id }, { id: `song:${s.id}`, title: s.title });
+export const songRadio = (s: Song) => playStation({ type: "song", songId: s.id }, { id: `song:${s.id}`, title: s.title }, s.id);
