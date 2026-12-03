@@ -9,11 +9,11 @@ const tags = { h1: motion.h1, h2: motion.h2, h3: motion.h3, p: motion.p, span: m
 
 const container: Variants = {
   hidden: {},
-  show: (delay: number) => ({ transition: { staggerChildren: 0.045, delayChildren: delay } }),
+  show: (delay: number) => ({ transition: { staggerChildren: 0.06, delayChildren: delay } }),
 };
 const word: Variants = {
-  hidden: { opacity: 0, y: "0.45em", filter: "blur(8px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { type: "spring", stiffness: 260, damping: 26, mass: 0.7 } },
+  hidden: { opacity: 0, y: "0.6em", filter: "blur(8px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { type: "spring", stiffness: 150, damping: 22, mass: 0.9 } },
 };
 
 export function RevealText({

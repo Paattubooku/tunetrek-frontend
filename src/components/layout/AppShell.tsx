@@ -35,7 +35,7 @@ export function AppShell() {
       <Sidebar />
       <div className="relative flex min-w-0 flex-1 flex-col">
         <TopBar />
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait">
           <motion.main
             key={location.pathname}
             initial={{ opacity: 0, y: 10 }}
