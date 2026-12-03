@@ -1,6 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useStaggerReveal } from "@/components/motion/use-stagger-reveal";
 import { cn } from "@/lib/utils";
 
 /** Base look of a native horizontal row: snaps to items, momentum on touch, never triggers browser back-swipe. */
@@ -15,6 +16,7 @@ const FADE = 28;
  */
 export function HRow({ children, className, label }: { children: React.ReactNode; className?: string; label?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  useStaggerReveal(true, ref);
   const [edge, setEdge] = useState({ start: false, end: false });
   const update = useCallback(() => {
     const el = ref.current;

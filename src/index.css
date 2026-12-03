@@ -207,3 +207,8 @@
   .seek-ease,.group\/seek>div>span,.seek-thumb{transition:none}
   .is-playing .seek-thumb{animation:none}
 }
+
+/* Rows and grids waiting to stagger their cards in (see use-stagger-reveal.ts). */
+[data-reveal="pending"] > * {
+  opacity: 0;
+}

@@ -9,6 +9,7 @@ import type { Card } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { MediaCard, MediaCardSkeleton } from "./MediaCard";
 import { RevealText } from "@/components/motion/RevealText";
+import { useStaggerReveal } from "@/components/motion/use-stagger-reveal";
 
 const slide = "min-w-0 shrink-0 grow-0 pl-3 sm:pl-4 basis-[42%] sm:basis-[30%] md:basis-[23%] lg:basis-[18.5%] xl:basis-[15.5%] 2xl:basis-[13%]";
 
@@ -16,6 +17,7 @@ const slide = "min-w-0 shrink-0 grow-0 pl-3 sm:pl-4 basis-[42%] sm:basis-[30%] m
 export function Shelf({ title, subtitle, items, action, loading }: { title: string; subtitle?: string; items?: Card[]; action?: React.ReactNode; loading?: boolean }) {
   // Trackpad and shift+wheel swipes glide the shelf too; plain vertical wheel still scrolls the page.
   const [ref, api] = useEmblaCarousel({ align: "start", dragFree: true, containScroll: "trimSnaps", skipSnaps: true, duration: 30 }, [WheelGesturesPlugin()]);
+  const track = useStaggerReveal<HTMLDivElement>(!loading && !!items?.length);
   const [canPrev, setPrev] = useState(false);
   const [canNext, setNext] = useState(false);
   const sync = useCallback(() => {
@@ -54,7 +56,7 @@ export function Shelf({ title, subtitle, items, action, loading }: { title: stri
         </div>
       </div>
       <div className="overflow-hidden overscroll-x-contain" ref={ref}>
-        <div className="-ml-3 flex touch-pan-y sm:-ml-4">
+        <div ref={track} className="-ml-3 flex touch-pan-y sm:-ml-4">
           {loading
             ? Array.from({ length: 7 }, (_, i) => (
                 <div key={i} className={slide}>
@@ -74,10 +76,17 @@ export function Shelf({ title, subtitle, items, action, loading }: { title: stri
 
 /** Responsive grid of cards (search results, library, artist albums). */
 export function CardGrid({ items, className }: { items: Card[]; className?: string }) {
+  // Each card reveals as its own row scrolls in, staggered across the row's columns.
   return (
     <div className={cn("grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6", className)}>
       {items.map((it, i) => (
-        <motion.div key={`${it.type}-${it.id}-${i}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 18) * 0.03 }}>
+        <motion.div
+          key={`${it.type}-${it.id}-${i}`}
+          initial={{ opacity: 0, y: 28, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+          transition={{ type: "spring", stiffness: 170, damping: 22, mass: 0.9, delay: (i % 6) * 0.06 }}
+        >
           <MediaCard item={it} />
         </motion.div>
       ))}
