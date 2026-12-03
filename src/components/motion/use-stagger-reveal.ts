@@ -3,10 +3,10 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 /** How many children get their own beat; later ones (usually off-screen in a row) land with the last. */
 const MAX_STEPS = 8;
-const STEP = 0.05;
+const STEP = 0.09;
 /** Soft ease-out: quick to start, long gentle settle. Fade only, so cards never slide or shift. */
 export const REVEAL_EASE = [0.22, 1, 0.36, 1] as const;
-export const REVEAL_DURATION = 0.6;
+export const REVEAL_DURATION = 0.9;
 /** Fade from a soft blur to sharp: clearly an animation, yet nothing moves. */
 export const REVEAL_FROM = { opacity: 0, filter: "blur(12px)" } as const;
 export const REVEAL_TO = { opacity: 1, filter: "blur(0px)" } as const;
@@ -46,7 +46,8 @@ export function useStaggerReveal<T extends HTMLElement>(
   const own = useRef<T>(null);
   const ref = existing ?? own;
   const reduce = useReducedMotion();
-  const inView = useInView(ref, { once: true, margin: "0px 0px -12% 0px" });
+  // Start just before the row scrolls on screen, so the wait for covers overlaps the scroll.
+  const inView = useInView(ref, { once: true, margin: "0px 0px 10% 0px" });
   const done = useRef(false);
 
   // Hide before first paint so cards never flash in and then animate.
