@@ -147,3 +147,46 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Now playing sheet ───────────────────────────────────────────────────────
+   Open/close runs as CSS transitions on the compositor so dropped JS frames can't
+   make it jump. Closed: parked off-screen (still painted, so opening has nothing to
+   draw first). Children reset only after the sheet has left the screen. */
+.np-sheet {
+  transform: translate3d(0, 105%, 0);
+  transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+.np-sheet[data-open] {
+  transform: translate3d(0, 0, 0);
+  transition-duration: 0.46s;
+  pointer-events: auto;
+}
+.np-pop {
+  transform: scale(0.7);
+  transition: transform 0s 0.4s;
+  will-change: transform;
+}
+[data-open] .np-pop {
+  transform: none;
+  /* back-out curve: a quick overshoot, then settle */
+  transition: transform 0.62s cubic-bezier(0.3, 1.7, 0.45, 1) 0.05s;
+}
+.np-rise {
+  transform: translate3d(0, 16px, 0);
+  opacity: 0;
+  transition: transform 0s 0.4s, opacity 0s 0.4s;
+}
+[data-open] .np-rise {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--np-d, 0s),
+    opacity 0.3s ease var(--np-d, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-sheet { transform: none; opacity: 0; transition: opacity 0.15s; }
+  .np-sheet[data-open] { opacity: 1; }
+  .np-pop, .np-rise, [data-open] .np-pop, [data-open] .np-rise { transform: none; opacity: 1; transition: none; }
+}
