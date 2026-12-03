@@ -22,7 +22,8 @@ export default function Home() {
   const recent = useSignedInQuery(recentQuery);
   const username = useAuth((a) => a.username);
   const songs = (trending.data ?? []).filter(isSong);
-  const quick = (recent.data?.length ? recent.data : songs).slice(0, 8);
+  // Signed-in listening history only; JioSaavn's own "Trending Now" shelf below covers trending.
+  const quick = (recent.data ?? []).slice(0, 8);
 
   return (
     <div className="page-stack">
@@ -38,7 +39,7 @@ export default function Home() {
 
       {!!quick.length && (
         <section className="@container">
-          <h2 className="mb-3 font-display text-xl font-bold tracking-tight sm:text-2xl">{recent.data?.length ? "Jump back in" : "Trending now"}</h2>
+          <h2 className="mb-3 font-display text-xl font-bold tracking-tight sm:text-2xl">Jump back in</h2>
           <div className="grid grid-cols-1 gap-2 @[22rem]:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4 sm:gap-3">
             {quick.map((s, i) => (
               <QuickTile key={s.id} song={s} list={quick} index={i} />
@@ -56,21 +57,27 @@ export default function Home() {
         </div>
       ) : (
         <div className="page-stack">
-          {home.data?.city && (
-            <Shelf
-              title={home.data.city.title}
-              subtitle={home.data.city.subtitle}
-              items={home.data.city.items}
-              action={
-                <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
-                  <MapPinIcon className="size-3" /> {home.data.location.city}
-                </span>
-              }
-            />
-          )}
-          {home.data?.sections.filter((s) => !!s).map((s) => (
-            <Shelf key={s.key} title={s.title} subtitle={s.subtitle} items={s.items} />
-          ))}
+          {/* Landing order, as on JioSaavn: the city shelf sits at its own position among the others. */}
+          {[...(home.data?.sections ?? []), home.data?.city]
+            .filter((x): x is NonNullable<typeof x> => !!x)
+            .sort((a, b) => a.position - b.position)
+            .map((s) =>
+              s.key === "city_mod" ? (
+                <Shelf
+                  key={s.key}
+                  title={s.title}
+                  subtitle={s.subtitle}
+                  items={s.items}
+                  action={
+                    <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
+                      <MapPinIcon className="size-3" /> {home.data?.location.city}
+                    </span>
+                  }
+                />
+              ) : (
+                <Shelf key={s.key} title={s.title} subtitle={s.subtitle} items={s.items} />
+              ),
+            )}
         </div>
       )}
     </div>
