@@ -1,19 +1,33 @@
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 
-/** The TuneTrek mark: a map pin with a play button cut out (same shape as public/favicon.svg). */
+/** The TuneTrek mark: headphones with a sound wave between the ear cups (same shape as public/favicon.svg). */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="112 76 288 356"
+      viewBox="96 96 320 320"
       className={className}
       fill="currentColor"
       aria-hidden
     >
       <path
-        fillRule="evenodd"
-        d="M155.2 296.2A128 128 0 1 1 356.8 296.2L267 406.4Q256 421 245 406.4ZM239.87 169.97Q226 162 226 178L226 254Q226 270 239.87 262.03L306.13 223.97Q320 216 306.13 208.03Z"
+        d="M141 300V258a115 115 0 0 1 230 0v42"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="32"
+        strokeLinecap="round"
       />
+      <rect x="104" y="250" width="74" height="136" rx="34" />
+      <rect x="334" y="250" width="74" height="136" rx="34" />
+      {[
+        [181, 56],
+        [213, 112],
+        [245, 168],
+        [277, 112],
+        [309, 56],
+      ].map(([x = 0, h = 0]) => (
+        <rect key={x} x={x} y={312 - h / 2} width="22" height={h} rx="11" />
+      ))}
     </svg>
   );
 }
@@ -36,7 +50,7 @@ export function Logo({
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(circle_at_25%_18%,rgb(255_255_255/0.28),transparent_70%)]"
         />
-        <BrandMark className="relative size-[1.4rem] text-white" />
+        <BrandMark className="relative size-6 text-white" />
       </span>
       {!compact && (
         <span className="font-display text-xl font-extrabold tracking-tight">
