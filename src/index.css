@@ -115,6 +115,10 @@
   html {
     -webkit-tap-highlight-color: transparent;
     scrollbar-gutter: stable;
+    /* The app has a fixed scale: no pinch or double-tap zoom. */
+    touch-action: pan-x pan-y;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
