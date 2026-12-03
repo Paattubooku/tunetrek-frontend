@@ -9,7 +9,7 @@ import { LikeButton } from "./LikeButton";
 import { share } from "@/lib/share";
 
 /** Play / shuffle / like / share row under collection headers. */
-export function ActionBar({ songs, source, likeItem, shareTitle, sharePath, children }: { songs: Song[]; source: QueueSource; likeItem?: Card; shareTitle: string; sharePath: string; children?: React.ReactNode }) {
+export function ActionBar({ songs, source, likeItem, shareTitle, sharePath, children }: { songs: Song[]; source: QueueSource; likeItem?: Card; shareTitle?: string; sharePath?: string; children?: React.ReactNode }) {
   const active = usePlayer((s) => !!s.source && s.source.id === source.id && s.source.kind === source.kind);
   const isPlaying = usePlayer((s) => s.isPlaying) && active;
   const play = () => {
@@ -37,11 +37,13 @@ export function ActionBar({ songs, source, likeItem, shareTitle, sharePath, chil
         </Button>
       </Tip>
       {likeItem && <LikeButton item={likeItem} size="size-6" />}
-      <Tip label="Share">
-        <Button variant="ghost" size="icon" aria-label="Share" onClick={() => void share(shareTitle, sharePath)}>
-          <Share2Icon className="size-5" />
-        </Button>
-      </Tip>
+      {shareTitle && sharePath && (
+        <Tip label="Share">
+          <Button variant="ghost" size="icon" aria-label="Share" onClick={() => void share(shareTitle, sharePath)}>
+            <Share2Icon className="size-5" />
+          </Button>
+        </Tip>
+      )}
       {children}
     </div>
   );

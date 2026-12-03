@@ -40,15 +40,15 @@ export async function accessToken(): Promise<string | null> {
   return refreshing;
 }
 
-type Opts = { method?: string; body?: unknown; auth?: boolean; token?: string; signal?: AbortSignal };
+type Opts = { method?: string; body?: unknown; auth?: boolean; token?: string; signal?: AbortSignal; keepalive?: boolean };
 
-export async function api<T>(path: string, { method = "GET", body, auth, token, signal }: Opts = {}): Promise<T> {
+export async function api<T>(path: string, { method = "GET", body, auth, token, signal, keepalive }: Opts = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers["content-type"] = "application/json";
   const t = token ?? (auth ? await accessToken() : null);
   if (auth && !t) throw new ApiError(401, "Please sign in");
   if (t) headers.authorization = `Bearer ${t}`;
-  const res = await fetch(`${API_URL}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal });
+  const res = await fetch(`${API_URL}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal, keepalive });
   if (!res.ok) {
     let detail = res.statusText;
     try {

@@ -15,6 +15,7 @@ const SongPage = lazy(() => import("@/pages/Song"));
 const Radio = lazy(() => import("@/pages/Radio"));
 const Library = lazy(() => import("@/pages/Library"));
 const MyPlaylist = lazy(() => import("@/pages/MyPlaylist"));
+const MixPage = lazy(() => import("@/pages/Mix"));
 const Settings = lazy(() => import("@/pages/Settings"));
 const Login = lazy(() => import("@/pages/auth/Login"));
 const Register = lazy(() => import("@/pages/auth/Register"));
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
       { path: "/radio", element: s(<Radio />) },
       { path: "/library", element: s(<Library />) },
       { path: "/library/playlists/:id", element: s(<MyPlaylist />) },
+      { path: "/mix/:id", element: s(<MixPage />) },
       { path: "/settings", element: s(<Settings />) },
       { path: "*", element: s(<NotFound />) },
     ],

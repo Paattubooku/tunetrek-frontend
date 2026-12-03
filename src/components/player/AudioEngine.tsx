@@ -1,9 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { addRecent, recentQuery, stationSongs } from "@/lib/api/queries";
+import {
+  addRecent,
+  continueSongs,
+  forYouQuery,
+  postListen,
+  recentQuery,
+  stationSongs,
+} from "@/lib/api/queries";
 import { artistNames, img, type Song } from "@/lib/api/types";
 import { audio, seek } from "@/lib/audio";
+import { classifyListen, tick } from "@/lib/listen";
 import { prefetchStreams, streamUrls } from "@/lib/stream";
 import { useAuth } from "@/stores/auth";
 import { current, usePlayer } from "@/stores/player";
@@ -21,13 +29,38 @@ export function AudioEngine() {
   const urls = useRef<string[]>([]);
   const attempt = useRef(0);
   const fetchingRadio = useRef(false);
+  const autoplayTried = useRef<string | null>(null);
+  // The current listening session, reported once it ends (see lib/listen.ts).
+  const session = useRef<{ song: Song | null; ms: number; last: number | null }>({ song: null, ms: 0, last: null });
 
   useEffect(() => {
     const a = audio;
     if (!a) return;
     const P = usePlayer;
 
+    function finishSession(ended: boolean, movedOn: boolean) {
+      const { song, ms } = session.current;
+      session.current = { song: null, ms: 0, last: null };
+      if (!song || !useAuth.getState().user) return;
+      const event = classifyListen({
+        ms,
+        durationSec: song.durationSec ?? (Number.isFinite(a?.duration) ? a?.duration : null),
+        ended,
+        movedOn,
+      });
+      if (!event) return;
+      postListen(song, event, ms)
+        .then(() => {
+          // New listeners: show their mixes as soon as there is enough to go on.
+          if (qc.getQueryData(forYouQuery.queryKey)?.coldStart)
+            void qc.invalidateQueries({ queryKey: forYouQuery.queryKey });
+        })
+        .catch(() => undefined);
+    }
+
     async function load(song: Song, startAt: number) {
+      if (session.current.song?.id !== song.id) finishSession(false, true);
+      session.current = { song, ms: 0, last: null };
       loadedId.current = song.id;
       attempt.current = 0;
       P.getState().setBuffering(true);
@@ -67,10 +100,41 @@ export function AudioEngine() {
       if (ids.length) void prefetchStreams(ids);
     }
 
+    // Autoplay: when a non-radio queue is about to run out, continue with songs picked for the listener.
+    async function autoplay() {
+      const { queue, index, repeat, stationId } = P.getState();
+      const tail = queue[queue.length - 1]?.id;
+      if (
+        stationId ||
+        !tail ||
+        repeat !== "off" ||
+        index < queue.length - 2 ||
+        !usePrefs.getState().autoplay ||
+        !useAuth.getState().user ||
+        fetchingRadio.current ||
+        autoplayTried.current === tail
+      )
+        return;
+      autoplayTried.current = tail;
+      fetchingRadio.current = true;
+      try {
+        const { songs } = await continueSongs(
+          queue.slice(-5).map((s) => s.id),
+          queue.map((s) => s.id),
+        );
+        if (P.getState().queue[P.getState().queue.length - 1]?.id === tail)
+          P.getState().addToQueue(songs);
+      } catch {
+        /* autoplay is best-effort */
+      } finally {
+        fetchingRadio.current = false;
+      }
+    }
+
     async function topUpRadio() {
       const { stationId, queue, index } = P.getState();
-      if (!stationId || fetchingRadio.current || index < queue.length - 3)
-        return;
+      if (!stationId) return void autoplay();
+      if (fetchingRadio.current || index < queue.length - 3) return;
       fetchingRadio.current = true;
       try {
         const { songs } = await stationSongs(stationId);
@@ -130,6 +194,10 @@ export function AudioEngine() {
 
     let lastTick = 0;
     const onTime = () => {
+      if (!a.paused && session.current.song?.id === loadedId.current) {
+        session.current.ms += tick(session.current.last, a.currentTime);
+        session.current.last = a.currentTime;
+      }
       const now = performance.now();
       if (now - lastTick < 250) return;
       lastTick = now;
@@ -139,6 +207,9 @@ export function AudioEngine() {
       );
     };
     const onEnded = () => {
+      const song = session.current.song;
+      finishSession(true, false);
+      session.current = { song, ms: 0, last: null };
       if (P.getState().repeat === "one") {
         a.currentTime = 0;
         void a.play();
@@ -184,6 +255,9 @@ export function AudioEngine() {
         P.getState().setProgress(a.currentTime, a.duration);
     };
 
+    // Report a long listen when the app is closed mid-song (never a skip).
+    const onPageHide = () => finishSession(false, false);
+    window.addEventListener("pagehide", onPageHide);
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("ended", onEnded);
     a.addEventListener("waiting", onWaiting);
@@ -223,6 +297,7 @@ export function AudioEngine() {
 
     return () => {
       unsub();
+      window.removeEventListener("pagehide", onPageHide);
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("ended", onEnded);
       a.removeEventListener("waiting", onWaiting);

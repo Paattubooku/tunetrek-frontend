@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CheckIcon, LanguagesIcon, MonitorIcon, MoonIcon, PaletteIcon, SunIcon, WavesIcon } from "lucide-react";
+import { CheckIcon, LanguagesIcon, MonitorIcon, MoonIcon, PaletteIcon, SparklesIcon, SunIcon, WavesIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { Recommendations } from "@/components/foryou/RecommendationSettings";
 import { prefsQuery, savePrefs } from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
 import { useSignedIn } from "@/stores/auth";
@@ -62,6 +63,12 @@ export default function Settings() {
             ]}
           />
         </Panel>
+
+        {signedIn && (
+          <Panel icon={<SparklesIcon />} title="Recommendations" desc="Your mixes learn from what you play to the end, skip and like.">
+            <Recommendations />
+          </Panel>
+        )}
 
         <Panel icon={<PaletteIcon />} title="Appearance">
           <Segmented<Theme>

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { MapPinIcon, PlayIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { Artwork } from "@/components/media/Artwork";
+import { ForYou } from "@/components/foryou/ForYou";
 import { EqBars } from "@/components/media/EqBars";
 import { Shelf } from "@/components/media/Shelf";
 import { Spotlight } from "@/components/media/Spotlight";
@@ -21,6 +22,7 @@ export default function Home() {
   const trending = useQuery(trendingQuery(languages));
   const recent = useSignedInQuery(recentQuery);
   const username = useAuth((a) => a.username);
+  const signedIn = useAuth((a) => !!a.user);
   const songs = (trending.data ?? []).filter(isSong);
   // Signed-in listening history only; JioSaavn's own "Trending Now" shelf below covers trending.
   const quick = (recent.data ?? []).slice(0, 8);
@@ -47,6 +49,8 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {signedIn && <ForYou />}
 
       {home.isError ? (
         <ErrorState error={home.error} retry={() => void home.refetch()} />

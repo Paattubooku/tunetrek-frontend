@@ -435,3 +435,68 @@ export const savePrefs = (p: Prefs) =>
   api<Prefs>("/v1/me/preferences", { method: "PUT", auth: true, body: p });
 
 export const useLanguages = () => usePrefs((p) => p.languages);
+
+// ---------- for you (recommendations) ----------
+export type MixKind = "daily" | "discover" | "repeat";
+export type MixSummary = {
+  id: string;
+  kind: MixKind;
+  title: string;
+  subtitle: string;
+  description: string;
+  image: Song["image"];
+  covers: Song["image"][];
+  updatedAt: string;
+  songCount: number;
+};
+export type Mix = Omit<MixSummary, "songCount"> & { songs: Song[] };
+export type ForYou = {
+  coldStart: boolean;
+  mixes: MixSummary[];
+  sections: Section[];
+  updatedAt: string;
+};
+export const forYouQuery = queryOptions({
+  queryKey: ["me", "for-you"],
+  queryFn: () => api<ForYou>("/v1/me/for-you", { auth: true }),
+  staleTime: 15 * MIN,
+});
+export const mixQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["me", "mix", id],
+    queryFn: () => api<Mix>(`/v1/me/mixes/${encodeURIComponent(id)}`, { auth: true }),
+    staleTime: 15 * MIN,
+  });
+
+export type ListenEvent = "complete" | "play" | "skip";
+export const postListen = (s: Song, event: ListenEvent, ms: number) =>
+  api("/v1/me/listen", {
+    method: "POST",
+    auth: true,
+    keepalive: true,
+    body: { songId: s.id, item: s, event, ms: Math.round(ms) },
+  });
+export const continueSongs = (seedIds: string[], exclude: string[]) =>
+  api<{ songs: Song[] }>("/v1/me/continue", {
+    method: "POST",
+    auth: true,
+    body: { seedIds: seedIds.slice(-20), exclude: exclude.slice(-500) },
+  });
+
+export type Hidden = { type: "song" | "artist"; id: string; name: string | null };
+export const hiddenQuery = queryOptions({
+  queryKey: ["me", "not-interested"],
+  queryFn: () => api<Hidden[]>("/v1/me/not-interested", { auth: true }),
+  staleTime: 5 * MIN,
+});
+export const hideFromRecs = (type: Hidden["type"], id: string, name?: string) =>
+  api("/v1/me/not-interested", {
+    method: "POST",
+    auth: true,
+    body: { type, id, ...(name ? { name: name.slice(0, 200) } : {}) },
+  });
+export const allowInRecs = (type: Hidden["type"], id: string) =>
+  api(`/v1/me/not-interested/${type}/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    auth: true,
+  });
