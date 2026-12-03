@@ -1,22 +1,16 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Cyan/Turquoise Circle Background -->
-  <circle cx="16" cy="16" r="14" fill="#06b6d4"/>
-  
-  <!-- Graphic Equalizer Bars (White) -->
-  <g fill="white">
-    <!-- Bar 1 (shortest) -->
-    <rect x="8" y="14" width="2" height="4" rx="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#864bf7"/><stop offset="1" stop-color="#f44dab"/>
+    </linearGradient>
+    <radialGradient id="h" cx="130" cy="90" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#g)"/>
+  <rect width="512" height="512" rx="116" fill="url(#h)"/>
+  <g transform="translate(256 256) scale(1.3) translate(-256 -254)">
     
-    <!-- Bar 2 (medium-tall) -->
-    <rect x="11" y="11" width="2" height="10" rx="1"/>
-    
-    <!-- Bar 3 (tallest) -->
-    <rect x="14" y="8" width="2" height="16" rx="1"/>
-    
-    <!-- Bar 4 (medium) -->
-    <rect x="17" y="12" width="2" height="8" rx="1"/>
-    
-    <!-- Bar 5 (short-medium) -->
-    <rect x="20" y="13" width="2" height="6" rx="1"/>
+    <path d="M155.2 296.2A128 128 0 1 1 356.8 296.2L267 406.4Q256 421 245 406.4ZM239.87 169.97Q226 162 226 178L226 254Q226 270 239.87 262.03L306.13 223.97Q320 216 306.13 208.03Z" fill="#fff" fill-rule="evenodd"/>
   </g>
 </svg>

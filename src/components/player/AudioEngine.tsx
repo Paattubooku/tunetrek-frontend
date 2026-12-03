@@ -31,11 +31,15 @@ export function AudioEngine() {
       loadedId.current = song.id;
       attempt.current = 0;
       P.getState().setBuffering(true);
-      const list = await streamUrls(song.id, usePrefs.getState().quality).catch(() => []);
+      const list = await streamUrls(song.id, usePrefs.getState().quality).catch(
+        () => [],
+      );
       if (loadedId.current !== song.id || !a) return; // skipped meanwhile
       urls.current = list;
       if (!list.length) {
-        toast.error(`Can't play “${song.title}”`, { description: "Skipping to the next track." });
+        toast.error(`Can't play “${song.title}”`, {
+          description: "Skipping to the next track.",
+        });
         P.getState().next(true);
         return;
       }
@@ -53,7 +57,8 @@ export function AudioEngine() {
 
     // Autoplay blocked (no user gesture yet): reflect it instead of pretending to play.
     function blocked(e: unknown) {
-      if (e instanceof DOMException && e.name === "NotAllowedError") P.getState().setPlaying(false);
+      if (e instanceof DOMException && e.name === "NotAllowedError")
+        P.getState().setPlaying(false);
     }
 
     function prefetchAhead() {
@@ -64,11 +69,13 @@ export function AudioEngine() {
 
     async function topUpRadio() {
       const { stationId, queue, index } = P.getState();
-      if (!stationId || fetchingRadio.current || index < queue.length - 3) return;
+      if (!stationId || fetchingRadio.current || index < queue.length - 3)
+        return;
       fetchingRadio.current = true;
       try {
         const { songs } = await stationSongs(stationId);
-        if (P.getState().stationId === stationId) P.getState().addToQueue(songs);
+        if (P.getState().stationId === stationId)
+          P.getState().addToQueue(songs);
       } catch {
         /* radio ended or failed; the queue just stops */
       } finally {
@@ -112,7 +119,10 @@ export function AudioEngine() {
         prefetchAhead();
         void topUpRadio();
       }
-      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = s.isPlaying ? "playing" : "paused";
+      if ("mediaSession" in navigator)
+        navigator.mediaSession.playbackState = s.isPlaying
+          ? "playing"
+          : "paused";
     });
 
     a.volume = P.getState().volume;
@@ -123,7 +133,10 @@ export function AudioEngine() {
       const now = performance.now();
       if (now - lastTick < 250) return;
       lastTick = now;
-      P.getState().setProgress(a.currentTime, Number.isFinite(a.duration) ? a.duration : undefined);
+      P.getState().setProgress(
+        a.currentTime,
+        Number.isFinite(a.duration) ? a.duration : undefined,
+      );
     };
     const onEnded = () => {
       if (P.getState().repeat === "one") {
@@ -141,7 +154,13 @@ export function AudioEngine() {
     const onPause = () => {
       // Pauses we didn't ask for (headphones unplugged, OS interruption) update the store.
       // Ignore the pause that a source change causes.
-      if (!a.ended && a.readyState >= 2 && P.getState().isPlaying && a.getAttribute("src")) P.getState().setPlaying(false);
+      if (
+        !a.ended &&
+        a.readyState >= 2 &&
+        P.getState().isPlaying &&
+        a.getAttribute("src")
+      )
+        P.getState().setPlaying(false);
     };
     const onCanPlay = () => P.getState().setBuffering(false);
     const onError = () => {
@@ -155,11 +174,14 @@ export function AudioEngine() {
         if (P.getState().isPlaying) a.play().catch(blocked);
         return;
       }
-      toast.error("Playback failed", { description: "Skipping to the next track." });
+      toast.error("Playback failed", {
+        description: "Skipping to the next track.",
+      });
       P.getState().next(true);
     };
     const onMeta = () => {
-      if (Number.isFinite(a.duration)) P.getState().setProgress(a.currentTime, a.duration);
+      if (Number.isFinite(a.duration))
+        P.getState().setProgress(a.currentTime, a.duration);
     };
 
     a.addEventListener("timeupdate", onTime);
@@ -173,7 +195,10 @@ export function AudioEngine() {
 
     if ("mediaSession" in navigator) {
       const ms = navigator.mediaSession;
-      const set = (k: MediaSessionAction, h: MediaSessionActionHandler | null) => {
+      const set = (
+        k: MediaSessionAction,
+        h: MediaSessionActionHandler | null,
+      ) => {
         try {
           ms.setActionHandler(k, h);
         } catch {
@@ -184,9 +209,16 @@ export function AudioEngine() {
       set("pause", () => P.getState().setPlaying(false));
       set("previoustrack", () => P.getState().prev());
       set("nexttrack", () => P.getState().next());
-      set("seekto", (d) => d.seekTime != null && P.getState().seekTo(d.seekTime));
-      set("seekbackward", (d) => P.getState().seekTo(a.currentTime - (d.seekOffset ?? 10)));
-      set("seekforward", (d) => P.getState().seekTo(a.currentTime + (d.seekOffset ?? 10)));
+      set(
+        "seekto",
+        (d) => d.seekTime != null && P.getState().seekTo(d.seekTime),
+      );
+      set("seekbackward", (d) =>
+        P.getState().seekTo(a.currentTime - (d.seekOffset ?? 10)),
+      );
+      set("seekforward", (d) =>
+        P.getState().seekTo(a.currentTime + (d.seekOffset ?? 10)),
+      );
     }
 
     return () => {
@@ -206,9 +238,18 @@ export function AudioEngine() {
   useEffect(
     () =>
       usePlayer.subscribe((s) => {
-        if (!("mediaSession" in navigator) || !s.duration || !navigator.mediaSession.setPositionState) return;
+        if (
+          !("mediaSession" in navigator) ||
+          !s.duration ||
+          !navigator.mediaSession.setPositionState
+        )
+          return;
         try {
-          navigator.mediaSession.setPositionState({ duration: s.duration, position: Math.min(s.position, s.duration), playbackRate: 1 });
+          navigator.mediaSession.setPositionState({
+            duration: s.duration,
+            position: Math.min(s.position, s.duration),
+            playbackRate: 1,
+          });
         } catch {
           /* ignore */
         }
@@ -225,10 +266,24 @@ function updateMediaSession(song: Song) {
     title: song.title,
     artist: artistNames(song),
     album: song.album?.name ?? "",
-    artwork: [
-      { src: img(song.image, "small"), sizes: "50x50", type: "image/jpeg" },
-      { src: img(song.image, "medium"), sizes: "150x150", type: "image/jpeg" },
-      { src: img(song.image, "large"), sizes: "500x500", type: "image/jpeg" },
-    ],
+    // Songs without artwork show the app icon on the lock screen / notification.
+    artwork: img(song.image)
+      ? [
+          { src: img(song.image, "small"), sizes: "50x50", type: "image/jpeg" },
+          {
+            src: img(song.image, "medium"),
+            sizes: "150x150",
+            type: "image/jpeg",
+          },
+          {
+            src: img(song.image, "large"),
+            sizes: "500x500",
+            type: "image/jpeg",
+          },
+        ]
+      : [
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+        ],
   });
 }
