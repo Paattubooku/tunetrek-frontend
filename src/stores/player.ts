@@ -29,7 +29,7 @@ type State = {
 type Actions = {
   playList: (songs: Song[], start?: number, source?: QueueSource, stationId?: string | null) => void;
   playSong: (song: Song, source?: QueueSource) => void;
-  /** Append a station's songs after the existing queue without touching the current track. */
+  /** Replace the whole queue with the current track followed by a station's songs, without touching playback. */
   startRadioAfterCurrent: (songs: Song[], source: QueueSource, stationId: string) => void;
   toggle: () => void;
   setPlaying: (p: boolean) => void;
@@ -109,11 +109,10 @@ export const usePlayer = create<State & Actions>()(
           const cur = current(st);
           if (!cur) return {};
           const seen = new Set<string>();
-          const keep = st.queue;
-          keep.forEach((x) => seen.add(x.id));
+          seen.add(cur.id);
           const add = songs.filter((x) => !seen.has(x.id) && seen.add(x.id));
-          const queue = [...keep, ...add];
-          return { queue, original: st.shuffle ? queue : null, source, stationId };
+          const queue = [cur, ...add];
+          return { queue, index: 0, original: st.shuffle ? queue : null, source, stationId };
         }),
       toggle: () => set((s) => ({ isPlaying: s.queue.length ? !s.isPlaying : false })),
       setPlaying: (isPlaying) => set({ isPlaying }),

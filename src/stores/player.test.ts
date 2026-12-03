@@ -121,13 +121,13 @@ describe("player store", () => {
 });
 
 describe("startRadioAfterCurrent", () => {
-  it("keeps the current song, position and queued songs, appends radio deduped", () => {
+  it("keeps the current song playing and replaces the rest of the queue with radio, deduped", () => {
     const a = song("a"), b = song("b"), c = song("c"), d = song("d");
-    usePlayer.getState().playList([a, b], 0);
+    usePlayer.getState().playList([d, a, b], 1);
     usePlayer.getState().setProgress(42);
     usePlayer.getState().startRadioAfterCurrent([a, c, d, c], { kind: "radio", id: "x" }, "st1");
     const s = usePlayer.getState();
-    expect(s.queue.map((x) => x.id)).toEqual(["a", "b", "c", "d"]);
+    expect(s.queue.map((x) => x.id)).toEqual(["a", "c", "d"]);
     expect(s.index).toBe(0);
     expect(s.position).toBe(42);
     expect(s.stationId).toBe("st1");
