@@ -6,6 +6,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { ApiError } from "./lib/api/client";
+import { preventZoom } from "./lib/no-zoom";
+
+preventZoom();
 
 const queryClient = new QueryClient({
   defaultOptions: {
