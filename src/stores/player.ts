@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import type { Song } from "@/lib/api/types";
 
 export type Repeat = "off" | "all" | "one";
-export type QueueSource = { kind: "album" | "playlist" | "artist" | "radio" | "search" | "home" | "library" | "song"; id?: string; title?: string };
+export type QueueSource = { kind: "album" | "playlist" | "artist" | "radio" | "search" | "home" | "library" | "song" | "mix"; id?: string; title?: string };
 
 type State = {
   queue: Song[];

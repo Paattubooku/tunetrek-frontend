@@ -3,6 +3,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   DiscIcon,
+  EyeOffIcon,
   InfoIcon,
   ListEndIcon,
   ListMinusIcon,
@@ -32,6 +33,9 @@ import {
 import { songRadio } from "@/hooks/use-play";
 import {
   addToPlaylist,
+  allowInRecs,
+  hideFromRecs,
+  type Mix,
   myPlaylistsQuery,
   useSignedInQuery,
 } from "@/lib/api/queries";
@@ -47,11 +51,14 @@ export function SongMenu({
   onRemove,
   removeLabel = "Remove from this playlist",
   trigger,
+  hideable,
 }: {
   song: Song;
   onRemove?: () => void;
   removeLabel?: string;
   trigger?: React.ReactNode;
+  /** In recommendations: offer "Hide this song" and "Don't recommend <artist>". */
+  hideable?: boolean;
 }) {
   const nav = useNavigate();
   const { pathname } = useLocation();
@@ -63,6 +70,35 @@ export function SongMenu({
   // playlist list replaces the menu's items instead.
   const [compact, setCompact] = useState(false);
   const [view, setView] = useState<"main" | "playlists">("main");
+  // "Not for me": hide now from every mix in the cache, tell the API, offer Undo.
+  const hide = async (type: "song" | "artist", id: string, name: string) => {
+    const drop = (x: Song) =>
+      type === "song" ? x.id !== id : !x.artists.some((a) => a.id === id);
+    qc.setQueriesData<Mix>({ queryKey: ["me", "mix"] }, (m) =>
+      m ? { ...m, songs: m.songs.filter(drop) } : m,
+    );
+    try {
+      await hideFromRecs(type, id, name);
+      void qc.invalidateQueries({ queryKey: ["me", "for-you"] });
+      toast.success(
+        type === "song"
+          ? "We won't recommend this song"
+          : `We won't recommend ${name}`,
+        {
+          action: {
+            label: "Undo",
+            onClick: () =>
+              void allowInRecs(type, id).then(() =>
+                qc.invalidateQueries({ queryKey: ["me"] }),
+              ),
+          },
+        },
+      );
+    } catch {
+      toast.error("Couldn't update your recommendations");
+      void qc.invalidateQueries({ queryKey: ["me", "mix"] });
+    }
+  };
   const primary =
     song.artists.find(
       (a) => !a.role || a.role.includes("primary") || a.role === "singer",
@@ -174,6 +210,28 @@ export function SongMenu({
                   {playlistItems}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
+            )}
+            {hideable && signedIn && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => void hide("song", song.id, song.title)}
+                >
+                  <EyeOffIcon /> Hide this song
+                </DropdownMenuItem>
+                {primary && (
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      void hide("artist", primary.id, primary.name)
+                    }
+                  >
+                    <EyeOffIcon />{" "}
+                    <span className="truncate">
+                      Don't recommend {primary.name}
+                    </span>
+                  </DropdownMenuItem>
+                )}
+              </>
             )}
             {onRemove && (
               <DropdownMenuItem onSelect={onRemove}>

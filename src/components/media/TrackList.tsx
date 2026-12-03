@@ -19,6 +19,8 @@ type Props = {
   showPlays?: boolean;
   numbered?: boolean;
   onRemove?: (s: Song, i: number) => void;
+  /** Recommendation lists: the song menu offers "Hide this song" / "Don't recommend". */
+  hideable?: boolean;
   className?: string;
 };
 
@@ -31,6 +33,7 @@ export function TrackList({
   showPlays = false,
   numbered = true,
   onRemove,
+  hideable,
   className,
 }: Props) {
   const playingId = usePlayer((s) => s.queue[s.index]?.id);
@@ -188,6 +191,7 @@ export function TrackList({
               </span>
               <SongMenu
                 song={s}
+                hideable={hideable}
                 {...(onRemove ? { onRemove: () => onRemove(s, i) } : {})}
               />
             </div>

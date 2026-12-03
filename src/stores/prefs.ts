@@ -9,6 +9,8 @@ type Prefs = {
   quality: Quality;
   theme: Theme;
   crossfadeHint: boolean;
+  autoplay: boolean;
+  setAutoplay: (on: boolean) => void;
   setLanguages: (l: string[]) => void;
   setQuality: (q: Quality) => void;
   setTheme: (t: Theme) => void;
@@ -25,6 +27,8 @@ export const usePrefs = create<Prefs>()(
       quality: "320",
       theme: "dark",
       crossfadeHint: true,
+      autoplay: true,
+      setAutoplay: (autoplay) => set({ autoplay }),
       setLanguages: (languages) => set({ languages: languages.slice(0, 5) }),
       setQuality: (quality) => set({ quality }),
       setTheme: (theme) => set({ theme }),
