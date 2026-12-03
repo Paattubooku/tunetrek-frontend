@@ -7,7 +7,7 @@ import { Artwork } from "@/components/media/Artwork";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { useDebounced } from "@/hooks/use-debounce";
 import { cardHref, usePlayCard } from "@/hooks/use-play";
-import { searchQuery, topSearchesQuery } from "@/lib/api/queries";
+import { searchQuery, topSearchesQuery, useLanguages } from "@/lib/api/queries";
 import { type Card, cardSubtitle, cardTitle } from "@/lib/api/types";
 import { pushRecentSearch, recentSearches } from "@/lib/recent-searches";
 import { useUI } from "@/stores/ui";
@@ -21,7 +21,8 @@ export function SearchPalette() {
   const nav = useNavigate();
   const play = usePlayCard();
   const res = useQuery({ ...searchQuery(dq), enabled: open && dq.length > 1, placeholderData: (p) => p });
-  const top = useQuery({ ...topSearchesQuery, enabled: open });
+  const languages = useLanguages();
+  const top = useQuery({ ...topSearchesQuery(languages), enabled: open });
   const recent = open ? recentSearches() : [];
 
   const close = () => {

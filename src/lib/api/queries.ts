@@ -50,7 +50,8 @@ export const homeQuery = (geo: Geo | undefined, languages: string[]) =>
 export const trendingQuery = (languages: string[]) =>
   queryOptions({ queryKey: ["trending", languages], queryFn: () => api<Card[]>(`/v1/trending${qs({ lang: lang(languages) })}`), staleTime: 10 * MIN });
 export const chartsQuery = queryOptions({ queryKey: ["charts"], queryFn: () => api<Section>("/v1/charts"), staleTime: 30 * MIN });
-export const topSearchesQuery = queryOptions({ queryKey: ["top-searches"], queryFn: () => api<Section>("/v1/top-searches"), staleTime: 30 * MIN });
+export const topSearchesQuery = (languages: string[]) =>
+  queryOptions({ queryKey: ["top-searches", languages], queryFn: () => api<Section>(`/v1/top-searches${qs({ lang: lang(languages) })}`), staleTime: 30 * MIN });
 
 // ---------- search ----------
 export type SearchAll = { top: Card[]; songs: Song[]; albums: Album[]; artists: Artist[]; playlists: Playlist[] };

@@ -9,7 +9,7 @@ import { TrackList, TrackListSkeleton } from "@/components/media/TrackList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebounced } from "@/hooks/use-debounce";
 import { cardHref, usePlayCard } from "@/hooks/use-play";
-import { chartsQuery, type SearchKind, searchKindQuery, searchQuery, topSearchesQuery } from "@/lib/api/queries";
+import { chartsQuery, type SearchKind, searchKindQuery, searchQuery, topSearchesQuery, useLanguages } from "@/lib/api/queries";
 import { type Card, cardSubtitle, cardTitle, isSong } from "@/lib/api/types";
 import { clearRecentSearches, pushRecentSearch, recentSearches } from "@/lib/recent-searches";
 import { cn } from "@/lib/utils";
@@ -171,7 +171,8 @@ function KindResults({ kind, q }: { kind: SearchKind; q: string }) {
 const TILE_COLORS = ["from-violet-500 to-fuchsia-500", "from-rose-500 to-orange-400", "from-emerald-500 to-teal-400", "from-sky-500 to-indigo-500", "from-amber-500 to-red-500", "from-pink-500 to-purple-600", "from-lime-500 to-emerald-600", "from-cyan-500 to-blue-600"];
 
 function Browse({ onPick }: { onPick: (q: string) => void }) {
-  const top = useQuery(topSearchesQuery);
+  const languages = useLanguages();
+  const top = useQuery(topSearchesQuery(languages));
   const charts = useQuery(chartsQuery);
   const [recent, setRecent] = useState(recentSearches);
   return (
