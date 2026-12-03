@@ -118,7 +118,7 @@ export function VolumeControl({ className }: { className?: string }) {
 export function SeekBar({ className, compact }: { className?: string; compact?: boolean }) {
   const position = usePlayer((s) => s.position);
   const duration = usePlayer((s) => s.duration || s.queue[s.index]?.durationSec || 0);
-  const setProgress = usePlayer((s) => s.setProgress);
+  const seekTo = usePlayer((s) => s.seekTo);
   const [drag, setDrag] = useState<number | null>(null);
   const shown = drag ?? position;
   return (
@@ -132,7 +132,7 @@ export function SeekBar({ className, compact }: { className?: string; compact?: 
         disabled={!duration}
         onValueChange={([x]) => setDrag(x ?? 0)}
         onValueCommit={([x]) => {
-          setProgress(x ?? 0);
+          seekTo(x ?? 0);
           setDrag(null);
         }}
       />

@@ -18,6 +18,8 @@ type State = {
   position: number;
   duration: number;
   buffering: boolean;
+  /** Bumped on every explicit seek or restart; the audio engine seeks only when it changes. */
+  seekId: number;
   stationId: string | null;
   source: QueueSource | null;
   nowPlayingOpen: boolean;
@@ -27,7 +29,7 @@ type State = {
 type Actions = {
   playList: (songs: Song[], start?: number, source?: QueueSource, stationId?: string | null) => void;
   playSong: (song: Song, source?: QueueSource) => void;
-  /** Swap the upcoming tracks for a station's songs without touching the current track. */
+  /** Append a station's songs after the existing queue without touching the current track. */
   startRadioAfterCurrent: (songs: Song[], source: QueueSource, stationId: string) => void;
   toggle: () => void;
   setPlaying: (p: boolean) => void;
@@ -43,7 +45,10 @@ type Actions = {
   cycleRepeat: () => void;
   setVolume: (v: number) => void;
   toggleMute: () => void;
+  /** Report playback progress (from the audio element). Never moves playback. */
   setProgress: (position: number, duration?: number) => void;
+  /** Move playback to a position in the current track. */
+  seekTo: (position: number) => void;
   setBuffering: (b: boolean) => void;
   setNowPlaying: (o: boolean) => void;
   setQueueOpen: (o: boolean) => void;
@@ -74,6 +79,7 @@ export const usePlayer = create<State & Actions>()(
       position: 0,
       duration: 0,
       buffering: false,
+      seekId: 0,
       stationId: null,
       source: null,
       nowPlayingOpen: false,
@@ -88,12 +94,12 @@ export const usePlayer = create<State & Actions>()(
         } else {
           set({ queue: songs, original: null, index: start });
         }
-        set({ isPlaying: true, position: 0, duration: first.durationSec ?? 0, source: source ?? null, stationId });
+        set({ seekId: get().seekId + 1, isPlaying: true, position: 0, duration: first.durationSec ?? 0, source: source ?? null, stationId });
       },
       playSong: (song, source) => {
         const { queue, index } = get();
         const at = queue.findIndex((s) => s.id === song.id);
-        if (at >= 0) return set({ index: at, isPlaying: true, position: 0 });
+        if (at >= 0) return set((st) => ({ index: at, isPlaying: true, position: 0, seekId: st.seekId + 1 }));
         // Insert after the current track so the rest of the queue survives.
         const q = queue.length ? [...queue.slice(0, index + 1), song, ...queue.slice(index + 1)] : [song];
         set({ queue: q, index: queue.length ? index + 1 : 0, isPlaying: true, position: 0, source: source ?? get().source });
@@ -103,7 +109,7 @@ export const usePlayer = create<State & Actions>()(
           const cur = current(st);
           if (!cur) return {};
           const seen = new Set<string>();
-          const keep = st.queue.slice(0, st.index + 1);
+          const keep = st.queue;
           keep.forEach((x) => seen.add(x.id));
           const add = songs.filter((x) => !seen.has(x.id) && seen.add(x.id));
           const queue = [...keep, ...add];
@@ -113,17 +119,17 @@ export const usePlayer = create<State & Actions>()(
       setPlaying: (isPlaying) => set({ isPlaying }),
       next: (auto = false) => {
         const { index, queue, repeat } = get();
-        if (auto && repeat === "one") return set({ position: 0, isPlaying: true });
+        if (auto && repeat === "one") return set((st) => ({ position: 0, isPlaying: true, seekId: st.seekId + 1 }));
         if (index + 1 < queue.length) return set({ index: index + 1, position: 0, isPlaying: true });
         if (repeat === "all" && queue.length) return set({ index: 0, position: 0, isPlaying: true });
         set({ isPlaying: false, position: 0 });
       },
       prev: () => {
         const { index, position } = get();
-        if (position > 3 || index === 0) return set({ position: 0, isPlaying: true });
+        if (position > 3 || index === 0) return set((st) => ({ position: 0, isPlaying: true, seekId: st.seekId + 1 }));
         set({ index: index - 1, position: 0, isPlaying: true });
       },
-      jumpTo: (i) => set({ index: i, position: 0, isPlaying: true }),
+      jumpTo: (i) => set((st) => ({ index: i, position: 0, isPlaying: true, seekId: st.seekId + 1 })),
       addNext: (s) =>
         set((st) => {
           if (!st.queue.length) return { queue: [s], index: 0, isPlaying: true };
@@ -169,6 +175,7 @@ export const usePlayer = create<State & Actions>()(
       setVolume: (volume) => set({ volume: Math.min(1, Math.max(0, volume)), muted: false }),
       toggleMute: () => set((s) => ({ muted: !s.muted })),
       setProgress: (position, duration) => set(duration ? { position, duration } : { position }),
+      seekTo: (position) => set((st) => ({ position: Math.max(0, position), seekId: st.seekId + 1 })),
       setBuffering: (buffering) => set({ buffering }),
       setNowPlaying: (nowPlayingOpen) => set({ nowPlayingOpen }),
       setQueueOpen: (queueOpen) => set({ queueOpen }),

@@ -95,8 +95,9 @@ export function AudioEngine() {
           loadedId.current = null;
           document.title = "TuneTrek";
         }
-      } else if (Math.abs(s.position - a.currentTime) > 1.5) {
-        // Someone moved the position (seek bar, prev, repeat-one): follow it.
+      } else if (s.seekId !== prev.seekId) {
+        // An explicit seek or restart (seek bar, prev, repeat-one, replay). Progress reports never seek,
+        // so queue changes can't yank playback back to a stale position.
         seek(s.position);
       }
       if (s.isPlaying !== prev.isPlaying) {
@@ -183,9 +184,9 @@ export function AudioEngine() {
       set("pause", () => P.getState().setPlaying(false));
       set("previoustrack", () => P.getState().prev());
       set("nexttrack", () => P.getState().next());
-      set("seekto", (d) => d.seekTime != null && P.getState().setProgress(d.seekTime));
-      set("seekbackward", (d) => P.getState().setProgress(Math.max(0, a.currentTime - (d.seekOffset ?? 10))));
-      set("seekforward", (d) => P.getState().setProgress(a.currentTime + (d.seekOffset ?? 10)));
+      set("seekto", (d) => d.seekTime != null && P.getState().seekTo(d.seekTime));
+      set("seekbackward", (d) => P.getState().seekTo(a.currentTime - (d.seekOffset ?? 10)));
+      set("seekforward", (d) => P.getState().seekTo(a.currentTime + (d.seekOffset ?? 10)));
     }
 
     return () => {

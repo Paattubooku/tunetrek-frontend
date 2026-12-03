@@ -121,15 +121,29 @@ describe("player store", () => {
 });
 
 describe("startRadioAfterCurrent", () => {
-  it("keeps the current song and position, replaces upcoming and dedupes", () => {
+  it("keeps the current song, position and queued songs, appends radio deduped", () => {
     const a = song("a"), b = song("b"), c = song("c"), d = song("d");
     usePlayer.getState().playList([a, b], 0);
     usePlayer.getState().setProgress(42);
     usePlayer.getState().startRadioAfterCurrent([a, c, d, c], { kind: "radio", id: "x" }, "st1");
     const s = usePlayer.getState();
-    expect(s.queue.map((x) => x.id)).toEqual(["a", "c", "d"]);
+    expect(s.queue.map((x) => x.id)).toEqual(["a", "b", "c", "d"]);
     expect(s.index).toBe(0);
     expect(s.position).toBe(42);
     expect(s.stationId).toBe("st1");
+  });
+});
+
+describe("seeking", () => {
+  it("progress reports never request a seek; explicit seeks and restarts do", () => {
+    usePlayer.getState().playList([song("a"), song("b")], 0);
+    const id0 = usePlayer.getState().seekId;
+    usePlayer.getState().setProgress(30, 200);
+    usePlayer.getState().addToQueue([song("c")]);
+    expect(usePlayer.getState().seekId).toBe(id0);
+    usePlayer.getState().seekTo(90);
+    expect(usePlayer.getState()).toMatchObject({ position: 90, seekId: id0 + 1 });
+    usePlayer.getState().prev(); // position > 3 → restart
+    expect(usePlayer.getState()).toMatchObject({ position: 0, seekId: id0 + 2 });
   });
 });

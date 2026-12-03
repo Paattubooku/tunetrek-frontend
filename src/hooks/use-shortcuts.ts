@@ -23,11 +23,11 @@ export function useShortcuts(openSearch: () => void) {
           break;
         case "ArrowRight":
           if (e.shiftKey) p.next();
-          else p.setProgress(Math.min(p.position + 10, p.duration || p.position + 10));
+          else p.seekTo(Math.min(p.position + 10, p.duration || p.position + 10));
           break;
         case "ArrowLeft":
           if (e.shiftKey) p.prev();
-          else p.setProgress(Math.max(0, p.position - 10));
+          else p.seekTo(p.position - 10);
           break;
         case "ArrowUp":
           e.preventDefault();
