@@ -190,3 +190,16 @@
   .np-sheet[data-open] { opacity: 1; }
   .np-pop, .np-rise, [data-open] .np-pop, [data-open] .np-rise { transform: none; opacity: 1; transition: none; }
 }
+
+/* Waveform seek bar */
+.seek-ease{transition:clip-path .3s linear}
+.group\/seek>div>span{transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.group\/seek:hover>div>span,.group\/seek.is-seeking>div>span{transform:scaleY(1.12)}
+.seek-thumb{transition:transform .2s ease,box-shadow .2s ease}
+.is-playing .seek-thumb{animation:seek-pulse 1.6s ease-in-out infinite}
+.is-seeking .seek-thumb{transform:scaleX(1.6);animation:none}
+@keyframes seek-pulse{50%{box-shadow:0 0 18px 5px var(--tw-shadow-color, rgb(255 255 255 / .6))}}
+@media (prefers-reduced-motion: reduce){
+  .seek-ease,.group\/seek>div>span,.seek-thumb{transition:none}
+  .is-playing .seek-thumb{animation:none}
+}

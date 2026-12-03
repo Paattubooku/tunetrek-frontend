@@ -187,7 +187,7 @@ export function NowPlaying() {
               <LikeButton item={song} size="size-6" className="text-white/70" />
             </div>
             <div className="np-rise" style={delay(0.085)}>
-              <SeekBar className="text-white/60 [&_[data-slot=slider]_span]:bg-white/20" />
+              <SeekBar tone="light" bars={56} />
             </div>
             <div
               className="np-rise flex items-center justify-between"
