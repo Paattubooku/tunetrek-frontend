@@ -5,6 +5,7 @@ import { albumQuery, artistQuery, playlistQuery, startStation, type StationReq }
 import { type Card, cardTitle, isSong, type Song } from "@/lib/api/types";
 import { current, usePlayer } from "@/stores/player";
 import { usePrefs } from "@/stores/prefs";
+import { stationFor } from "@/lib/radio";
 
 /** Where a card links to, or null when it has no page of its own. */
 export function cardHref(c: Card): string | null {
@@ -52,9 +53,8 @@ export function usePlayCard() {
           const a = await qc.fetchQuery(artistQuery(c.id));
           return p.playList(a.topSongs ?? [], 0, { kind: "artist", id: c.id, title: a.name });
         }
-        // Radio stations and other generic cards play as a featured station.
-        const lang = usePrefs.getState().languages[0];
-        return playStation({ type: "featured", name: cardTitle(c), ...(lang ? { lang } : {}) }, { id: c.id, title: cardTitle(c) });
+        // Radio cards: artist stations by artist, featured stations in their own language.
+        return playStation(stationFor(c, usePrefs.getState().languages[0]), { id: c.id, title: cardTitle(c) });
       } catch {
         toast.error(`Couldn't play “${cardTitle(c)}”`);
       }
@@ -68,6 +68,10 @@ export async function playStation(req: StationReq, meta: { id: string; title: st
   try {
     const { stationId, songs } = await startStation(req);
     if (!songs.length) throw new Error("empty");
+    if (req.type === "song" && songs.length <= 1) {
+      toast.info(`No radio for “${meta.title}” yet`, { id: t, description: "JioSaavn has no similar songs for this track." });
+      return;
+    }
     const p = usePlayer.getState();
     const source = { kind: "radio", id: meta.id, title: meta.title } as const;
     // Radio seeded from the song that's already playing: keep it playing, just queue the rest.
