@@ -4,7 +4,6 @@ import { Link } from "react-router";
 import { Artwork } from "@/components/media/Artwork";
 import { LikeButton } from "@/components/media/LikeButton";
 import { useArtColor } from "@/hooks/use-art-color";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { artistNames, img } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { current, usePlayer } from "@/stores/player";
@@ -32,9 +31,6 @@ function Artists({ className, plain }: { className?: string; plain?: boolean }) 
 /** Desktop: full-width control bar. Mobile: floating pill above the tab bar with a progress line. */
 export function MiniPlayer() {
   const song = usePlayer(current);
-  const open = usePlayer((s) => s.nowPlayingOpen);
-  // Only one element may own the shared "np-art" layoutId; two (mobile + CSS-hidden desktop) left one stuck at opacity 0.
-  const desktop = useMediaQuery("(min-width: 48rem)");
   const setNowPlaying = usePlayer((s) => s.setNowPlaying);
   const progress = usePlayer((s) => (s.duration ? s.position / s.duration : 0));
   const [r, g, b] = useArtColor(song ? img(song.image, "medium") : undefined);
@@ -59,12 +55,7 @@ export function MiniPlayer() {
             className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-white/10 p-2 pr-3 shadow-2xl backdrop-blur-xl md:hidden"
             style={{ background: `linear-gradient(90deg, rgb(${r} ${g} ${b} / 0.55), rgb(${r} ${g} ${b} / 0.25)), var(--surface-glass)` }}
           >
-            {!open && (
-              <motion.div layoutId={desktop ? undefined : "np-art"} className="size-11 shrink-0">
-                <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-11" />
-              </motion.div>
-            )}
-            {open && <div className="size-11 shrink-0" />}
+            <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-11" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{song.title}</p>
               <Artists plain className="text-xs text-foreground/70" />
@@ -80,11 +71,7 @@ export function MiniPlayer() {
           <div className="hidden h-22 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-4 border-t bg-background/80 px-4 backdrop-blur-2xl md:grid">
             <div className="flex min-w-0 items-center gap-3">
               <button type="button" onClick={() => setNowPlaying(true)} aria-label="Open now playing" className="group relative size-14 shrink-0">
-                {!open && (
-                  <motion.div layoutId={desktop ? "np-art" : undefined} className="size-14">
-                    <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-14 shadow-lg" />
-                  </motion.div>
-                )}
+                <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-14 shadow-lg" />
                 <span className="absolute inset-0 grid place-items-center rounded-lg bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
                   <ChevronUpIcon className="size-5" />
                 </span>
