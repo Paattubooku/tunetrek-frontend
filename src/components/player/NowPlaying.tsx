@@ -83,8 +83,8 @@ export function NowPlaying() {
             />
           </div>
 
-          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-8 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:flex-row lg:gap-16">
-            <motion.div layoutId="np-art" className="aspect-square w-full max-w-[min(78vw,26rem)] lg:max-w-[30rem]" transition={{ type: "spring", stiffness: 260, damping: 30 }}>
+          <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-6 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:gap-8 lg:flex-row lg:gap-16">
+            <motion.div layoutId="np-art" className="aspect-square w-full max-w-[min(80vw,40dvh,26rem)] lg:max-w-[min(30rem,60dvh)]" transition={{ type: "spring", stiffness: 260, damping: 30 }}>
               <motion.div animate={{ scale: playing ? 1 : 0.9 }} transition={{ type: "spring", stiffness: 200, damping: 20 }} className="size-full">
                 <Artwork image={song.image} eager rounded="rounded-3xl" className="size-full shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)]" />
               </motion.div>

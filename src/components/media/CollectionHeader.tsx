@@ -32,7 +32,7 @@ export function CollectionHeader({
       <div className="absolute inset-0 -z-10 transition-[background] duration-700" style={{ background: `linear-gradient(180deg, rgb(${r} ${g} ${b} / 0.55) 0%, rgb(${r} ${g} ${b} / 0.18) 60%, transparent 100%)` }} />
       <motion.div style={{ y, opacity }} className="flex flex-col items-center gap-6 md:flex-row md:items-end">
         <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 22 }}>
-          <Artwork image={image} eager alt={title} rounded={round ? "rounded-full" : "rounded-2xl"} className="w-48 shadow-2xl shadow-black/50 sm:w-56 lg:w-60" />
+          <Artwork image={image} eager alt={title} rounded={round ? "rounded-full" : "rounded-2xl"} className="w-40 shadow-2xl shadow-black/50 min-[400px]:w-48 sm:w-56 lg:w-60" />
         </motion.div>
         <div className="min-w-0 text-center md:text-left">
           <p className="text-xs font-semibold tracking-widest text-foreground/70 uppercase">{kind}</p>
@@ -40,7 +40,7 @@ export function CollectionHeader({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
-            className={cn("mt-2 font-display font-extrabold tracking-tight text-balance", title.length > 28 ? "text-3xl sm:text-4xl lg:text-5xl" : "text-4xl sm:text-5xl lg:text-7xl")}
+            className={cn("mt-2 line-clamp-3 font-display font-extrabold tracking-tight text-balance", title.length > 28 ? "text-2xl sm:text-4xl lg:text-5xl" : "text-3xl sm:text-5xl lg:text-7xl")}
           >
             {title}
           </motion.h1>
