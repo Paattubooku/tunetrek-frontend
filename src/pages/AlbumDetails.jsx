@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getHighQualityImage, extractIdFromUrl } from '../utils/imageUtils';
 import { decodeHtmlEntities } from '../utils/stringUtils';
-import API_URL from '../config/api.js';
+import { getAlbum } from '../api/v1.js';
 import { useAppDispatch } from '../store/hooks';
 import { setCurrentTrack, setQueue } from '../store/slices/playerSlice';
 import TrackMenu from '../components/common/TrackMenu';
@@ -19,7 +19,8 @@ export default function AlbumDetails() {
     const [loading, setLoading] = useState(true);
     const { currentTrack } = useSelector((state) => state.player);
     const { user } = useSelector((state) => state.auth);
-    const [modulesData, setModulesData] = useState([]);
+    // "More like this" modules have no /v1 equivalent yet; the sections stay hidden while this is empty.
+    const [modulesData] = useState([]);
     const [isFavorited, setIsFavorited] = useState(false);
     const containerRef = useRef(null);
 
@@ -34,63 +35,7 @@ export default function AlbumDetails() {
         const fetchAlbumDetails = async () => {
             setLoading(true);
             try {
-                const response = await fetch(`${API_URL}/details/${id}/album`);
-                const data = await response.json();
-                setAlbumData(data);
-
-                // Extract modules data and fetch actual content
-                if (data.modules) {
-                    const moduleKeys = Object.keys(data.modules).filter(key => key !== 'list');
-
-                    // Fetch data for each module
-                    const modulesWithData = await Promise.all(
-                        moduleKeys.map(async (key) => {
-                            const module = data.modules[key];
-
-                            try {
-                                // Call otherDetails API with source and source_params
-                                const params = new URLSearchParams(module.source_params).toString();
-
-                                const moduleResponse = await fetch(`${API_URL}/otherDetails/${encodeURIComponent(module.title)}/${module.source}/${params || '_'}`);
-                                const moduleData = await moduleResponse.json();
-
-                                // The response is wrapped in an object with the title as key
-                                // Extract the actual data array
-                                const actualData = moduleData[module.title] || moduleData;
-
-                                return {
-                                    key,
-                                    title: module.title || key,
-                                    source: module.source,
-                                    source_params: module.source_params,
-                                    data: actualData, // Actual fetched data
-                                    ...module
-                                };
-                            } catch (error) {
-                                console.error(`Error fetching module ${key}:`, error);
-                                return {
-                                    key,
-                                    title: module.title || key,
-                                    source: module.source,
-                                    source_params: module.source_params,
-                                    data: null,
-                                    error: true,
-                                    ...module
-                                };
-                            }
-                        })
-                    );
-
-                    // Filter out modules with errors or no data
-                    const validModules = modulesWithData.filter(module =>
-                        !module.error &&
-                        module.data &&
-                        Array.isArray(module.data) &&
-                        module.data.length > 0
-                    );
-
-                    setModulesData(validModules);
-                }
+                setAlbumData(await getAlbum(id));
             } catch (error) {
                 console.error("Error fetching album details:", error);
             } finally {
@@ -153,7 +98,7 @@ export default function AlbumDetails() {
         try {
             let success;
             if (wasFavorited) {
-                success = await removeFromFavorites(user.id, albumData.id);
+                success = await removeFromFavorites(user.id, albumData.id, 'album');
                 if (success) showToast('Removed from Favorites', 'unfavorite');
             } else {
                 success = await addToFavorites(user.id, albumData, 'album');

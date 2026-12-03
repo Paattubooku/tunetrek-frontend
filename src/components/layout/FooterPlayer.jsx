@@ -7,7 +7,8 @@ import { addToFavorites, removeFromFavorites, fetchFavorites } from '../../utils
 import { showToast } from '../../utils/toastUtils';
 import { addToRecentlyPlayed } from '../../utils/recentlyPlayedUtils';
 import TrackMenu from '../common/TrackMenu';
-import API_URL from '../../config/api.js';
+import { LEGACY_API_URL } from '../../config/api.js';
+import { getStationSongs } from '../../api/v1.js';
 
 export default function FooterPlayer() {
     const dispatch = useDispatch();
@@ -135,7 +136,7 @@ export default function FooterPlayer() {
                     const id = extractIdFromUrl(currentTrack.perma_url || currentTrack.url) || currentTrack.id;
                     if (id) {
                         try {
-                            const res = await fetch(`${API_URL}/details/${id}/${currentTrack.type || 'song'}`);
+                            const res = await fetch(`${LEGACY_API_URL}/details/${id}/${currentTrack.type || 'song'}`);
                             const data = await res.json();
                             encryptedUrl = data.encrypted_media_url || data.more_info?.encrypted_media_url;
                         } catch (e) {
@@ -148,7 +149,7 @@ export default function FooterPlayer() {
                 if (!src && encryptedUrl) {
                     const id = extractIdFromUrl(currentTrack.perma_url || currentTrack.url) || currentTrack.id;
                     try {
-                        const res = await fetch(`${API_URL}/mediaURL/${id}/${encodeURIComponent(encryptedUrl)}`);
+                        const res = await fetch(`${LEGACY_API_URL}/mediaURL/${id}/${encodeURIComponent(encryptedUrl)}`);
                         const data = await res.json();
 
                         if (data.links) {
@@ -219,8 +220,7 @@ export default function FooterPlayer() {
 
             isFetchingRadio.current = true;
 
-            fetch(`https://mserver-pi.vercel.app/moreRadioNew/${stationId}/20`)
-                .then(res => res.json())
+            getStationSongs(stationId, 20)
                 .then(newSongs => {
                     if (Array.isArray(newSongs) && newSongs.length > 0) {
                         const formatted = newSongs.map(s => ({
@@ -320,7 +320,7 @@ export default function FooterPlayer() {
         try {
             let success;
             if (wasFavorited) {
-                success = await removeFromFavorites(user.id, currentTrack.id);
+                success = await removeFromFavorites(user.id, currentTrack.id, 'song');
                 if (success) showToast('Removed from Favorites', 'unfavorite');
             } else {
                 success = await addToFavorites(user.id, currentTrack, 'song');

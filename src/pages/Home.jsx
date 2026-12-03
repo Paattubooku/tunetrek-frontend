@@ -5,7 +5,7 @@ import { setCurrentTrack, setQueue } from '../store/slices/playerSlice';
 import { getHighQualityImage, extractIdFromUrl } from '../utils/imageUtils';
 import { useSelector } from 'react-redux';
 import { getRecentlyPlayed } from '../utils/recentlyPlayedUtils';
-import API_URL from '../config/api.js';
+import { getHome } from '../api/v1.js';
 
 
 export default function Home() {
@@ -20,17 +20,8 @@ export default function Home() {
         const fetchHomeData = async () => {
             setLoading(true);
             try {
-                const langParam = selectedLanguages && selectedLanguages.length > 0 ? selectedLanguages.join(',') : 'tamil,english';
-
-                const response = await fetch(`${API_URL}/?language=${langParam}`);
-                const data = await response.json();
-
-
-                // Extract location metadata
-                if (data._metadata) {
-                    delete data._metadata; // Remove metadata from homeData
-                }
-
+                // City comes from the server (geo headers); only the language filter is sent.
+                const { data } = await getHome(selectedLanguages);
                 setHomeData(data);
 
                 // Fetch Recently Played

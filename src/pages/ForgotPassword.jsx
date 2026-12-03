@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import API_URL from '../config/api.js';
+import { supabase } from '../lib/supabase.js';
 
 export default function ForgotPassword() {
     const [email, setEmail] = useState('');
@@ -13,20 +13,16 @@ export default function ForgotPassword() {
         setMessage('');
 
         try {
-            const response = await fetch(`${API_URL}/forgot-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email }),
+            const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                redirectTo: `${window.location.origin}/reset-password`,
             });
 
-            const data = await response.json();
-
-            if (response.ok) {
+            if (!error) {
                 setStatus('success');
-                setMessage(data.message);
+                setMessage('If that e-mail has an account, a reset link is on its way.');
             } else {
                 setStatus('error');
-                setMessage(data.error || 'Request failed');
+                setMessage(error.message || 'Request failed');
             }
         } catch (error) {
             setStatus('error');

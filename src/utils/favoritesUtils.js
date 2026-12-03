@@ -1,13 +1,10 @@
-import API_URL from '../config/api.js';
+import { addFavorite, listFavorites, removeFavorite } from '../api/v1.js';
 
-const API_BASE = API_URL;
-
+// userId arguments are kept for call-site compatibility; the API derives the user from the session token.
 export const fetchFavorites = async (userId) => {
     if (!userId) return { songs: [], albums: [], playlists: [] };
     try {
-        const res = await fetch(`${API_BASE}/favorites/${userId}`);
-        if (!res.ok) throw new Error("Failed to fetch favorites");
-        return await res.json();
+        return await listFavorites();
     } catch (e) {
         console.error(e);
         return { songs: [], albums: [], playlists: [] };
@@ -17,35 +14,19 @@ export const fetchFavorites = async (userId) => {
 export const addToFavorites = async (userId, item, type) => {
     if (!userId || !item) return false;
     try {
-        const res = await fetch(`${API_BASE}/favorites/add`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                user_id: userId,
-                item_id: item.id,
-                type,
-                item_data: item
-            })
-        });
-        return res.ok;
+        await addFavorite(item, type);
+        return true;
     } catch (e) {
         console.error(e);
         return false;
     }
 };
 
-export const removeFromFavorites = async (userId, itemId) => {
-    if (!userId || !itemId) return false;
+export const removeFromFavorites = async (userId, itemId, type) => {
+    if (!userId || !itemId || !type) return false;
     try {
-        const res = await fetch(`${API_BASE}/favorites/remove`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                user_id: userId,
-                item_id: itemId
-            })
-        });
-        return res.ok;
+        await removeFavorite(itemId, type);
+        return true;
     } catch (e) {
         console.error(e);
         return false;

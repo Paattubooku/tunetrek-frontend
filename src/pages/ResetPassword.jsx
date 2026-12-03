@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
-import API_URL from '../config/api.js';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '../lib/supabase.js';
 
 export default function ResetPassword() {
-    const { token } = useParams(); // This will cause an error as useParams is no longer imported.
     const navigate = useNavigate();
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -20,21 +19,17 @@ export default function ResetPassword() {
         setMessage('');
 
         try {
-            const response = await fetch(`${API_URL}/reset-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ token, newPassword }),
-            });
+            // The recovery link signs the user in (session read from the URL by supabase-js).
+            const { error } = await supabase.auth.updateUser({ password: newPassword });
 
-            const data = await response.json();
-
-            if (response.ok) {
+            if (!error) {
+                await supabase.auth.signOut();
                 setStatus('success');
-                setMessage(data.message);
+                setMessage('Password updated. Redirecting to login...');
                 setTimeout(() => navigate('/login'), 3000); // Redirect after 3s
             } else {
                 setStatus('error');
-                setMessage(data.error || 'Reset failed');
+                setMessage(error.message || 'Reset failed');
             }
         } catch (error) {
             setStatus('error');

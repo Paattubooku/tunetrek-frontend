@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setCurrentTrack, setQueue } from '../store/slices/playerSlice';
 import { getHighQualityImage, extractIdFromUrl } from '../utils/imageUtils';
 import { decodeHtmlEntities } from '../utils/stringUtils';
-import API_URL from '../config/api.js';
+import { getArtist, getArtistPage } from '../api/v1.js';
 import TrackMenu from '../components/common/TrackMenu';
 
 export default function Artist() {
@@ -35,8 +35,7 @@ export default function Artist() {
         const fetchArtistDetails = async () => {
             setLoading(true);
             try {
-                const response = await fetch(`https://mserver-pi.vercel.app/artist/${id}`);
-                const data = await response.json();
+                const data = await getArtist(id);
                 setArtistData(data);
                 setAllSongs(data.topSongs || []);
                 setAllAlbums(data.topAlbums || []);
@@ -62,11 +61,10 @@ export default function Artist() {
         setLoadingSongs(true);
         try {
             const nextPage = songsPage + 1;
-            const response = await fetch(`https://mserver-pi.vercel.app/artist/${id}?p=${nextPage}&sub_type=songs&more=true`);
-            const data = await response.json();
+            const data = await getArtistPage(id, 'songs', nextPage);
 
-            if (data.topSongs && data.topSongs.length > 0) {
-                setAllSongs(prev => [...prev, ...data.topSongs]);
+            if (data.items.length > 0) {
+                setAllSongs(prev => [...prev, ...data.items]);
                 setSongsPage(nextPage);
             } else {
                 setHasMoreSongs(false);
@@ -85,11 +83,10 @@ export default function Artist() {
         setLoadingAlbums(true);
         try {
             const nextPage = albumsPage + 1;
-            const response = await fetch(`https://mserver-pi.vercel.app/artist/${id}?p=${nextPage}&sub_type=albums&more=true`);
-            const data = await response.json();
+            const data = await getArtistPage(id, 'albums', nextPage);
 
-            if (data.topAlbums && data.topAlbums.length > 0) {
-                setAllAlbums(prev => [...prev, ...data.topAlbums]);
+            if (data.items.length > 0) {
+                setAllAlbums(prev => [...prev, ...data.items]);
                 setAlbumsPage(nextPage);
             } else {
                 setHasMoreAlbums(false);
