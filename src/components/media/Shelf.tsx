@@ -1,75 +1,46 @@
-import useEmblaCarousel from "embla-carousel-react";
-import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { motion } from "motion/react";
 import type * as React from "react";
-import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 import type { Card } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
+import { HRow } from "./HRow";
 import { MediaCard, MediaCardSkeleton } from "./MediaCard";
 import { RevealText } from "@/components/motion/RevealText";
-import { useStaggerReveal } from "@/components/motion/use-stagger-reveal";
 
-const slide = "min-w-0 shrink-0 grow-0 pl-3 sm:pl-4 basis-[42%] sm:basis-[30%] md:basis-[23%] lg:basis-[18.5%] xl:basis-[15.5%] 2xl:basis-[13%]";
+/** Same card widths as the Radio rows, so every horizontal row in the app feels alike. */
+const slide = "w-[40%] shrink-0 snap-start sm:w-[28%] md:w-[22%] lg:w-[17%] xl:w-[14.5%]";
 
-/** Horizontal, swipeable shelf (Embla) with arrow buttons that appear when there's more to see. */
+/**
+ * A titled horizontal row of cards. Uses the native snapping HRow (edge fades, momentum on touch,
+ * gliding arrows on desktop hover) that the Radio page introduced.
+ */
 export function Shelf({ title, subtitle, items, action, loading }: { title: string; subtitle?: string; items?: Card[]; action?: React.ReactNode; loading?: boolean }) {
-  // Trackpad and shift+wheel swipes glide the shelf too; plain vertical wheel still scrolls the page.
-  const [ref, api] = useEmblaCarousel({ align: "start", dragFree: true, containScroll: "trimSnaps", skipSnaps: true, duration: 30 }, [WheelGesturesPlugin()]);
-  const track = useStaggerReveal<HTMLDivElement>(!loading && !!items?.length);
-  const [canPrev, setPrev] = useState(false);
-  const [canNext, setNext] = useState(false);
-  const sync = useCallback(() => {
-    if (!api) return;
-    setPrev(api.canScrollPrev());
-    setNext(api.canScrollNext());
-  }, [api]);
-  useEffect(() => {
-    if (!api) return;
-    const raf = requestAnimationFrame(sync);
-    api.on("select", sync).on("reInit", sync).on("scroll", sync);
-    return () => {
-      cancelAnimationFrame(raf);
-      api.off("select", sync).off("reInit", sync).off("scroll", sync);
-    };
-  }, [api, sync]);
-
   if (!loading && !items?.length) return null;
   return (
-    <motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.4, ease: "easeOut" }} className="group/shelf">
+    <motion.section initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.4, ease: "easeOut" }}>
       <div className="mb-3 flex items-end justify-between gap-4">
         <div className="min-w-0">
           <RevealText text={title} className="truncate font-display text-xl font-bold tracking-tight sm:text-2xl" />
           {subtitle && <p className="truncate text-sm text-muted-foreground">{subtitle}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {action}
-          <div className="hidden gap-1 sm:flex">
-            <Button variant="secondary" size="icon-sm" aria-label="Scroll left" disabled={!canPrev} onClick={() => api?.scrollPrev()}>
-              <ChevronLeftIcon />
-            </Button>
-            <Button variant="secondary" size="icon-sm" aria-label="Scroll right" disabled={!canNext} onClick={() => api?.scrollNext()}>
-              <ChevronRightIcon />
-            </Button>
-          </div>
-        </div>
+        {action && <div className="flex shrink-0 items-center gap-1">{action}</div>}
       </div>
-      <div className="overflow-hidden overscroll-x-contain" ref={ref}>
-        <div ref={track} className="-ml-3 flex touch-pan-y sm:-ml-4">
-          {loading
-            ? Array.from({ length: 7 }, (_, i) => (
-                <div key={i} className={slide}>
-                  <MediaCardSkeleton />
-                </div>
-              ))
-            : items?.map((it, i) => (
-                <div key={`${it.type}-${it.id}-${i}`} className={slide}>
-                  <MediaCard item={it} priority={i < 4} />
-                </div>
-              ))}
+      {loading ? (
+        <div className="flex gap-3 overflow-hidden sm:gap-4">
+          {Array.from({ length: 7 }, (_, i) => (
+            <div key={i} className={slide}>
+              <MediaCardSkeleton />
+            </div>
+          ))}
         </div>
-      </div>
+      ) : (
+        <HRow label={title} className="-mt-2 pt-2">
+          {items?.map((it, i) => (
+            <div key={`${it.type}-${it.id}-${i}`} className={slide}>
+              <MediaCard item={it} priority={i < 4} />
+            </div>
+          ))}
+        </HRow>
+      )}
     </motion.section>
   );
 }
