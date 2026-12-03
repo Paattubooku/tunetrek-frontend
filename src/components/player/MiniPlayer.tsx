@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Artwork } from "@/components/media/Artwork";
 import { LikeButton } from "@/components/media/LikeButton";
 import { useArtColor } from "@/hooks/use-art-color";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { artistNames, img } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { current, usePlayer } from "@/stores/player";
@@ -32,6 +33,8 @@ function Artists({ className, plain }: { className?: string; plain?: boolean }) 
 export function MiniPlayer() {
   const song = usePlayer(current);
   const open = usePlayer((s) => s.nowPlayingOpen);
+  // Only one element may own the shared "np-art" layoutId; two (mobile + CSS-hidden desktop) left one stuck at opacity 0.
+  const desktop = useMediaQuery("(min-width: 48rem)");
   const setNowPlaying = usePlayer((s) => s.setNowPlaying);
   const progress = usePlayer((s) => (s.duration ? s.position / s.duration : 0));
   const [r, g, b] = useArtColor(song ? img(song.image, "medium") : undefined);
@@ -57,7 +60,7 @@ export function MiniPlayer() {
             style={{ background: `linear-gradient(90deg, rgb(${r} ${g} ${b} / 0.55), rgb(${r} ${g} ${b} / 0.25)), var(--surface-glass)` }}
           >
             {!open && (
-              <motion.div layoutId="np-art" className="size-11 shrink-0">
+              <motion.div layoutId={desktop ? undefined : "np-art"} className="size-11 shrink-0">
                 <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-11" />
               </motion.div>
             )}
@@ -78,7 +81,7 @@ export function MiniPlayer() {
             <div className="flex min-w-0 items-center gap-3">
               <button type="button" onClick={() => setNowPlaying(true)} aria-label="Open now playing" className="group relative size-14 shrink-0">
                 {!open && (
-                  <motion.div layoutId="np-art" className="size-14">
+                  <motion.div layoutId={desktop ? "np-art" : undefined} className="size-14">
                     <Artwork image={song.image} eager size="medium" rounded="rounded-lg" className="size-14 shadow-lg" />
                   </motion.div>
                 )}
