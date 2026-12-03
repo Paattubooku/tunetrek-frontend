@@ -69,9 +69,12 @@ export default function Home() {
                   subtitle={s.subtitle}
                   items={s.items}
                   action={
-                    <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
-                      <MapPinIcon className="size-3" /> {home.data?.location.city}
-                    </span>
+                    // Hidden when the shelf is the state's main city (fallback), so the chip never contradicts the title.
+                    home.data?.location.matched !== false && (
+                      <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
+                        <MapPinIcon className="size-3" /> {home.data?.location.city}
+                      </span>
+                    )
                   }
                 />
               ) : (
