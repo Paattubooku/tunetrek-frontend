@@ -1,0 +1,78 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { toast } from "sonner";
+import { albumQuery, artistQuery, playlistQuery, startStation, type StationReq } from "@/lib/api/queries";
+import { type Card, cardTitle, isSong, type Song } from "@/lib/api/types";
+import { usePlayer } from "@/stores/player";
+import { usePrefs } from "@/stores/prefs";
+
+/** Where a card links to, or null when it has no page of its own. */
+export function cardHref(c: Card): string | null {
+  switch (c.type) {
+    case "song":
+      return `/song/${c.id}`;
+    case "album":
+      return `/album/${c.id}`;
+    case "playlist":
+      return `/playlist/${c.id}`;
+    case "artist":
+      return `/artist/${c.id}`;
+    default:
+      return null;
+  }
+}
+
+/** Is this card the one currently feeding the player? */
+export function useIsCardActive(c: Card): boolean {
+  return usePlayer((s) => {
+    if (c.type === "song") return s.queue[s.index]?.id === c.id;
+    return !!s.source && s.source.id === c.id;
+  });
+}
+
+/** Play any card: fetches the tracks it stands for, then starts the queue. */
+export function usePlayCard() {
+  const qc = useQueryClient();
+  return useCallback(
+    async (c: Card) => {
+      const p = usePlayer.getState();
+      if (c.type !== "song" && p.source?.id === c.id && p.queue.length) return p.toggle();
+      try {
+        if (isSong(c)) return p.playList([c], 0, { kind: "song", id: c.id, title: c.title });
+        if (c.type === "album") {
+          const a = await qc.fetchQuery(albumQuery(c.id));
+          return p.playList(a.songs ?? [], 0, { kind: "album", id: c.id, title: a.title });
+        }
+        if (c.type === "playlist") {
+          const pl = await qc.fetchInfiniteQuery(playlistQuery(c.id));
+          const songs = pl.pages.flatMap((x) => x.playlist.songs ?? []);
+          return p.playList(songs, 0, { kind: "playlist", id: c.id, title: pl.pages[0]?.playlist.title });
+        }
+        if (c.type === "artist") {
+          const a = await qc.fetchQuery(artistQuery(c.id));
+          return p.playList(a.topSongs ?? [], 0, { kind: "artist", id: c.id, title: a.name });
+        }
+        // Radio stations and other generic cards play as a featured station.
+        const lang = usePrefs.getState().languages[0];
+        return playStation({ type: "featured", name: cardTitle(c), ...(lang ? { lang } : {}) }, { id: c.id, title: cardTitle(c) });
+      } catch {
+        toast.error(`Couldn't play “${cardTitle(c)}”`);
+      }
+    },
+    [qc],
+  );
+}
+
+export async function playStation(req: StationReq, meta: { id: string; title: string }) {
+  const t = toast.loading(`Tuning in to ${meta.title}…`);
+  try {
+    const { stationId, songs } = await startStation(req);
+    if (!songs.length) throw new Error("empty");
+    usePlayer.getState().playList(songs, 0, { kind: "radio", id: meta.id, title: meta.title }, stationId);
+    toast.success(`${meta.title} radio`, { id: t, description: "Endless songs, picked for you." });
+  } catch {
+    toast.error("That station isn't available right now", { id: t });
+  }
+}
+
+export const songRadio = (s: Song) => playStation({ type: "song", songId: s.id }, { id: `song:${s.id}`, title: s.title });
