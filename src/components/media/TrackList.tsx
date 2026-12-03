@@ -10,6 +10,17 @@ import { Artwork } from "./Artwork";
 import { EqBars } from "./EqBars";
 import { LikeButton } from "./LikeButton";
 import { SongMenu } from "./SongMenu";
+import {
+  REVEAL_DURATION,
+  REVEAL_EASE,
+  REVEAL_FROM,
+  REVEAL_MARGIN,
+  REVEAL_TO,
+} from "@/components/motion/use-stagger-reveal";
+
+/** Songs that get their own beat when a list first appears; later ones reveal as they scroll in. */
+const SONG_STAGGER_ROWS = 10;
+const SONG_STEP = 0.06;
 
 type Props = {
   songs: Song[];
@@ -75,9 +86,16 @@ export function TrackList({
           <motion.div
             role="listitem"
             key={`${s.id}-${i}`}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, delay: Math.min(i, 12) * 0.025 }}
+            // Same soft blur-to-sharp fade as the cards: the first screenful staggers in,
+            // later songs reveal one by one as they scroll in.
+            initial={REVEAL_FROM}
+            whileInView={REVEAL_TO}
+            viewport={{ once: true, margin: REVEAL_MARGIN }}
+            transition={{
+              duration: REVEAL_DURATION,
+              ease: REVEAL_EASE,
+              delay: i < SONG_STAGGER_ROWS ? i * SONG_STEP : 0,
+            }}
             onClick={(e) => rowTap(e, i)}
             className={cn(
               "group grid cursor-pointer select-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-foreground/5 md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]",

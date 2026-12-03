@@ -9,7 +9,13 @@ export const REVEAL_EASE = [0.22, 1, 0.36, 1] as const;
 export const REVEAL_DURATION = 0.9;
 /** Fade from a soft blur to sharp: clearly an animation, yet nothing moves. */
 export const REVEAL_FROM = { opacity: 0, filter: "blur(12px)" } as const;
-export const REVEAL_TO = { opacity: 1, filter: "blur(0px)" } as const;
+export const REVEAL_TO = {
+  opacity: 1,
+  filter: "blur(0px)",
+  transitionEnd: { filter: "none" },
+} as const;
+/** Where in-view reveals begin: just before the element scrolls on screen. */
+export const REVEAL_MARGIN = "0px 0px 10% 0px";
 /** Longest a row waits for its first covers before revealing anyway. */
 const IMAGE_WAIT_MS = 300;
 
@@ -47,7 +53,7 @@ export function useStaggerReveal<T extends HTMLElement>(
   const ref = existing ?? own;
   const reduce = useReducedMotion();
   // Start just before the row scrolls on screen, so the wait for covers overlaps the scroll.
-  const inView = useInView(ref, { once: true, margin: "0px 0px 10% 0px" });
+  const inView = useInView(ref, { once: true, margin: REVEAL_MARGIN });
   const done = useRef(false);
 
   // Hide before first paint so cards never flash in and then animate.
