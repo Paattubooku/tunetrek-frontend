@@ -1,78 +1,192 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { RadioIcon, SearchIcon } from "lucide-react";
+import { RadioIcon, SearchIcon, SparklesIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
-import { EqBars } from "@/components/media/EqBars";
-import { CardGrid, CardGridSkeleton } from "@/components/media/Shelf";
+import {
+  ArtistStationTile,
+  NowOnAir,
+  PersonalStationCard,
+  RecentStationChip,
+  StationTile,
+  stationRow,
+} from "@/components/radio/Stations";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { useDebounced } from "@/hooks/use-debounce";
 import { playStation } from "@/hooks/use-play";
-import { featuredRadioQuery, geoQuery, searchKindQuery, useLanguages } from "@/lib/api/queries";
+import { myRadioQuery, radioBrowseQuery, searchKindQuery, useLanguages, useSignedInQuery } from "@/lib/api/queries";
 import { type Card, cardTitle } from "@/lib/api/types";
+import { useSignedIn } from "@/stores/auth";
 import { usePlayer } from "@/stores/player";
+import { useRecentStations } from "@/stores/recent-stations";
 import { ErrorState, SectionTitle } from "./_shared";
 
-export default function Radio() {
-  const languages = useLanguages();
-  const geo = useQuery(geoQuery);
-  const featured = useQuery({ ...featuredRadioQuery(geo.data, languages), enabled: !geo.isLoading });
-  const onRadio = usePlayer((s) => (s.source?.kind === "radio" ? s.source.title : null));
-  const playing = usePlayer((s) => s.isPlaying);
+const reveal = {
+  initial: { opacity: 0, y: 16 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.4 },
+} as const;
 
+export default function Radio() {
+  const signedIn = useSignedIn();
+  const onAir = usePlayer((s) => s.source?.kind === "radio" && !!s.stationId);
   return (
     <div className="page-stack">
-      <section className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-primary via-fuchsia-600 to-brand-2 p-6 text-white shadow-2xl sm:p-10">
-        <motion.div
-          aria-hidden
-          className="absolute -top-24 -right-24 -z-10 size-80 rounded-full border-[28px] border-white/10"
-          animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.2, 0.6] }}
-          transition={{ duration: 4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-        />
-        <motion.div
-          aria-hidden
-          className="absolute -top-8 -right-8 -z-10 size-48 rounded-full border-[20px] border-white/10"
-          animate={{ scale: [1, 1.2, 1], opacity: [0.7, 0.25, 0.7] }}
-          transition={{ duration: 4, delay: 0.6, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-        />
-        <RadioIcon className="size-10" />
-        <h1 className="mt-4 font-display text-4xl font-black tracking-tight sm:text-5xl">Radio</h1>
-        <p className="mt-2 max-w-lg text-white/80">Endless, hand-picked streams. Start from a station, an artist, or any song (use “Start song radio” in a track's menu).</p>
-        {onRadio && (
-          <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-black/25 px-4 py-2 text-sm font-semibold backdrop-blur">
-            <EqBars playing={playing} className="[&>span]:bg-white" /> On air: {onRadio}
-          </p>
-        )}
-      </section>
-
-      <section>
-        <SectionTitle>Featured stations</SectionTitle>
-        {featured.isError ? (
-          <ErrorState error={featured.error} retry={() => void featured.refetch()} />
-        ) : featured.isLoading || geo.isLoading ? (
-          <CardGridSkeleton count={6} />
-        ) : featured.data?.items.length ? (
-          <CardGrid items={featured.data.items} />
-        ) : (
-          <p className="text-sm text-muted-foreground">No featured stations right now.</p>
-        )}
-      </section>
-
-      <ArtistStation />
+      {onAir ? <NowOnAir /> : <Hero />}
+      {signedIn && <YourStations />}
+      <RecentStations />
+      <Directory />
+      <ArtistSearch />
     </div>
   );
 }
 
-function ArtistStation() {
+function Hero() {
+  return (
+    <section className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-primary via-fuchsia-600 to-brand-2 p-6 text-white shadow-2xl sm:p-10">
+      <motion.div
+        aria-hidden
+        className="absolute -top-24 -right-24 -z-10 size-80 rounded-full border-[28px] border-white/10"
+        animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.2, 0.6] }}
+        transition={{ duration: 4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden
+        className="absolute -top-8 -right-8 -z-10 size-48 rounded-full border-[20px] border-white/10"
+        animate={{ scale: [1, 1.2, 1], opacity: [0.7, 0.25, 0.7] }}
+        transition={{ duration: 4, delay: 0.6, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+      />
+      <RadioIcon className="size-10" />
+      <h1 className="mt-4 font-display text-4xl font-black tracking-tight sm:text-5xl">Radio</h1>
+      <p className="mt-2 max-w-lg text-white/80">Endless music for every mood, decade and artist. Skip what you don't like and stations learn as they play.</p>
+    </section>
+  );
+}
+
+function YourStations() {
+  const q = useSignedInQuery(myRadioQuery);
+  if (q.isError) return null;
+  if (q.isLoading)
+    return (
+      <section>
+        <SectionTitle>Your stations</SectionTitle>
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+          <Skeleton className="h-40 rounded-3xl sm:h-44" />
+          <Skeleton className="h-40 rounded-3xl sm:h-44" />
+        </div>
+      </section>
+    );
+  const d = q.data;
+  if (!d) return null;
+  return (
+    <>
+      <motion.section {...reveal}>
+        <SectionTitle>Your stations</SectionTitle>
+        {d.coldStart ? (
+          <div className="flex items-center gap-4 rounded-3xl border bg-linear-to-br from-primary/15 to-brand-2/10 p-5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/20 text-primary">
+              <SparklesIcon className="size-6" />
+            </span>
+            <div>
+              <p className="font-display text-lg font-bold">My Radio is warming up</p>
+              <p className="text-sm text-muted-foreground">Play and like a few songs to unlock My Radio and Discovery Radio, built from your taste.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+            {d.stations.map((s) => (
+              <PersonalStationCard key={s.id} station={s} />
+            ))}
+          </div>
+        )}
+      </motion.section>
+      {d.artists.length >= 2 && (
+        <motion.section {...reveal}>
+          <SectionTitle>Radio from your artists</SectionTitle>
+          <div className={stationRow}>
+            {d.artists.map((a) => (
+              <ArtistStationTile key={a.id} id={`artist:${a.id}`} name={a.name} image={a.image} {...(d.languages.length ? { lang: d.languages.join(",") } : {})} />
+            ))}
+          </div>
+        </motion.section>
+      )}
+    </>
+  );
+}
+
+function RecentStations() {
+  const stations = useRecentStations((s) => s.stations);
+  if (!stations.length) return null;
+  return (
+    <motion.section {...reveal}>
+      <SectionTitle>Recently played stations</SectionTitle>
+      <div className={stationRow}>
+        {stations.map((s) => (
+          <RecentStationChip key={s.id} station={s} />
+        ))}
+      </div>
+    </motion.section>
+  );
+}
+
+const SUBTITLES: Record<string, string> = {
+  moods: "Party, chill, romance, workout and more",
+  decades: "Classics and throwbacks, era by era",
+  artists: "Popular artists, nonstop",
+  devotional: "Bhakti, prayers and classical",
+  kids: "Rhymes and songs for little ones",
+};
+
+function Directory() {
+  const languages = useLanguages();
+  const q = useQuery(radioBrowseQuery(languages));
+  if (q.isError) return <ErrorState error={q.error} retry={() => void q.refetch()} />;
+  if (q.isLoading)
+    return (
+      <section>
+        <Skeleton className="mb-3 h-6 w-48" />
+        <div className="flex gap-3 overflow-hidden">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Skeleton key={i} className="aspect-square w-[40%] shrink-0 rounded-2xl sm:w-[28%] md:w-[22%] lg:w-[17%]" />
+          ))}
+        </div>
+      </section>
+    );
+  const shelves = q.data?.shelves ?? [];
+  if (!shelves.length) return <p className="text-sm text-muted-foreground">No stations for your languages right now.</p>;
+  return (
+    <>
+      {shelves.map((shelf) => (
+        <motion.section key={shelf.key} {...reveal}>
+          <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{shelf.title}</h2>
+          <p className="mb-3 text-sm text-muted-foreground">{SUBTITLES[shelf.key]}</p>
+          <div className={stationRow}>
+            {shelf.key === "artists"
+              ? shelf.stations.map((s) => <ArtistStationTile key={s.id} id={s.id} name={s.name} image={s.image} lang={s.lang} />)
+              : shelf.stations.map((s) => <StationTile key={s.id} station={s} />)}
+          </div>
+        </motion.section>
+      ))}
+    </>
+  );
+}
+
+function ArtistSearch() {
   const [q, setQ] = useState("");
   const dq = useDebounced(q.trim(), 300);
   const languages = useLanguages();
   const res = useInfiniteQuery(searchKindQuery("artists", dq));
   const artists = (res.data?.pages[0]?.items ?? []).slice(0, 8);
-  const start = (c: Card) => void playStation({ type: "artist", name: cardTitle(c), artistId: c.id, ...(languages.length ? { lang: languages.join(",") } : {}) }, { id: `artist:${c.id}`, title: cardTitle(c) });
+  const start = (c: Card) =>
+    void playStation(
+      { type: "artist", name: cardTitle(c), artistId: c.id, ...(languages.length ? { lang: languages.join(",") } : {}) },
+      { id: `artist:${c.id}`, title: cardTitle(c), image: c.image },
+    );
   return (
     <section>
-      <SectionTitle>Start an artist station</SectionTitle>
+      <SectionTitle>Start any artist station</SectionTitle>
       <div className="relative">
         <SearchIcon className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type an artist name…" className="max-w-md pl-11" aria-label="Artist name" />
@@ -86,6 +200,7 @@ function ArtistStation() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: i * 0.03 }}
             onClick={() => start(a)}
+            aria-label={`Play ${cardTitle(a)} radio`}
             className="flex items-center gap-3 rounded-full bg-secondary py-1.5 pr-5 pl-1.5 text-sm font-semibold transition hover:bg-accent"
           >
             <Artwork image={a.image} size="small" rounded="rounded-full" className="size-9" />

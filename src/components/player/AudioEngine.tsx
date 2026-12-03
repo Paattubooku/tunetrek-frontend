@@ -6,12 +6,14 @@ import {
   continueSongs,
   forYouQuery,
   postListen,
+  nextStationSongs,
   recentQuery,
   stationSongs,
 } from "@/lib/api/queries";
 import { artistNames, img, type Song } from "@/lib/api/types";
 import { audio, seek } from "@/lib/audio";
 import { classifyListen, tick } from "@/lib/listen";
+import { freshSongs } from "@/lib/song-key";
 import { prefetchStreams, streamUrls } from "@/lib/stream";
 import { useAuth } from "@/stores/auth";
 import { current, usePlayer } from "@/stores/player";
@@ -28,6 +30,7 @@ export function AudioEngine() {
   const loadedId = useRef<string | null>(null);
   const urls = useRef<string[]>([]);
   const attempt = useRef(0);
+  const stationSkips = useRef<{ id: string; ids: string[] }>({ id: "", ids: [] });
   const fetchingRadio = useRef(false);
   const autoplayTried = useRef<string | null>(null);
   // The current listening session, reported once it ends (see lib/listen.ts).
@@ -49,6 +52,12 @@ export function AudioEngine() {
         movedOn,
       });
       if (!event) return;
+      // Skips on a station steer its next songs (same artist twice → that artist rests).
+      const sid = P.getState().stationId;
+      if (sid) {
+        if (stationSkips.current.id !== sid) stationSkips.current = { id: sid, ids: [] };
+        if (event === "skip") stationSkips.current.ids = [...stationSkips.current.ids, song.id].slice(-50);
+      }
       postListen(song, event, ms)
         .then(() => {
           // New listeners: show their mixes as soon as there is enough to go on.
@@ -137,9 +146,15 @@ export function AudioEngine() {
       if (fetchingRadio.current || index < queue.length - 3) return;
       fetchingRadio.current = true;
       try {
-        const { songs } = await stationSongs(stationId);
+        const mode = P.getState().radioMode ?? "station";
+        const skipped = stationSkips.current.id === stationId ? stationSkips.current.ids : [];
+        const songs = useAuth.getState().user
+          ? await nextStationSongs({ stationId, mode, exclude: queue.slice(-200).map((s) => s.id), skipped, limit: 15 })
+              .then((r) => r.songs)
+              .catch(() => stationSongs(stationId).then((r) => r.songs))
+          : (await stationSongs(stationId)).songs;
         if (P.getState().stationId === stationId)
-          P.getState().addToQueue(songs);
+          P.getState().addToQueue(freshSongs(P.getState().queue, songs));
       } catch {
         /* radio ended or failed; the queue just stops */
       } finally {

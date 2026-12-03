@@ -21,6 +21,8 @@ type State = {
   /** Bumped on every explicit seek or restart; the audio engine seeks only when it changes. */
   seekId: number;
   stationId: string | null;
+  /** How the station's next songs are filtered: My Radio, Discovery Radio, or any other station. */
+  radioMode: "mine" | "discovery" | "station" | null;
   source: QueueSource | null;
   nowPlayingOpen: boolean;
   queueOpen: boolean;
@@ -81,6 +83,7 @@ export const usePlayer = create<State & Actions>()(
       buffering: false,
       seekId: 0,
       stationId: null,
+      radioMode: null,
       source: null,
       nowPlayingOpen: false,
       queueOpen: false,
@@ -94,7 +97,7 @@ export const usePlayer = create<State & Actions>()(
         } else {
           set({ queue: songs, original: null, index: start });
         }
-        set({ seekId: get().seekId + 1, isPlaying: true, position: 0, duration: first.durationSec ?? 0, source: source ?? null, stationId });
+        set({ seekId: get().seekId + 1, isPlaying: true, position: 0, duration: first.durationSec ?? 0, source: source ?? null, stationId, radioMode: stationId ? "station" : null });
       },
       playSong: (song, source) => {
         const { queue, index } = get();
@@ -112,7 +115,7 @@ export const usePlayer = create<State & Actions>()(
           seen.add(cur.id);
           const add = songs.filter((x) => !seen.has(x.id) && seen.add(x.id));
           const queue = [cur, ...add];
-          return { queue, index: 0, original: st.shuffle ? queue : null, source, stationId };
+          return { queue, index: 0, original: st.shuffle ? queue : null, source, stationId, radioMode: "station" as const };
         }),
       toggle: () => set((s) => ({ isPlaying: s.queue.length ? !s.isPlaying : false })),
       setPlaying: (isPlaying) => set({ isPlaying }),
@@ -191,6 +194,7 @@ export const usePlayer = create<State & Actions>()(
         volume: s.volume,
         muted: s.muted,
         stationId: s.stationId,
+        radioMode: s.radioMode,
         source: s.source,
         position: s.position,
       }),
