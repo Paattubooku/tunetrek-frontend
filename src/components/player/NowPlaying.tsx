@@ -1,3 +1,4 @@
+import { useBackToClose } from "@/hooks/use-back-to-close";
 import { ChevronDownIcon, MoreHorizontalIcon, RadioIcon } from "lucide-react";
 import {
   AnimatePresence,
@@ -42,6 +43,7 @@ export function NowPlaying() {
   const reduce = useReducedMotion();
   const dragY = useMotionValue(0);
   const [r, g, b] = useArtColor(song ? img(song.image, "medium") : undefined);
+  useBackToClose(open, () => setOpen(false));
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
