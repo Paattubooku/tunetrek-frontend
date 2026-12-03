@@ -3,15 +3,15 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 /** How many children get their own beat; later ones (usually off-screen in a row) land with the last. */
 const MAX_STEPS = 8;
-const STEP = 0.09;
+const STEP = 0.05;
 /** Soft ease-out: quick to start, long gentle settle. Fade only, so cards never slide or shift. */
 export const REVEAL_EASE = [0.22, 1, 0.36, 1] as const;
-export const REVEAL_DURATION = 0.9;
+export const REVEAL_DURATION = 0.6;
 /** Fade from a soft blur to sharp: clearly an animation, yet nothing moves. */
 export const REVEAL_FROM = { opacity: 0, filter: "blur(12px)" } as const;
 export const REVEAL_TO = { opacity: 1, filter: "blur(0px)" } as const;
 /** Longest a row waits for its first covers before revealing anyway. */
-const IMAGE_WAIT_MS = 600;
+const IMAGE_WAIT_MS = 300;
 
 /** Resolves when the first few covers in the row are ready, or after IMAGE_WAIT_MS. */
 function coversReady(kids: HTMLElement[]) {

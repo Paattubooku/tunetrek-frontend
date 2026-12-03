@@ -57,7 +57,7 @@ export function CardGrid({ items, className }: { items: Card[]; className?: stri
           initial={REVEAL_FROM}
           whileInView={REVEAL_TO}
           viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-          transition={{ duration: REVEAL_DURATION, ease: REVEAL_EASE, delay: (i % 6) * 0.09 }}
+          transition={{ duration: REVEAL_DURATION, ease: REVEAL_EASE, delay: (i % 6) * 0.05 }}
         >
           <MediaCard item={it} />
         </motion.div>
