@@ -1,5 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
   DiscIcon,
   InfoIcon,
   ListEndIcon,
@@ -12,6 +14,7 @@ import {
   RadioIcon,
   Share2Icon,
 } from "lucide-react";
+import { useState } from "react";
 import type * as React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -56,13 +59,52 @@ export function SongMenu({
   const signedIn = useSignedIn();
   const mine = useSignedInQuery(myPlaylistsQuery);
   const openNew = useUI((u) => u.openNewPlaylist);
+  // On phones a side submenu has no room and runs off the screen, so the
+  // playlist list replaces the menu's items instead.
+  const [compact, setCompact] = useState(false);
+  const [view, setView] = useState<"main" | "playlists">("main");
   const primary =
     song.artists.find(
       (a) => !a.role || a.role.includes("primary") || a.role === "singer",
     ) ?? song.artists[0];
 
+  const playlistItems = (
+    <>
+      <DropdownMenuItem
+        onSelect={() => (signedIn ? openNew([song]) : nav("/login"))}
+      >
+        <PlusIcon /> New playlist
+      </DropdownMenuItem>
+      {!!mine.data?.length && <DropdownMenuSeparator />}
+      {mine.data?.map((p) => (
+        <DropdownMenuItem
+          key={p.id}
+          onSelect={async () => {
+            try {
+              await addToPlaylist(p.id, song);
+              await qc.invalidateQueries({
+                queryKey: ["me", "playlists", p.id],
+              });
+              toast.success(`Added to ${p.name}`);
+            } catch {
+              toast.error("Couldn't add to playlist");
+            }
+          }}
+        >
+          <span className="truncate">{p.name}</span>
+        </DropdownMenuItem>
+      ))}
+    </>
+  );
+
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu
+      modal={false}
+      onOpenChange={(open) => {
+        if (open) setCompact(matchMedia("(max-width: 639px)").matches);
+        setView("main");
+      }}
+    >
       <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
         {trigger ?? (
           <Button
@@ -77,86 +119,95 @@ export function SongMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-56"
+        className="max-h-(--radix-dropdown-menu-content-available-height) w-56 overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <DropdownMenuItem
-          onSelect={() => {
-            usePlayer.getState().addNext(song);
-            toast.success("Playing next", { description: song.title });
-          }}
-        >
-          <ListStartIcon /> Play next
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={() => {
-            usePlayer.getState().addToQueue([song]);
-            toast.success("Added to queue", { description: song.title });
-          }}
-        >
-          <ListEndIcon /> Add to queue
-        </DropdownMenuItem>
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <ListPlusIcon className="size-4 text-muted-foreground" /> Add to
-            playlist
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="w-52">
+        {view === "playlists" ? (
+          <>
             <DropdownMenuItem
-              onSelect={() => (signedIn ? openNew([song]) : nav("/login"))}
+              onSelect={(e) => {
+                e.preventDefault();
+                setView("main");
+              }}
+              className="font-medium"
             >
-              <PlusIcon /> New playlist
+              <ChevronLeftIcon /> Add to playlist
             </DropdownMenuItem>
-            {!!mine.data?.length && <DropdownMenuSeparator />}
-            {mine.data?.map((p) => (
+            <DropdownMenuSeparator />
+            {playlistItems}
+          </>
+        ) : (
+          <>
+            <DropdownMenuItem
+              onSelect={() => {
+                usePlayer.getState().addNext(song);
+                toast.success("Playing next", { description: song.title });
+              }}
+            >
+              <ListStartIcon /> Play next
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                usePlayer.getState().addToQueue([song]);
+                toast.success("Added to queue", { description: song.title });
+              }}
+            >
+              <ListEndIcon /> Add to queue
+            </DropdownMenuItem>
+            {compact ? (
               <DropdownMenuItem
-                key={p.id}
-                onSelect={async () => {
-                  try {
-                    await addToPlaylist(p.id, song);
-                    await qc.invalidateQueries({
-                      queryKey: ["me", "playlists", p.id],
-                    });
-                    toast.success(`Added to ${p.name}`);
-                  } catch {
-                    toast.error("Couldn't add to playlist");
-                  }
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setView("playlists");
                 }}
               >
-                <span className="truncate">{p.name}</span>
+                <ListPlusIcon /> Add to playlist
+                <ChevronRightIcon className="ml-auto" />
               </DropdownMenuItem>
-            ))}
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        {onRemove && (
-          <DropdownMenuItem onSelect={onRemove}>
-            <ListMinusIcon /> {removeLabel}
-          </DropdownMenuItem>
+            ) : (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <ListPlusIcon className="size-4 text-muted-foreground" /> Add
+                  to playlist
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-52">
+                  {playlistItems}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
+            {onRemove && (
+              <DropdownMenuItem onSelect={onRemove}>
+                <ListMinusIcon /> {removeLabel}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => void songRadio(song)}>
+              <RadioIcon /> Start song radio
+            </DropdownMenuItem>
+            {primary && (
+              <DropdownMenuItem onSelect={() => nav(`/artist/${primary.id}`)}>
+                <MicVocalIcon /> Go to artist
+              </DropdownMenuItem>
+            )}
+            {song.album && (
+              <DropdownMenuItem
+                onSelect={() => nav(`/album/${song.album?.id}`)}
+              >
+                <DiscIcon /> Go to album
+              </DropdownMenuItem>
+            )}
+            {pathname !== `/song/${song.id}` && (
+              <DropdownMenuItem onSelect={() => nav(`/song/${song.id}`)}>
+                <InfoIcon /> View song details
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              onSelect={() => void share(song.title, `/song/${song.id}`)}
+            >
+              <Share2Icon /> Share
+            </DropdownMenuItem>
+          </>
         )}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void songRadio(song)}>
-          <RadioIcon /> Start song radio
-        </DropdownMenuItem>
-        {primary && (
-          <DropdownMenuItem onSelect={() => nav(`/artist/${primary.id}`)}>
-            <MicVocalIcon /> Go to artist
-          </DropdownMenuItem>
-        )}
-        {song.album && (
-          <DropdownMenuItem onSelect={() => nav(`/album/${song.album?.id}`)}>
-            <DiscIcon /> Go to album
-          </DropdownMenuItem>
-        )}
-        {pathname !== `/song/${song.id}` && (
-          <DropdownMenuItem onSelect={() => nav(`/song/${song.id}`)}>
-            <InfoIcon /> View song details
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem
-          onSelect={() => void share(song.title, `/song/${song.id}`)}
-        >
-          <Share2Icon /> Share
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
