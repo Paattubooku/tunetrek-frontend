@@ -20,6 +20,42 @@ import {
   VolumeControl,
 } from "./controls";
 
+// Open choreography (transform/opacity only, so it stays cheap on phones): the sheet slides up,
+// the artwork pops in with a little overshoot, then the rows rise in one after another.
+// Closing just slides the sheet away; children snap back to their start state while hidden.
+const pop = {
+  closed: {
+    scale: 0.62,
+    y: 48,
+    opacity: 0,
+    transition: { duration: 0, delay: 0.35 },
+  }, // reset once the sheet is off-screen
+  open: {
+    scale: 1,
+    y: 0,
+    opacity: 1,
+    transition: {
+      type: "spring",
+      stiffness: 320,
+      damping: 17,
+      mass: 0.9,
+      delay: 0.12,
+    },
+  },
+} as const;
+const stagger = {
+  closed: { transition: { staggerChildren: 0 } },
+  open: { transition: { delayChildren: 0.2, staggerChildren: 0.045 } },
+} as const;
+const rise = {
+  closed: { y: 22, opacity: 0, transition: { duration: 0, delay: 0.35 } }, // reset once the sheet is off-screen
+  open: {
+    y: 0,
+    opacity: 1,
+    transition: { type: "spring", stiffness: 380, damping: 30 },
+  },
+} as const;
+
 /** Full-screen player sheet: slides up over the app, drag down (or Esc) to close. */
 export function NowPlaying() {
   const open = usePlayer((s) => s.nowPlayingOpen);
@@ -134,22 +170,33 @@ export function NowPlaying() {
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-6 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:gap-8 lg:flex-row lg:gap-16">
         <div className="aspect-square w-full max-w-[min(80vw,40dvh,26rem)] lg:max-w-[min(30rem,60dvh)]">
           <motion.div
-            initial={false}
-            animate={{ scale: !open ? 0.92 : playing ? 1 : 0.9 }}
-            transition={{ type: "spring", stiffness: 260, damping: 26 }}
+            variants={reduce ? undefined : pop}
             className="size-full will-change-transform"
           >
-            <Artwork
-              image={song.image}
-              eager
-              rounded="rounded-3xl"
-              className="size-full shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)]"
-            />
+            <motion.div
+              initial={false}
+              animate={{ scale: playing ? 1 : 0.9 }}
+              transition={{ type: "spring", stiffness: 260, damping: 22 }}
+              className="size-full"
+            >
+              <Artwork
+                image={song.image}
+                eager
+                rounded="rounded-3xl"
+                className="size-full shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)]"
+              />
+            </motion.div>
           </motion.div>
         </div>
 
-        <div className="flex w-full max-w-md flex-col gap-5">
-          <div className="flex items-end justify-between gap-3">
+        <motion.div
+          variants={reduce ? undefined : stagger}
+          className="flex w-full max-w-md flex-col gap-5"
+        >
+          <motion.div
+            variants={reduce ? undefined : rise}
+            className="flex items-end justify-between gap-3"
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={song.id}
@@ -169,16 +216,24 @@ export function NowPlaying() {
               </motion.div>
             </AnimatePresence>
             <LikeButton item={song} size="size-6" className="text-white/70" />
-          </div>
-          <SeekBar className="text-white/60 [&_[data-slot=slider]_span]:bg-white/20" />
-          <div className="flex items-center justify-between">
+          </motion.div>
+          <motion.div variants={reduce ? undefined : rise}>
+            <SeekBar className="text-white/60 [&_[data-slot=slider]_span]:bg-white/20" />
+          </motion.div>
+          <motion.div
+            variants={reduce ? undefined : rise}
+            className="flex items-center justify-between"
+          >
             <ShuffleButton className="text-white/70" />
             <PrevButton className="text-white [&_svg]:size-7" />
             <PlayPause size="lg" className="bg-white text-black" />
             <NextButton className="text-white [&_svg]:size-7" />
             <RepeatButton className="text-white/70" />
-          </div>
-          <div className="flex items-center justify-between">
+          </motion.div>
+          <motion.div
+            variants={reduce ? undefined : rise}
+            className="flex items-center justify-between"
+          >
             <VolumeControl className="text-white/70 max-sm:hidden" />
             <div className="ml-auto flex items-center gap-1">
               {source?.kind === "radio" && (
@@ -189,9 +244,10 @@ export function NowPlaying() {
               )}
               <QueueButton className="text-white/70" />
             </div>
-          </div>
+          </motion.div>
           {upNext && (
-            <button
+            <motion.button
+              variants={reduce ? undefined : rise}
               type="button"
               onClick={() => usePlayer.getState().next()}
               className="flex items-center gap-3 rounded-2xl bg-white/10 p-2.5 text-left transition hover:bg-white/15"
@@ -213,9 +269,9 @@ export function NowPlaying() {
                   </span>
                 </p>
               </div>
-            </button>
+            </motion.button>
           )}
-        </div>
+        </motion.div>
       </div>
     </motion.div>
   );
