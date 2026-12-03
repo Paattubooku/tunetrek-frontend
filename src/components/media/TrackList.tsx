@@ -32,7 +32,7 @@ export function TrackList({ songs, source, showArt = true, showAlbum = false, sh
     p.playList(songs, i, source);
   };
   return (
-    <div role="list" className={cn("flex flex-col", className)}>
+    <div role="list" className={cn("-mx-3 flex flex-col", className)}>
       <div className="mb-1 hidden grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b px-3 pb-2 text-xs font-medium tracking-wider text-muted-foreground uppercase md:grid md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]">
         <span className="text-center">#</span>
         <span>Title</span>
@@ -115,7 +115,7 @@ export function TrackList({ songs, source, showArt = true, showAlbum = false, sh
 
 export function TrackListSkeleton({ rows = 8 }: { rows?: number }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="-mx-3 flex flex-col gap-1">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-2">
           <Skeleton className="size-10 rounded-lg" />

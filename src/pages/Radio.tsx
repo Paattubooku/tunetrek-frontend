@@ -21,7 +21,7 @@ export default function Radio() {
   const playing = usePlayer((s) => s.isPlaying);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="page-stack">
       <section className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-primary via-fuchsia-600 to-brand-2 p-6 text-white shadow-2xl sm:p-10">
         <motion.div
           aria-hidden
@@ -52,9 +52,9 @@ export default function Radio() {
         ) : featured.isLoading || geo.isLoading ? (
           <CardGridSkeleton count={6} />
         ) : featured.data?.items.length ? (
-          <CardGrid items={featured.data.items} className="-mx-0" />
+          <CardGrid items={featured.data.items} />
         ) : (
-          <p className="px-3 text-sm text-muted-foreground">No featured stations right now.</p>
+          <p className="text-sm text-muted-foreground">No featured stations right now.</p>
         )}
       </section>
 
@@ -73,11 +73,11 @@ function ArtistStation() {
   return (
     <section>
       <SectionTitle>Start an artist station</SectionTitle>
-      <div className="relative px-3">
-        <SearchIcon className="absolute top-1/2 left-7 size-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative">
+        <SearchIcon className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type an artist name…" className="max-w-md pl-11" aria-label="Artist name" />
       </div>
-      <div className="mt-4 flex flex-wrap gap-3 px-3">
+      <div className="mt-4 flex flex-wrap gap-3">
         {artists.map((a, i) => (
           <motion.button
             key={a.id}

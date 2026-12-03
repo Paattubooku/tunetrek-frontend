@@ -98,6 +98,16 @@
   }
 }
 
+/* One vertical rhythm for every page: space between sections. */
+@utility page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  @media (width >= 40rem) {
+    gap: 2.5rem;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

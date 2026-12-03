@@ -25,7 +25,7 @@ export default function Home() {
   const quick = (recent.data?.length ? recent.data : songs).slice(0, 8);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="page-stack">
       <section>
         <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="font-display text-2xl font-extrabold tracking-tight min-[380px]:text-3xl sm:text-4xl">
           {greeting()}
@@ -50,12 +50,12 @@ export default function Home() {
       {home.isError ? (
         <ErrorState error={home.error} retry={() => void home.refetch()} />
       ) : home.isLoading || geo.isLoading ? (
-        <div className="-mx-3 flex flex-col gap-10">
+        <div className="page-stack">
           <Shelf title="Loading" loading />
           <Shelf title="Loading" loading />
         </div>
       ) : (
-        <div className="-mx-3 flex flex-col gap-10">
+        <div className="page-stack">
           {home.data?.city && (
             <Shelf
               title={home.data.city.title}

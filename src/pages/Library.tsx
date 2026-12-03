@@ -142,7 +142,7 @@ function Favs({ type, empty }: { type: Exclude<ItemType, "song">; empty: string 
         <p className="text-sm text-muted-foreground">{empty}</p>
       </EmptyState>
     );
-  return <CardGrid items={items} className="-mx-3" />;
+  return <CardGrid items={items} />;
 }
 
 function Recent() {

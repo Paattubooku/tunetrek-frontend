@@ -43,7 +43,7 @@ export default function PlaylistPage() {
       <ActionBar songs={songs} source={source} likeItem={p} shareTitle={p.title} sharePath={`/playlist/${p.id}`} />
       <TrackList songs={songs} source={source} showAlbum />
       <LoadMore onVisible={() => void q.fetchNextPage()} loading={q.isFetchingNextPage} done={!q.hasNextPage} />
-      <div className="-mx-3 mt-12 flex flex-col gap-10">
+      <div className="page-stack mt-8 sm:mt-10">
         {related.data?.sections.map((s) => (
           <Shelf key={s.key} title={s.title} items={s.items} />
         ))}

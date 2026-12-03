@@ -19,7 +19,7 @@ export function MediaCard({ item, className, priority }: { item: Card; className
   const body = (
     <>
       <div className="relative">
-        <Artwork image={item.image} alt={title} eager={priority} rounded={round ? "rounded-full" : "rounded-xl"} className="w-full shadow-lg shadow-black/20 transition-transform duration-300 group-hover:scale-[1.02]" />
+        <Artwork image={item.image} alt={title} eager={priority} rounded={round ? "rounded-full" : "rounded-xl"} className="w-full shadow-lg shadow-black/20 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-1 group-hover:shadow-xl group-hover:shadow-black/30" />
         <motion.button
           type="button"
           aria-label={playing ? `Pause ${title}` : `Play ${title}`}
@@ -37,13 +37,13 @@ export function MediaCard({ item, className, priority }: { item: Card; className
           {playing ? <PauseIcon className="size-5 fill-current" /> : <PlayIcon className="ml-0.5 size-5 fill-current" />}
         </motion.button>
       </div>
-      <div className={cn("mt-3 min-w-0", round && "text-center")}>
+      <div className={cn("mt-2.5 min-w-0", round && "text-center")}>
         <p className={cn("truncate font-semibold", active && "text-primary")}>{title}</p>
         <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{cardSubtitle(item)}</p>
       </div>
     </>
   );
-  const cls = cn("group block rounded-2xl p-3 transition-colors hover:bg-foreground/5", className);
+  const cls = cn("group block rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className);
   return href ? (
     <Link to={href} className={cls}>
       {body}
@@ -57,9 +57,9 @@ export function MediaCard({ item, className, priority }: { item: Card; className
 
 export function MediaCardSkeleton({ round }: { round?: boolean }) {
   return (
-    <div className="p-3">
+    <div>
       <Skeleton className={cn("aspect-square w-full", round && "rounded-full")} />
-      <Skeleton className="mt-3 h-4 w-3/4" />
+      <Skeleton className="mt-2.5 h-4 w-3/4" />
       <Skeleton className="mt-2 h-3 w-1/2" />
     </div>
   );

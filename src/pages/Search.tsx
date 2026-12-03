@@ -106,7 +106,7 @@ function AllResults({ q }: { q: string }) {
     );
   const top = d.top[0] ?? d.songs[0] ?? d.artists[0] ?? d.albums[0];
   return (
-    <div className="flex flex-col gap-10">
+    <div className="page-stack">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {top && (
           <section>
@@ -121,7 +121,7 @@ function AllResults({ q }: { q: string }) {
           </section>
         )}
       </div>
-      <div className="-mx-3 flex flex-col gap-10">
+      <div className="page-stack">
         <Shelf title="Artists" items={d.artists} />
         <Shelf title="Albums" items={d.albums} />
         <Shelf title="Playlists" items={d.playlists} />
@@ -162,7 +162,7 @@ function KindResults({ kind, q }: { kind: SearchKind; q: string }) {
   if (!items.length) return <EmptyState icon={<SearchIcon className="size-7" />} title={`No ${kind} for “${q}”`} />;
   return (
     <>
-      {kind === "songs" ? <TrackList songs={items.filter(isSong)} source={{ kind: "search", title: `“${q}”` }} showAlbum /> : <CardGrid items={items} className="-mx-3" />}
+      {kind === "songs" ? <TrackList songs={items.filter(isSong)} source={{ kind: "search", title: `“${q}”` }} showAlbum /> : <CardGrid items={items} />}
       <LoadMore onVisible={() => void res.fetchNextPage()} loading={res.isFetchingNextPage} done={!res.hasNextPage} />
     </>
   );
@@ -175,7 +175,7 @@ function Browse({ onPick }: { onPick: (q: string) => void }) {
   const charts = useQuery(chartsQuery);
   const [recent, setRecent] = useState(recentSearches);
   return (
-    <div className="flex flex-col gap-10">
+    <div className="page-stack">
       {!!recent.length && (
         <section>
           <SectionTitle
@@ -194,7 +194,7 @@ function Browse({ onPick }: { onPick: (q: string) => void }) {
           >
             Recent searches
           </SectionTitle>
-          <div className="flex flex-wrap gap-2 px-3">
+          <div className="flex flex-wrap gap-2">
             {recent.map((r) => (
               <button key={r} type="button" onClick={() => onPick(r)} className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition hover:bg-accent">
                 <HistoryIcon className="size-4 text-muted-foreground" /> {r}
@@ -206,7 +206,7 @@ function Browse({ onPick }: { onPick: (q: string) => void }) {
       {!!top.data?.items.length && (
         <section>
           <SectionTitle>Trending searches</SectionTitle>
-          <div className="grid grid-cols-2 gap-3 px-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {top.data.items.slice(0, 10).map((c, i) => (
               <BrowseTile key={c.id} item={c} color={TILE_COLORS[i % TILE_COLORS.length] as string} i={i} />
             ))}
@@ -214,7 +214,7 @@ function Browse({ onPick }: { onPick: (q: string) => void }) {
         </section>
       )}
       {charts.data && (
-        <div className="-mx-3">
+        <div>
           <Shelf title={charts.data.title || "Charts"} subtitle="The biggest songs right now" items={charts.data.items} />
         </div>
       )}

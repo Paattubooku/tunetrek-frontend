@@ -102,17 +102,17 @@ function Overview({ artist: a, onMore }: { artist: Artist; onMore: () => void })
   const [all, setAll] = useState(false);
   const top = a.topSongs ?? [];
   return (
-    <div className="flex flex-col gap-12">
+    <div className="page-stack">
       {!!top.length && (
         <section>
           <SectionTitle>Popular</SectionTitle>
           <TrackList songs={all ? top : top.slice(0, 5)} source={{ kind: "artist", id: a.id, title: a.name }} showPlays />
-          <button type="button" onClick={() => (all ? onMore() : setAll(true))} className="mt-2 px-3 text-sm font-semibold text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={() => (all ? onMore() : setAll(true))} className="mt-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
             {all ? "See all songs" : "Show more"}
           </button>
         </section>
       )}
-      <div className="-mx-3 flex flex-col gap-10">
+      <div className="page-stack">
         <Shelf title="Albums" items={a.topAlbums} />
         <Shelf title="Fans also like" items={a.similar} />
       </div>
@@ -155,7 +155,7 @@ function ArtistList({ id, kind, name }: { id: string; kind: "songs" | "albums"; 
       ) : kind === "songs" ? (
         <TrackList songs={items.filter(isSong)} source={{ kind: "artist", id: `${id}:${sort}`, title: name }} showAlbum />
       ) : (
-        <CardGrid items={items} className="-mx-3" />
+        <CardGrid items={items} />
       )}
       <LoadMore onVisible={() => void q.fetchNextPage()} loading={q.isFetchingNextPage} done={!q.hasNextPage} />
     </div>

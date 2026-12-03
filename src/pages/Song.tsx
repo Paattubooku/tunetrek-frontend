@@ -87,12 +87,12 @@ export default function SongPage() {
       </div>
       {s.label && <p className="px-1 text-xs text-muted-foreground">℗ {s.label}</p>}
       {!!sugg.data?.length && (
-        <section className="mt-10">
+        <section className="mt-8 sm:mt-10">
           <SectionTitle>Up next for this song</SectionTitle>
           <TrackList songs={sugg.data.slice(0, 10)} source={{ kind: "song", id: s.id, title: s.title }} showAlbum />
         </section>
       )}
-      <div className="-mx-3 mt-12 flex flex-col gap-10">
+      <div className="page-stack mt-8 sm:mt-10">
         {related.data?.sections.map((x) => (
           <Shelf key={x.key} title={x.title} items={x.items} />
         ))}

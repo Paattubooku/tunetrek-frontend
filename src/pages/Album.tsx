@@ -46,7 +46,7 @@ export default function AlbumPage() {
       />
       <ActionBar songs={songs} source={{ kind: "album", id: a.id, title: a.title }} likeItem={a} shareTitle={a.title} sharePath={`/album/${a.id}`} />
       <TrackList songs={songs} source={{ kind: "album", id: a.id, title: a.title }} showArt={false} showPlays />
-      <div className="-mx-3 mt-12 flex flex-col gap-10">
+      <div className="page-stack mt-8 sm:mt-10">
         {related.data?.sections.map((s) => (
           <Shelf key={s.key} title={s.title} items={s.items} />
         ))}
