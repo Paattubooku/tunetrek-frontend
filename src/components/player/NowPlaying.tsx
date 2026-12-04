@@ -183,18 +183,20 @@ export function NowPlaying() {
           >
             <span className="h-[5px] w-10 rounded-full bg-white/45 transition group-hover:bg-white/70 group-active:scale-x-90" />
           </button>
-          <div className="w-full min-w-0 text-center">
-            <p className="text-[10px] font-semibold tracking-[0.2em] text-white/50 uppercase">
-              {source?.kind === "radio"
-                ? "Radio"
-                : source
-                  ? `Playing from ${source.kind}`
-                  : "Now playing"}
-            </p>
-            <p className="mx-auto max-w-xs truncate text-sm font-semibold">
-              {source?.title ?? song.album?.name}
-            </p>
-          </div>
+          {!showQueue && (
+            <div className="w-full min-w-0 text-center">
+              <p className="text-[10px] font-semibold tracking-[0.2em] text-white/50 uppercase">
+                {source?.kind === "radio"
+                  ? "Radio"
+                  : source
+                    ? `Playing from ${source.kind}`
+                    : "Now playing"}
+              </p>
+              <p className="mx-auto max-w-xs truncate text-sm font-semibold">
+                {source?.title ?? song.album?.name}
+              </p>
+            </div>
+          )}
         </div>
 
         <div
@@ -334,16 +336,17 @@ export function NowPlaying() {
             )}
             <div
               className={cn(
-                "np-rise flex items-center justify-between px-1",
-                !showQueue && "mt-3",
+                "np-rise flex items-center px-1",
+                showQueue ? "justify-center gap-12" : "mt-3 justify-between",
               )}
               style={delay(0.1)}
             >
-              <RepeatButton className="text-white/70" />
+              {/* In the queue the pills above already hold shuffle and repeat. */}
+              {!showQueue && <RepeatButton className="text-white/70" />}
               <PrevButton className="text-white [&_svg]:size-9" />
               <PlayPause size="xl" className="bg-white text-black" />
               <NextButton className="text-white [&_svg]:size-9" />
-              <ShuffleButton className="text-white/70" />
+              {!showQueue && <ShuffleButton className="text-white/70" />}
             </div>
             <div
               className="np-rise grid grid-cols-[1fr_auto_1fr] items-center"
