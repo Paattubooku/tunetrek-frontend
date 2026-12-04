@@ -23,14 +23,14 @@ export function PlayPause({
   size = "md",
   className,
 }: {
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }) {
   const playing = usePlayer((s) => s.isPlaying);
   const buffering = usePlayer((s) => s.buffering);
   const toggle = usePlayer((s) => s.toggle);
-  const dim = { sm: "size-9", md: "size-10", lg: "size-16" }[size];
-  const icon = { sm: "size-4", md: "size-5", lg: "size-7" }[size];
+  const dim = { sm: "size-9", md: "size-10", lg: "size-16", xl: "size-20" }[size];
+  const icon = { sm: "size-4", md: "size-5", lg: "size-7", xl: "size-9" }[size];
   return (
     <Tip label={playing ? "Pause" : "Play"} shortcut="Space">
       <motion.button
@@ -166,9 +166,23 @@ export function RepeatButton({ className }: { className?: string }) {
     </Tip>
   );
 }
-export function QueueButton({ className }: { className?: string }) {
-  const open = usePlayer((s) => s.queueOpen);
-  const set = usePlayer((s) => s.setQueueOpen);
+export function QueueButton({
+  className,
+  pill = false,
+  active,
+  onToggle,
+}: {
+  className?: string;
+  /** Labelled pill (Now Playing) instead of a bare icon. */
+  pill?: boolean;
+  /** Override the global slide-over (Now Playing shows its queue inline). */
+  active?: boolean;
+  onToggle?: () => void;
+}) {
+  const globalOpen = usePlayer((s) => s.queueOpen);
+  const setGlobal = usePlayer((s) => s.setQueueOpen);
+  const open = active ?? globalOpen;
+  const set = (o: boolean) => (onToggle ? onToggle() : setGlobal(o));
   return (
     <Tip label="Queue" shortcut="Q">
       <button
@@ -177,12 +191,15 @@ export function QueueButton({ className }: { className?: string }) {
         aria-pressed={open}
         onClick={(e) => (e.stopPropagation(), set(!open))}
         className={cn(
-          iconBtn,
-          open && "text-primary hover:text-primary",
+          pill
+            ? "inline-flex h-10 items-center gap-2 rounded-full bg-ink/10 px-5 text-sm font-semibold text-ink/85 backdrop-blur-md transition hover:bg-ink/15 hover:text-ink active:scale-95"
+            : iconBtn,
+          open && (pill ? "bg-ink text-background hover:bg-ink hover:text-background" : "text-primary hover:text-primary"),
           className,
         )}
       >
         <ListMusicIcon className="size-[18px]" />
+        {pill && "Queue"}
       </button>
     </Tip>
   );
@@ -266,11 +283,11 @@ export function SeekBar({
             "min-w-0 flex-1 rounded-full",
             played
               ? light
-                ? "bg-white"
+                ? "bg-ink"
                 : "bg-linear-to-t from-primary to-brand-2"
               : light
-                ? "bg-white/35"
-                : "bg-foreground/15",
+                ? "bg-ink/35"
+                : "bg-foreground/25 dark:bg-foreground/15",
           )}
           style={{ height: `${Math.round(h * 100)}%` }}
         />
@@ -281,7 +298,7 @@ export function SeekBar({
     <div
       className={cn(
         "flex w-full items-center gap-3 text-[11px] tabular-nums",
-        light ? "text-white/70" : "text-muted-foreground",
+        light ? "text-ink/70" : "text-muted-foreground",
         className,
       )}
     >
@@ -313,7 +330,9 @@ export function SeekBar({
           thumbClassName={cn(
             "seek-thumb w-1 rounded-full opacity-100 shadow-[0_0_12px_2px] focus-visible:ring-2",
             size === "sm" ? "h-6" : "h-9",
-            light ? "bg-white shadow-white/70" : "bg-white shadow-brand-2/80",
+            light
+              ? "bg-ink shadow-ink/70"
+              : "bg-primary shadow-brand-2/60 dark:bg-ink dark:shadow-brand-2/80",
           )}
         />
       </div>

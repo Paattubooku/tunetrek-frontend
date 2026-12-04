@@ -31,6 +31,21 @@
   --brand-2: oklch(0.5 0.2 275);
   --accent-art: 124 58 237;
   --surface-glass: oklch(1 0 0 / 0.72);
+  /* Artwork tints. Light theme keeps them pale: a strong tint over white turns khaki or beige. */
+  --wash-top: 0.3;
+  --wash-mid: 0.1;
+  --mini-wash-a: 0.2;
+  --mini-wash-b: 0.08;
+  /* Where the artist photo ends. Light theme keeps it dark so the white name and buttons stay readable. */
+  --hero-end: oklch(0.16 0.01 285 / 0.72);
+  /* Now Playing sheet: ink is its text/icon colour; the rest tune its art-tinted backdrop. */
+  --ink: oklch(0.2 0.02 285);
+  --np-blur: 0.55;
+  --np-wash: 0.5;
+  --np-shade: 255 255 255;
+  --np-shade-top: 0.35;
+  --np-shade-end: 0.82;
+  --np-art-shadow: 0.28;
 }
 
 .dark {
@@ -55,9 +70,21 @@
   --ring: oklch(0.7 0.2 293);
   --brand-2: oklch(0.58 0.19 275);
   --surface-glass: oklch(0.15 0.012 285 / 0.72);
+  --wash-top: 0.55;
+  --wash-mid: 0.18;
+  --mini-wash-a: 0.55;
+  --mini-wash-b: 0.25;
+  --hero-end: var(--background);
+  --ink: #fff;
+  --np-blur: 0.5;
+  --np-wash: 0.6;
+  --np-shade: 0 0 0;
+  --np-shade-top: 0.2;
+  --np-shade-end: 0.78;
 }
 
 @theme inline {
+  --color-ink: var(--ink);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 6px);

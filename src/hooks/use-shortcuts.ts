@@ -13,6 +13,7 @@ export function useShortcuts(openSearch: () => void) {
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.defaultPrevented) return; // a focused control (e.g. the seek dial) already handled it
       const p = usePlayer.getState();
       switch (e.key) {
         case " ":

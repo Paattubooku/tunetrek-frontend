@@ -76,9 +76,9 @@ export function MiniPlayer() {
             aria-label="Open now playing"
             onClick={() => setNowPlaying(true)}
             onKeyDown={(e) => e.key === "Enter" && setNowPlaying(true)}
-            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-white/10 p-2 pr-3 shadow-2xl backdrop-blur-xl md:hidden"
+            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-black/5 p-2 pr-3 shadow-2xl shadow-black/15 backdrop-blur-xl md:hidden dark:border-white/10 dark:shadow-black/50"
             style={{
-              background: `linear-gradient(90deg, rgb(${r} ${g} ${b} / 0.55), rgb(${r} ${g} ${b} / 0.25)), var(--surface-glass)`,
+              background: `linear-gradient(90deg, rgb(${r} ${g} ${b} / var(--mini-wash-a)), rgb(${r} ${g} ${b} / var(--mini-wash-b))), var(--surface-glass)`,
             }}
           >
             <Artwork
@@ -94,9 +94,9 @@ export function MiniPlayer() {
             </div>
             <LikeButton item={song} />
             <PlayPause size="sm" />
-            <div className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-white/15">
+            <div className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-foreground/15">
               <div
-                className="h-full rounded-full bg-white transition-[width] duration-300 ease-linear"
+                className="h-full rounded-full bg-foreground transition-[width] duration-300 ease-linear"
                 style={{ width: `${progress * 100}%` }}
               />
             </div>

@@ -1,4 +1,4 @@
-import { HeartIcon, ListMusicIcon, PlusIcon } from "lucide-react";
+import { ListMusicIcon, StarIcon, PlusIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, NavLink, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -46,7 +46,7 @@ export function Sidebar() {
           </Tip>
         </div>
         <div className="flex min-h-0 flex-col gap-0.5 overflow-y-auto scrollbar-none">
-          <SideItem to="/library?tab=songs" label="Liked songs" icon={<span className="grid size-9 place-items-center rounded-lg bg-linear-to-br from-primary to-brand-2"><HeartIcon className="size-4 fill-white text-white" /></span>} />
+          <SideItem to="/library?tab=songs" label="Liked songs" icon={<span className="grid size-9 place-items-center rounded-lg bg-linear-to-br from-primary to-brand-2"><StarIcon className="size-4 fill-white text-white" /></span>} />
           {playlists.data?.map((p) => (
             <SideItem key={p.id} to={`/library/playlists/${p.id}`} label={p.name} icon={<span className="grid size-9 place-items-center rounded-lg bg-secondary"><ListMusicIcon className="size-4 text-muted-foreground" /></span>} />
           ))}
