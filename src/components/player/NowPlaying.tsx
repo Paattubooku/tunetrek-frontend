@@ -479,7 +479,7 @@ function QueuePill({
       className={cn(
         "grid h-9 place-items-center rounded-full transition active:scale-95 disabled:pointer-events-none disabled:opacity-35",
         on
-          ? "bg-ink/85 text-background"
+          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:brightness-110"
           : "bg-ink/10 text-ink/80 hover:bg-ink/15",
       )}
     >

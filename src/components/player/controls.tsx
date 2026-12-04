@@ -121,8 +121,8 @@ export function ShuffleButton({ className }: { className?: string }) {
         className={cn(
           iconBtn,
           "relative",
-          on && "text-primary hover:text-primary",
           className,
+          on && "text-primary hover:text-primary",
         )}
       >
         <ShuffleIcon className="size-[18px]" />
@@ -150,8 +150,8 @@ export function RepeatButton({ className }: { className?: string }) {
         className={cn(
           iconBtn,
           "relative",
-          r !== "off" && "text-primary hover:text-primary",
           className,
+          r !== "off" && "text-primary hover:text-primary",
         )}
       >
         {r === "one" ? (
@@ -194,7 +194,7 @@ export function QueueButton({
           pill
             ? "inline-flex h-10 items-center gap-2 rounded-full bg-ink/10 px-5 text-sm font-semibold text-ink/85 backdrop-blur-md transition hover:bg-ink/15 hover:text-ink active:scale-95"
             : iconBtn,
-          open && (pill ? "bg-ink text-background hover:bg-ink hover:text-background" : "text-primary hover:text-primary"),
+          open && (pill ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary hover:text-primary-foreground" : "text-primary hover:text-primary"),
           className,
         )}
       >
