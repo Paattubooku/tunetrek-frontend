@@ -1,5 +1,5 @@
 import { useBackToClose } from "@/hooks/use-back-to-close";
-import { ChevronDownIcon, MoreHorizontalIcon, RadioIcon } from "lucide-react";
+import { MoreHorizontalIcon, RadioIcon } from "lucide-react";
 import {
   AnimatePresence,
   animate,
@@ -118,15 +118,15 @@ export function NowPlaying() {
           />
         </div>
 
-        <div className="flex flex-col items-center gap-2.5 px-6 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="flex flex-col items-center gap-2 px-6 pt-[max(0.5rem,env(safe-area-inset-top))]">
           {/* Grab handle doubles as the close button: tap it, or drag the sheet down. */}
           <button
             type="button"
             aria-label="Close now playing"
             onClick={() => setOpen(false)}
-            className="grid h-8 w-16 place-items-center rounded-full bg-white/10 text-white/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/15 hover:text-white active:scale-95"
+            className="group grid h-7 w-24 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/40"
           >
-            <ChevronDownIcon className="size-5" />
+            <span className="h-[5px] w-10 rounded-full bg-white/45 transition group-hover:bg-white/70 group-active:scale-x-90" />
           </button>
           <div className="w-full min-w-0 text-center">
             <p className="text-[10px] font-semibold tracking-[0.2em] text-white/50 uppercase">
