@@ -8,6 +8,7 @@ import {
   postListen,
   nextStationSongs,
   recentQuery,
+  startStation,
   stationSongs,
 } from "@/lib/api/queries";
 import { artistNames, img, type Song } from "@/lib/api/types";
@@ -239,7 +240,43 @@ export function AudioEngine() {
       if (ids.length) void prefetchStreams(ids);
     }
 
-    // Autoplay: when a non-radio queue is about to run out, continue with songs picked for the listener.
+    /**
+     * Add more songs after the last one: picks for the listener when signed in, otherwise (or if those
+     * fail) a radio built from the last song. Returns whether anything was added.
+     */
+    async function extendQueue(): Promise<boolean> {
+      const { queue } = P.getState();
+      const tail = queue[queue.length - 1];
+      if (!tail || fetchingRadio.current) return false;
+      fetchingRadio.current = true;
+      try {
+        let songs: Song[] = [];
+        if (useAuth.getState().user) {
+          songs = await continueSongs(
+            queue.slice(-5).map((s) => s.id),
+            queue.map((s) => s.id),
+          )
+            .then((r) => r.songs)
+            .catch(() => []);
+        }
+        if (!freshSongs(queue, songs).length) {
+          songs = await startStation({ type: "song", songId: tail.id })
+            .then((r) => r.songs)
+            .catch(() => []);
+        }
+        const now = P.getState().queue;
+        if (now[now.length - 1]?.id !== tail.id) return true; // the listener changed the queue meanwhile
+        const add = freshSongs(now, songs);
+        if (!add.length) return false;
+        P.getState().addToQueue(add);
+        return true;
+      } finally {
+        fetchingRadio.current = false;
+      }
+    }
+
+    // Autoplay: when a non-radio queue is about to run out, keep going with similar songs, signed in
+    // or not, until the listener presses pause (or turns "Keep playing" off in Settings).
     async function autoplay() {
       const { queue, index, repeat, stationId } = P.getState();
       const tail = queue[queue.length - 1]?.id;
@@ -249,25 +286,58 @@ export function AudioEngine() {
         repeat !== "off" ||
         index < queue.length - 2 ||
         !usePrefs.getState().autoplay ||
-        !useAuth.getState().user ||
-        fetchingRadio.current ||
         autoplayTried.current === tail
       )
         return;
       autoplayTried.current = tail;
-      fetchingRadio.current = true;
-      try {
-        const { songs } = await continueSongs(
-          queue.slice(-5).map((s) => s.id),
-          queue.map((s) => s.id),
-        );
-        if (P.getState().queue[P.getState().queue.length - 1]?.id === tail)
-          P.getState().addToQueue(songs);
-      } catch {
-        /* autoplay is best-effort */
-      } finally {
-        fetchingRadio.current = false;
+      // Failed (e.g. offline): allow another try; the end-of-queue fallback keeps retrying anyway.
+      if (!(await extendQueue())) autoplayTried.current = null;
+    }
+
+    /** Resolve after `ms`, or as soon as the phone reports it is back online. */
+    function waitOnlineOr(ms: number) {
+      return new Promise<void>((done) => {
+        const finish = () => {
+          window.clearTimeout(t);
+          window.removeEventListener("online", finish);
+          done();
+        };
+        const t = window.setTimeout(finish, ms);
+        window.addEventListener("online", finish);
+      });
+    }
+
+    /**
+     * The last song ended and nothing was queued after it (the early top-up failed, e.g. on a weak
+     * signal): keep the player "playing" while fetching more, retrying for a while, then continue.
+     */
+    async function continueAtEnd() {
+      const start = P.getState();
+      const startLen = start.queue.length;
+      const since = Date.now();
+      P.getState().setBuffering(true);
+      for (let n = 0; Date.now() - since < GIVE_UP_AFTER_MS; n++) {
+        const s = P.getState();
+        // The listener paused or picked something else meanwhile: leave it to them.
+        if (
+          !s.isPlaying ||
+          s.index !== start.index ||
+          s.queue[s.index]?.id !== start.queue[start.index]?.id
+        )
+          return;
+        const grown =
+          s.queue.length > startLen ||
+          (s.stationId
+            ? (await topUpRadio(), P.getState().queue.length > startLen)
+            : await extendQueue());
+        if (grown) return P.getState().next(true);
+        await waitOnlineOr(retryDelay(n));
       }
+      P.getState().setBuffering(false);
+      toast.error("Couldn't find more songs", {
+        description: "Playback stopped. Check your connection and press play.",
+      });
+      P.getState().next(true);
     }
 
     async function topUpRadio() {
@@ -381,6 +451,16 @@ export function AudioEngine() {
       if (P.getState().repeat === "one") {
         a.currentTime = 0;
         void a.play();
+        return;
+      }
+      const { index, queue, repeat } = P.getState();
+      // Last song done and nothing after it: fetch more instead of stopping.
+      if (
+        index >= queue.length - 1 &&
+        repeat === "off" &&
+        (usePrefs.getState().autoplay || P.getState().stationId)
+      ) {
+        void continueAtEnd();
         return;
       }
       P.getState().next(true);
