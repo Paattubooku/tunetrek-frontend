@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Song } from "@/lib/api/types";
+import { enterPlayerFullscreen, exitPlayerFullscreen } from "@/lib/fullscreen";
 
 export type Repeat = "off" | "all" | "one";
 export type QueueSource = { kind: "album" | "playlist" | "artist" | "radio" | "search" | "home" | "library" | "song" | "mix"; id?: string; title?: string };
@@ -179,7 +180,12 @@ export const usePlayer = create<State & Actions>()(
       setProgress: (position, duration) => set(duration ? { position, duration } : { position }),
       seekTo: (position) => set((st) => ({ position: Math.max(0, position), seekId: st.seekId + 1 })),
       setBuffering: (buffering) => set({ buffering }),
-      setNowPlaying: (nowPlayingOpen) => set({ nowPlayingOpen }),
+      setNowPlaying: (nowPlayingOpen) => {
+        // Runs inside the tap that opens the player, which full-screen requires.
+        if (nowPlayingOpen) enterPlayerFullscreen();
+        else exitPlayerFullscreen();
+        set({ nowPlayingOpen });
+      },
       setQueueOpen: (queueOpen) => set({ queueOpen }),
     }),
     {
