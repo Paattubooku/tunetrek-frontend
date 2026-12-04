@@ -91,8 +91,8 @@ export function Dial({
     <div className={cn("flex w-full flex-col items-center gap-4", className)}>
       <p className="font-display text-sm font-semibold tabular-nums">
         <span>{formatDuration(shown)}</span>
-        <span className="mx-2 text-white/35">|</span>
-        <span className="text-white/55">{formatDuration(duration)}</span>
+        <span className="mx-2 text-ink/35">|</span>
+        <span className="text-ink/55">{formatDuration(duration)}</span>
       </p>
       <motion.div
         layoutId={layoutId}
@@ -105,7 +105,7 @@ export function Dial({
         aria-valuenow={Math.round(shown)}
         aria-valuetext={`${formatDuration(shown)} of ${formatDuration(duration)}`}
         onKeyDown={onKey}
-        className="aspect-square w-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+        className="aspect-square w-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
       >
         <motion.svg
           ref={svg}
@@ -127,8 +127,8 @@ export function Dial({
           </defs>
           <path
             d={outline}
-            className="fill-white/10"
-            style={{ filter: "drop-shadow(0 18px 30px rgb(0 0 0 / 0.55))" }}
+            className="fill-ink/10"
+            style={{ filter: "drop-shadow(0 18px 30px rgb(0 0 0 / var(--np-art-shadow, 0.55)))" }}
           />
           <image
             key={song.id}
@@ -143,13 +143,13 @@ export function Dial({
           <path
             d={track}
             fill="none"
-            className="stroke-white/20"
+            className="stroke-ink/20"
             strokeWidth={1.4}
           />
           <path
             d={done}
             fill="none"
-            className="stroke-white"
+            className="stroke-ink"
             strokeWidth={1.8}
             strokeLinecap="round"
           />
@@ -167,7 +167,7 @@ export function Dial({
             cy={dy}
             r={drag === null ? 4.2 : 5.6}
             data-ring
-            className="fill-white transition-[r]"
+            className="fill-ink transition-[r]"
             style={{ filter: "drop-shadow(0 0 4px rgb(255 255 255 / 0.7))" }}
           />
         </motion.svg>

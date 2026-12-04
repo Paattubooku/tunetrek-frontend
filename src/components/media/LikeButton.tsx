@@ -8,7 +8,7 @@ import { useSignedIn } from "@/stores/auth";
 
 /**
  * Favourite (star) toggle with a burst animation. Sends signed-out users to log in.
- * `tone="light"` is the white, glowing star used on the Now Playing sheet.
+ * `tone="light"` is the ink-coloured star used on the Now Playing sheet (glows in dark theme).
  */
 export function LikeButton({
   item,
@@ -42,8 +42,8 @@ export function LikeButton({
         "relative grid place-items-center rounded-full p-1.5 transition-colors",
         star
           ? on
-            ? "text-white drop-shadow-[0_0_8px_rgb(255_255_255/0.55)]"
-            : "text-white/80 hover:text-white"
+            ? "text-ink dark:drop-shadow-[0_0_8px_rgb(255_255_255/0.55)]"
+            : "text-ink/80 hover:text-ink"
           : on
             ? "text-primary hover:text-foreground"
             : "text-muted-foreground hover:text-foreground",
@@ -57,7 +57,7 @@ export function LikeButton({
         {on && (
           <motion.span
             key="ring"
-            className={cn("pointer-events-none absolute inset-0 rounded-full border-2", star ? "border-white" : "border-primary")}
+            className={cn("pointer-events-none absolute inset-0 rounded-full border-2", star ? "border-ink" : "border-primary")}
             initial={{ scale: 0.3, opacity: 0.9 }}
             animate={{ scale: 1.6, opacity: 0 }}
             exit={{ opacity: 0 }}

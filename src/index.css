@@ -38,6 +38,14 @@
   --mini-wash-b: 0.08;
   /* Where the artist photo ends. Light theme keeps it dark so the white name and buttons stay readable. */
   --hero-end: oklch(0.16 0.01 285 / 0.72);
+  /* Now Playing sheet: ink is its text/icon colour; the rest tune its art-tinted backdrop. */
+  --ink: oklch(0.2 0.02 285);
+  --np-blur: 0.55;
+  --np-wash: 0.5;
+  --np-shade: 255 255 255;
+  --np-shade-top: 0.35;
+  --np-shade-end: 0.82;
+  --np-art-shadow: 0.28;
 }
 
 .dark {
@@ -67,9 +75,16 @@
   --mini-wash-a: 0.55;
   --mini-wash-b: 0.25;
   --hero-end: var(--background);
+  --ink: #fff;
+  --np-blur: 0.5;
+  --np-wash: 0.6;
+  --np-shade: 0 0 0;
+  --np-shade-top: 0.2;
+  --np-shade-end: 0.78;
 }
 
 @theme inline {
+  --color-ink: var(--ink);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 6px);

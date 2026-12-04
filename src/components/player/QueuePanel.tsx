@@ -107,7 +107,7 @@ export function QueuePanel() {
 }
 
 /**
- * The upcoming songs, drag to reorder. `tone="light"` draws it for the dark Now Playing sheet.
+ * The upcoming songs, drag to reorder. `tone="light"` draws it in ink for the Now Playing sheet.
  */
 export function QueueList({ tone = "default" }: { tone?: "default" | "light" }) {
   const queue = usePlayer((s) => s.queue);
@@ -132,7 +132,7 @@ export function QueueList({ tone = "default" }: { tone?: "default" | "light" }) 
       <p
         className={cn(
           "px-2 py-8 text-center text-sm",
-          tone === "light" ? "text-white/55" : "text-muted-foreground",
+          tone === "light" ? "text-ink/55" : "text-muted-foreground",
         )}
       >
         Nothing queued. Add songs with “Play next” or “Add to queue”.
@@ -246,7 +246,7 @@ function QueueRow({
       }}
       className={cn(
         "group flex items-center gap-1 rounded-xl p-2 select-none [-webkit-touch-callout:none]",
-        light ? "bg-transparent hover:bg-white/10" : "bg-popover hover:bg-foreground/5",
+        light ? "bg-transparent hover:bg-ink/10" : "bg-popover hover:bg-foreground/5",
         lifted && "relative z-10 ring-2 ring-primary/60",
       )}
       whileDrag={{ scale: 1.03, boxShadow: "0 12px 30px rgb(0 0 0 / 0.35)" }}
@@ -259,7 +259,7 @@ function QueueRow({
           justDragged.current = false;
           controls.start(e);
         }}
-        className={cn("-m-1 grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-lg active:cursor-grabbing", light ? "text-white/40" : "text-muted-foreground/60")}
+        className={cn("-m-1 grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-lg active:cursor-grabbing", light ? "text-ink/40" : "text-muted-foreground/60")}
       >
         <GripVerticalIcon className="size-4" />
       </button>
@@ -283,14 +283,14 @@ function QueueRow({
           <p
             className={cn(
               "truncate text-xs",
-              light ? "text-white/55" : "text-muted-foreground",
+              light ? "text-ink/55" : "text-muted-foreground",
             )}
           >
             {artistNames(s)}
           </p>
         </div>
       </button>
-      <span className={cn("text-xs tabular-nums [@media(hover:hover)]:group-hover:hidden [@media(hover:none)]:hidden", light ? "text-white/55" : "text-muted-foreground")}>
+      <span className={cn("text-xs tabular-nums [@media(hover:hover)]:group-hover:hidden [@media(hover:none)]:hidden", light ? "text-ink/55" : "text-muted-foreground")}>
         {formatDuration(s.durationSec)}
       </span>
       <Button
@@ -300,7 +300,7 @@ function QueueRow({
         aria-label={`Remove ${s.title} from queue`}
         className={cn(
           "hidden [@media(hover:hover)]:group-hover:grid [@media(hover:none)]:grid",
-          light && "text-white/60 hover:bg-white/10 hover:text-white",
+          light && "text-ink/60 hover:bg-ink/10 hover:text-ink",
         )}
         onClick={() => usePlayer.getState().removeAt(position)}
       >

@@ -122,7 +122,7 @@ export function NowPlaying() {
           variant="ghost"
           size="icon"
           aria-label="More options"
-          className="text-white hover:bg-white/10 hover:text-white"
+          className="text-ink hover:bg-ink/10 hover:text-ink"
         >
           <MoreHorizontalIcon className={icon} />
         </Button>
@@ -140,7 +140,7 @@ export function NowPlaying() {
       aria-hidden={!open}
       inert={!open}
       data-open={open || undefined}
-      className="np-sheet dark fixed inset-0 z-[60]"
+      className="np-sheet fixed inset-0 z-[60]"
     >
       <motion.div
         style={{ y: dragY }}
@@ -168,7 +168,7 @@ export function NowPlaying() {
             });
           }
         }}
-        className="relative flex size-full flex-col overflow-hidden bg-background text-white"
+        className="relative flex size-full flex-col overflow-hidden bg-background text-ink"
       >
         {/* Background: a tiny blurred copy of the artwork + colour wash. Static, so it's rasterised once. */}
         <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
@@ -176,12 +176,12 @@ export function NowPlaying() {
             key={song.id}
             src={img(song.image, "small")}
             alt=""
-            className="absolute inset-0 size-full scale-125 object-cover opacity-50 blur-2xl saturate-150"
+            className="absolute inset-0 size-full scale-125 object-cover opacity-(--np-blur) blur-2xl saturate-150"
           />
           <div
             className="absolute inset-0 transition-[background] duration-700"
             style={{
-              background: `radial-gradient(120% 80% at 50% 0%, rgb(${r} ${g} ${b} / 0.6), transparent 65%), linear-gradient(180deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.78))`,
+              background: `radial-gradient(120% 80% at 50% 0%, rgb(${r} ${g} ${b} / var(--np-wash)), transparent 65%), linear-gradient(180deg, rgb(var(--np-shade) / var(--np-shade-top)), rgb(var(--np-shade) / var(--np-shade-end)))`,
             }}
           />
         </div>
@@ -192,13 +192,13 @@ export function NowPlaying() {
             type="button"
             aria-label="Close now playing"
             onClick={() => setOpen(false)}
-            className="group grid h-7 w-24 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            className="group grid h-7 w-24 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ink/40"
           >
-            <span className="h-[5px] w-10 rounded-full bg-white/45 transition group-hover:bg-white/70 group-active:scale-x-90" />
+            <span className="h-[5px] w-10 rounded-full bg-ink/45 transition group-hover:bg-ink/70 group-active:scale-x-90" />
           </button>
           {!showQueue && (
             <div className="w-full min-w-0 text-center">
-              <p className="text-[10px] font-semibold tracking-[0.2em] text-white/50 uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.2em] text-ink/50 uppercase">
                 {source?.kind === "radio"
                   ? "Radio"
                   : source
@@ -240,7 +240,7 @@ export function NowPlaying() {
                     transition={{ type: "spring", stiffness: 320, damping: 34 }}
                     // borderRadius in style so motion keeps the corners round while it scales.
                     style={{ borderRadius: 14 }}
-                    className="size-16 shrink-0 overflow-hidden bg-white/10 shadow-lg shadow-black/40"
+                    className="size-16 shrink-0 overflow-hidden bg-ink/10 shadow-lg shadow-black/20 dark:shadow-black/40"
                   >
                     <img
                       // Same size the dial already loaded, so the morph never shows a blank box.
@@ -258,7 +258,7 @@ export function NowPlaying() {
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display font-bold">{song.title}</p>
-                      <p className="truncate text-sm text-white/55">
+                      <p className="truncate text-sm text-ink/55">
                         {artistNames(song)}
                       </p>
                     </div>
@@ -309,7 +309,7 @@ export function NowPlaying() {
                 transition={{ delay: 0.2, duration: 0.3 }}
               >
                 <p className="font-display font-bold">Continue Playing</p>
-                <p className="truncate text-xs text-white/55">
+                <p className="truncate text-xs text-ink/55">
                   {repeat === "one"
                     ? "Repeating this song"
                     : repeat === "all"
@@ -405,7 +405,7 @@ export function NowPlaying() {
                       >
                         {song.title}
                       </Link>
-                      <p className="truncate text-lg text-white/55 sm:text-xl">
+                      <p className="truncate text-lg text-ink/55 sm:text-xl">
                         {artistNames(song)}
                       </p>
                     </motion.div>
@@ -423,17 +423,17 @@ export function NowPlaying() {
               style={delay(0.1)}
             >
               {/* In the queue the pills above already hold shuffle and repeat. */}
-              {!showQueue && <RepeatButton className="text-white/70" />}
-              <PrevButton className="text-white [&_svg]:size-9" />
-              <PlayPause size="xl" className="bg-white text-black" />
-              <NextButton className="text-white [&_svg]:size-9" />
-              {!showQueue && <ShuffleButton className="text-white/70" />}
+              {!showQueue && <RepeatButton className="text-ink/70" />}
+              <PrevButton className="text-ink [&_svg]:size-9" />
+              <PlayPause size="xl" className="bg-ink text-background" />
+              <NextButton className="text-ink [&_svg]:size-9" />
+              {!showQueue && <ShuffleButton className="text-ink/70" />}
             </div>
             <div
               className="np-rise grid grid-cols-[1fr_auto_1fr] items-center"
               style={delay(0.14)}
             >
-              <VolumeControl className="text-white/70 max-sm:hidden" />
+              <VolumeControl className="text-ink/70 max-sm:hidden" />
               <QueueButton
                 pill
                 active={showQueue}
@@ -442,7 +442,7 @@ export function NowPlaying() {
               />
               {source?.kind === "radio" && (
                 <RadioIcon
-                  className="col-start-3 size-4 justify-self-end text-white/60"
+                  className="col-start-3 size-4 justify-self-end text-ink/60"
                   aria-label="Radio"
                 />
               )}
@@ -479,8 +479,8 @@ function QueuePill({
       className={cn(
         "grid h-9 place-items-center rounded-full transition active:scale-95 disabled:pointer-events-none disabled:opacity-35",
         on
-          ? "bg-white/85 text-black"
-          : "bg-white/10 text-white/80 hover:bg-white/15",
+          ? "bg-ink/85 text-background"
+          : "bg-ink/10 text-ink/80 hover:bg-ink/15",
       )}
     >
       {children}

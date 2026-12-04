@@ -192,9 +192,9 @@ export function QueueButton({
         onClick={(e) => (e.stopPropagation(), set(!open))}
         className={cn(
           pill
-            ? "inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold text-white/85 backdrop-blur-md transition hover:bg-white/15 hover:text-white active:scale-95"
+            ? "inline-flex h-10 items-center gap-2 rounded-full bg-ink/10 px-5 text-sm font-semibold text-ink/85 backdrop-blur-md transition hover:bg-ink/15 hover:text-ink active:scale-95"
             : iconBtn,
-          open && (pill ? "bg-white text-black hover:bg-white hover:text-black" : "text-primary hover:text-primary"),
+          open && (pill ? "bg-ink text-background hover:bg-ink hover:text-background" : "text-primary hover:text-primary"),
           className,
         )}
       >
@@ -283,10 +283,10 @@ export function SeekBar({
             "min-w-0 flex-1 rounded-full",
             played
               ? light
-                ? "bg-white"
+                ? "bg-ink"
                 : "bg-linear-to-t from-primary to-brand-2"
               : light
-                ? "bg-white/35"
+                ? "bg-ink/35"
                 : "bg-foreground/25 dark:bg-foreground/15",
           )}
           style={{ height: `${Math.round(h * 100)}%` }}
@@ -298,7 +298,7 @@ export function SeekBar({
     <div
       className={cn(
         "flex w-full items-center gap-3 text-[11px] tabular-nums",
-        light ? "text-white/70" : "text-muted-foreground",
+        light ? "text-ink/70" : "text-muted-foreground",
         className,
       )}
     >
@@ -331,8 +331,8 @@ export function SeekBar({
             "seek-thumb w-1 rounded-full opacity-100 shadow-[0_0_12px_2px] focus-visible:ring-2",
             size === "sm" ? "h-6" : "h-9",
             light
-              ? "bg-white shadow-white/70"
-              : "bg-primary shadow-brand-2/60 dark:bg-white dark:shadow-brand-2/80",
+              ? "bg-ink shadow-ink/70"
+              : "bg-primary shadow-brand-2/60 dark:bg-ink dark:shadow-brand-2/80",
           )}
         />
       </div>
