@@ -26,7 +26,8 @@
   --border: oklch(0.91 0.008 286);
   --input: oklch(0.91 0.008 286);
   --ring: oklch(0.58 0.24 293);
-  --brand-2: oklch(0.68 0.22 350);
+  /* Second brand colour: a deeper indigo-violet, so brand gradients stay in the violet family (no pink). */
+  --brand-2: oklch(0.5 0.2 275);
   --accent-art: 124 58 237;
   --surface-glass: oklch(1 0 0 / 0.72);
 }
@@ -50,7 +51,7 @@
   --border: oklch(1 0 0 / 0.08);
   --input: oklch(1 0 0 / 0.12);
   --ring: oklch(0.7 0.2 293);
-  --brand-2: oklch(0.72 0.2 350);
+  --brand-2: oklch(0.58 0.19 275);
   --surface-glass: oklch(0.15 0.012 285 / 0.72);
 }
 

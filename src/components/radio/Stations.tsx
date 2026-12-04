@@ -107,7 +107,7 @@ export function ArtistStationTile({ id, name, image, lang }: { id: string; name:
 }
 
 const PERSONAL = {
-  mine: { icon: HeartIcon, gradient: "from-primary via-fuchsia-600 to-brand-2" },
+  mine: { icon: HeartIcon, gradient: "from-primary to-brand-2" },
   discovery: { icon: CompassIcon, gradient: "from-emerald-500 via-teal-600 to-sky-600" },
 } as const;
 

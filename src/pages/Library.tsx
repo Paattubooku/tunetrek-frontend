@@ -84,7 +84,7 @@ function MyPlaylists() {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       <motion.div whileHover={{ y: -4 }}>
-        <Link to="/library?tab=songs" className="relative flex aspect-square flex-col justify-end overflow-hidden rounded-2xl bg-linear-to-br from-primary via-fuchsia-600 to-brand-2 p-4 text-white shadow-xl">
+        <Link to="/library?tab=songs" className="relative flex aspect-square flex-col justify-end overflow-hidden rounded-2xl bg-linear-to-br from-primary to-brand-2 p-4 text-white shadow-xl">
           <HeartIcon className="absolute top-4 left-4 size-8 fill-white" />
           <p className="font-display text-xl font-bold">Liked songs</p>
           <p className="text-sm text-white/80">{liked} songs</p>
