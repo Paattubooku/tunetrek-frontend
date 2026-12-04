@@ -1,4 +1,4 @@
-import { CheckCircle2Icon, Loader2Icon, MailCheckIcon, XCircleIcon } from "lucide-react";
+import { AtSignIcon, CheckCircle2Icon, Loader2Icon, MailCheckIcon, MailIcon, XCircleIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
@@ -85,7 +85,7 @@ export default function Register() {
       <form onSubmit={submit} className="flex flex-col gap-5">
         <Field label="Username" htmlFor="username" error={usernameError} hint={avail === "yes" ? <span className="text-emerald-500">Nice, it's available.</span> : "This is how you'll appear."}>
           <div className="relative">
-            <Input id="username" autoComplete="username" autoFocus required value={username} onChange={(e) => setUsername(e.target.value)} aria-invalid={!!usernameError} className="pr-10" />
+            <Input icon={<AtSignIcon />} id="username" autoComplete="username" autoFocus required value={username} onChange={(e) => setUsername(e.target.value)} aria-invalid={!!usernameError} className="pr-10" />
             <span className="absolute top-1/2 right-3 -translate-y-1/2">
               {avail === "checking" && <Loader2Icon className="size-4 animate-spin text-muted-foreground" />}
               {avail === "yes" && <CheckCircle2Icon className="size-4 text-emerald-500" />}
@@ -94,7 +94,7 @@ export default function Register() {
           </div>
         </Field>
         <Field label="Email" htmlFor="email">
-          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input icon={<MailIcon />} id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Password" htmlFor="password" error={error} hint={<StrengthMeter password={password} />}>
           <PasswordInput id="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />

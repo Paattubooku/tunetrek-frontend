@@ -192,9 +192,9 @@ export function QueueButton({
         onClick={(e) => (e.stopPropagation(), set(!open))}
         className={cn(
           pill
-            ? "inline-flex h-10 items-center gap-2 rounded-full bg-ink/10 px-5 text-sm font-semibold text-ink/85 backdrop-blur-md transition hover:bg-ink/15 hover:text-ink active:scale-95"
+            ? "inline-flex h-10 items-center gap-2 rounded-full border border-ink/25 bg-ink/[0.04] px-5 text-sm font-semibold text-ink/85 backdrop-blur-md transition hover:border-ink/45 hover:text-ink active:scale-95"
             : iconBtn,
-          open && (pill ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:bg-primary hover:text-primary-foreground" : "text-primary hover:text-primary"),
+          open && (pill ? "border-transparent bg-brand text-white shadow-glow hover:text-white" : "text-primary hover:text-primary"),
           className,
         )}
       >

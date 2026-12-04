@@ -143,6 +143,7 @@ export function NowPlaying() {
       inert={!open}
       data-open={open || undefined}
       className="np-sheet fixed inset-0 z-[60]"
+      style={{ "--np-art": `${r} ${g} ${b}` } as CSSProperties}
     >
       <motion.div
         style={{ y: dragY }}
@@ -200,14 +201,14 @@ export function NowPlaying() {
           </button>
           {!showQueue && (
             <div className="w-full min-w-0 text-center">
-              <p className="text-[10px] font-semibold tracking-[0.2em] text-ink/50 uppercase">
+              <p className="text-[10px] font-semibold tracking-[0.32em] text-ink/55 uppercase">
                 {source?.kind === "radio"
                   ? "Radio"
                   : source
                     ? `Playing from ${source.kind}`
                     : "Now playing"}
               </p>
-              <p className="mx-auto max-w-xs truncate text-sm font-semibold">
+              <p className="mx-auto mt-0.5 max-w-xs truncate font-serif text-lg font-semibold italic">
                 {source?.title ?? song.album?.name}
               </p>
             </div>
@@ -237,7 +238,7 @@ export function NowPlaying() {
                 // Clip only while tucked away: the cover must be free to fly in from the dial.
                 className={cn("shrink-0", headerHidden && "overflow-hidden")}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 rounded-[1.4rem] border border-ink/15 bg-ink/[0.08] p-2 pr-3 shadow-[0_12px_36px_-14px_rgb(var(--np-art)/0.8)] backdrop-blur-md">
                   <motion.div
                     layoutId="np-art"
                     transition={{ type: "spring", stiffness: 320, damping: 34 }}
@@ -404,11 +405,11 @@ export function NowPlaying() {
                       <Link
                         to={`/song/${song.id}`}
                         onClick={() => setOpen(false)}
-                        className="block truncate font-display text-xl font-bold hover:underline sm:text-2xl"
+                        className="block truncate font-serif text-[1.65rem] leading-tight font-bold hover:underline sm:text-3xl"
                       >
                         {song.title}
                       </Link>
-                      <p className="truncate text-lg text-ink/55 sm:text-xl">
+                      <p className="mt-1 truncate text-xs font-semibold tracking-[0.28em] text-ink/60 uppercase sm:text-sm">
                         {artistNames(song)}
                       </p>
                     </motion.div>
@@ -431,7 +432,10 @@ export function NowPlaying() {
               {/* In the queue the pills above already hold shuffle and repeat. */}
               {!showQueue && <RepeatButton className="text-ink/70" />}
               <PrevButton className="text-ink [&_svg]:size-9" />
-              <PlayPause size="xl" className="bg-ink text-background" />
+              <PlayPause
+                size="xl"
+                className="bg-ink text-background shadow-[0_0_44px_-6px_rgb(var(--np-art)/0.75)] dark:bg-[#f6ead8] dark:text-[#1b1022]"
+              />
               <NextButton className="text-ink [&_svg]:size-9" />
               {!showQueue && <ShuffleButton className="text-ink/70" />}
             </div>
@@ -488,8 +492,8 @@ function QueuePill({
       className={cn(
         "grid h-9 place-items-center rounded-full transition active:scale-95 disabled:pointer-events-none disabled:opacity-35",
         on
-          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:brightness-110"
-          : "bg-ink/10 text-ink/80 hover:bg-ink/15",
+          ? "bg-brand text-white shadow-glow hover:brightness-110"
+          : "border border-ink/15 bg-ink/[0.07] text-ink/80 backdrop-blur-md hover:bg-ink/15",
       )}
     >
       {children}

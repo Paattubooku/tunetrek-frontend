@@ -44,7 +44,7 @@ export function QueuePanel() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 36 }}
-            className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col border-l bg-popover/95 text-popover-foreground shadow-2xl backdrop-blur-2xl"
+            className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-md flex-col border-l border-glass-line bg-popover/90 text-popover-foreground shadow-glow-lg backdrop-blur-2xl"
           >
             <div className="flex items-center justify-between px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3">
               <h2 className="font-display text-xl font-bold">Queue</h2>
@@ -63,7 +63,7 @@ export function QueuePanel() {
                   <p className="px-2 pt-2 pb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                     Now playing
                   </p>
-                  <div className="flex items-center gap-3 rounded-xl bg-primary/10 p-2">
+                  <div className="edge-glow flex items-center gap-3 rounded-2xl bg-linear-to-r from-primary/30 via-primary/15 to-primary/5 p-2 shadow-[0_10px_30px_-14px_var(--glow)]">
                     <Artwork
                       image={song.image}
                       eager
@@ -245,7 +245,7 @@ function QueueRow({
         }
       }}
       className={cn(
-        "group flex items-center gap-1 rounded-xl p-2 select-none [-webkit-touch-callout:none]",
+        "group flex items-center gap-1 rounded-2xl p-2 select-none [-webkit-touch-callout:none]",
         light ? "bg-transparent hover:bg-ink/10" : "bg-popover hover:bg-foreground/5",
         lifted && "relative z-10 ring-2 ring-primary/60",
       )}

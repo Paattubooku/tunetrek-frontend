@@ -32,8 +32,8 @@ export function ForYou() {
   return (
     <>
       {d.coldStart ? (
-        <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-4 rounded-3xl border bg-linear-to-br from-primary/15 to-brand-2/10 p-5 sm:p-6">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/20 text-primary">
+        <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass edge-glow shadow-glow flex items-center gap-4 rounded-[1.75rem] p-5 sm:p-6">
+          <span className="bg-brand shadow-glow grid size-12 shrink-0 place-items-center rounded-2xl text-white">
             <SparklesIcon className="size-6" />
           </span>
           <div>

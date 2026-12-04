@@ -67,7 +67,7 @@ export function MiniPlayer() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 120, opacity: 0 }}
           transition={{ type: "spring", stiffness: 260, damping: 30 }}
-          className="fixed inset-x-2 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 md:inset-x-0 md:bottom-0"
+          className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 md:inset-x-0 md:bottom-0"
         >
           {/* Mobile */}
           <div
@@ -76,34 +76,34 @@ export function MiniPlayer() {
             aria-label="Open now playing"
             onClick={() => setNowPlaying(true)}
             onKeyDown={(e) => e.key === "Enter" && setNowPlaying(true)}
-            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-black/5 p-2 pr-3 shadow-2xl shadow-black/15 backdrop-blur-xl md:hidden dark:border-white/10 dark:shadow-black/50"
+            className="glass-strong edge-glow shadow-glow-lg relative flex items-center gap-3 overflow-hidden rounded-[1.6rem] p-2.5 pr-3 md:hidden"
             style={{
-              background: `linear-gradient(90deg, rgb(${r} ${g} ${b} / var(--mini-wash-a)), rgb(${r} ${g} ${b} / var(--mini-wash-b))), var(--surface-glass)`,
+              background: `linear-gradient(90deg, rgb(${r} ${g} ${b} / calc(var(--mini-wash-a) * 0.6)), rgb(${r} ${g} ${b} / 0) 70%), var(--glass-strong)`,
             }}
           >
             <Artwork
               image={song.image}
               eager
               size="medium"
-              rounded="rounded-lg"
-              className="size-11"
+              rounded="rounded-xl"
+              className="size-12 shadow-lg shadow-black/30"
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{song.title}</p>
+              <p className="truncate font-display text-[15px] font-bold">{song.title}</p>
               <Artists plain className="text-xs text-foreground/70" />
             </div>
             <LikeButton item={song} />
-            <PlayPause size="sm" />
-            <div className="absolute inset-x-3 bottom-0 h-0.5 overflow-hidden rounded-full bg-foreground/15">
+            <PlayPause size="md" className="size-11 shadow-glow" />
+            <div className="absolute inset-x-5 bottom-0 h-[2px] overflow-hidden rounded-full bg-foreground/10">
               <div
-                className="h-full rounded-full bg-foreground transition-[width] duration-300 ease-linear"
+                className="bg-brand h-full rounded-full shadow-[0_0_8px_var(--glow)] transition-[width] duration-300 ease-linear"
                 style={{ width: `${progress * 100}%` }}
               />
             </div>
           </div>
 
           {/* Desktop */}
-          <div className="hidden h-22 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-4 border-t bg-background/80 px-4 backdrop-blur-2xl md:grid">
+          <div className="glass-strong hidden h-22 grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-4 border-x-0 border-b-0 px-4 md:grid">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"

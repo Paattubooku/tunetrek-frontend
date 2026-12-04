@@ -73,17 +73,21 @@ export default function SongPage() {
           </>
         }
       />
-      <div className="flex items-center gap-3 py-5">
+      <div className="flex items-center justify-center gap-3 py-5">
         <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.94 }}>
-          <Button size="icon-lg" variant="gradient" aria-label={playing ? "Pause" : "Play"} onClick={play}>
+          <Button size="icon-lg" variant="gradient" className="size-16 rounded-full shadow-glow-lg" aria-label={playing ? "Pause" : "Play"} onClick={play}>
             {playing ? <PauseIcon className="size-6 fill-current" /> : <PlayIcon className="ml-0.5 size-6 fill-current" />}
           </Button>
         </motion.div>
-        <Button variant="secondary" onClick={() => void songRadio(s)}>
+        <Button variant="secondary" className="h-12 rounded-full px-5" onClick={() => void songRadio(s)}>
           <RadioIcon /> Song radio
         </Button>
-        <LikeButton item={s} size="size-6" />
-        <SongMenu song={s} />
+        <span className="glass grid size-12 place-items-center rounded-full">
+          <LikeButton item={s} size="size-6" />
+        </span>
+        <span className="glass grid size-12 place-items-center rounded-full">
+          <SongMenu song={s} />
+        </span>
       </div>
       {s.label && <p className="px-1 text-xs text-muted-foreground">℗ {s.label}</p>}
       {!!sugg.data?.length && (

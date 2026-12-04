@@ -1,4 +1,4 @@
-import { Loader2Icon, MailCheckIcon } from "lucide-react";
+import { Loader2Icon, MailCheckIcon, MailIcon } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,7 @@ export default function Forgot() {
           className="flex flex-col gap-5"
         >
           <Field label="Email" htmlFor="email" error={error}>
-            <Input id="email" type="email" autoComplete="email" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input icon={<MailIcon />} id="email" type="email" autoComplete="email" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Button type="submit" variant="gradient" size="lg" disabled={busy || !email}>
             {busy && <Loader2Icon className="animate-spin" />} Send reset link

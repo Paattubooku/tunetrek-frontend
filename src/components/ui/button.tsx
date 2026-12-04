@@ -8,10 +8,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:brightness-110",
-        gradient: "bg-linear-to-r from-primary to-brand-2 text-white shadow-lg shadow-primary/30 hover:brightness-110",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        outline: "border border-border bg-transparent hover:bg-accent",
+        default: "bg-brand text-white shadow-glow hover:brightness-110",
+        gradient: "bg-brand text-white shadow-glow hover:brightness-110",
+        secondary: "glass text-foreground hover:bg-accent",
+        outline: "border border-glass-line bg-transparent hover:bg-accent",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         glass: "bg-white/10 text-white backdrop-blur-md hover:bg-white/20 border border-white/10",
         destructive: "bg-destructive text-white hover:brightness-110",

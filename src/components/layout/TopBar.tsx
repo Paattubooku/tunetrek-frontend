@@ -31,7 +31,7 @@ export function TopBar() {
   const nextTheme: Record<Theme, Theme> = { dark: "light", light: "system", system: "dark" };
 
   return (
-    <header className={cn("sticky top-0 z-30 flex h-16 items-center gap-2 px-4 transition-[background,box-shadow] duration-300 sm:px-6 lg:px-8", scrolled && "bg-background/75 shadow-[0_1px_0_var(--border)] backdrop-blur-xl")}>
+    <header className={cn("sticky top-0 z-30 flex h-16 items-center gap-2 px-4 transition-[background,box-shadow] duration-300 sm:px-6 lg:px-8", scrolled && "bg-background/70 shadow-[0_1px_0_var(--glass-line)] backdrop-blur-xl")}>
       <Logo compact className="md:hidden" />
       <div className="hidden items-center gap-1 md:flex">
         <Button variant="secondary" size="icon-sm" aria-label="Go back" onClick={() => nav(-1)}>
@@ -62,7 +62,7 @@ export function TopBar() {
       {user ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" aria-label="Account" className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary to-brand-2 text-sm font-bold text-white uppercase ring-2 ring-background transition hover:scale-105">
+            <button type="button" aria-label="Account" className="bg-brand shadow-glow grid size-10 shrink-0 place-items-center rounded-full font-display text-base font-bold text-white uppercase ring-2 ring-white/15 transition hover:scale-105">
               {(username ?? user.email ?? "?").slice(0, 1)}
             </button>
           </DropdownMenuTrigger>
@@ -89,7 +89,7 @@ export function TopBar() {
         </DropdownMenu>
       ) : (
         <div className="flex shrink-0 items-center gap-1">
-          <Button asChild variant="ghost" size="icon-sm" className="sm:hidden" aria-label="Settings">
+          <Button asChild variant="ghost" size="icon" className="sm:hidden" aria-label="Settings">
             <Link to="/settings">
               <SettingsIcon />
             </Link>
@@ -97,7 +97,7 @@ export function TopBar() {
           <Button asChild variant="ghost" size="sm" className="max-sm:hidden">
             <Link to="/register">Sign up</Link>
           </Button>
-          <Button asChild size="sm">
+          <Button asChild className="h-9 px-4">
             <Link to="/login">
               <LogInIcon /> Log in
             </Link>

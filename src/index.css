@@ -2,44 +2,49 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/playfair-display";
 
 @custom-variant dark (&:is(.dark *));
 
 /* Design tokens. `--accent-art` is set at runtime from the playing track's artwork. */
 :root {
   color-scheme: light;
-  --radius: 0.9rem;
-  --background: oklch(0.985 0.004 286);
-  --foreground: oklch(0.18 0.02 285);
+  --radius: 1rem;
+  /* Light: lavender paper, white glass, the same violet → magenta brand. */
+  --background: oklch(0.975 0.012 300);
+  --foreground: oklch(0.2 0.04 295);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 285);
+  --card-foreground: oklch(0.2 0.04 295);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 285);
-  --primary: oklch(0.58 0.24 293);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.95 0.008 286);
-  --secondary-foreground: oklch(0.22 0.02 285);
-  --muted: oklch(0.95 0.008 286);
-  --muted-foreground: oklch(0.5 0.02 286);
-  --accent: oklch(0.94 0.02 293);
-  --accent-foreground: oklch(0.22 0.02 285);
+  --popover-foreground: oklch(0.2 0.04 295);
+  --primary: oklch(0.56 0.25 300);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.02 300);
+  --secondary-foreground: oklch(0.24 0.04 295);
+  --muted: oklch(0.94 0.018 300);
+  --muted-foreground: oklch(0.5 0.04 298);
+  --accent: oklch(0.93 0.035 300);
+  --accent-foreground: oklch(0.24 0.04 295);
   --destructive: oklch(0.6 0.22 25);
-  --border: oklch(0.91 0.008 286);
-  --input: oklch(0.91 0.008 286);
-  --ring: oklch(0.58 0.24 293);
-  /* Second brand colour: a deeper indigo-violet, so brand gradients stay in the violet family (no pink). */
-  --brand-2: oklch(0.5 0.2 275);
+  --border: oklch(0.89 0.025 300);
+  --input: oklch(0.88 0.03 300);
+  --ring: oklch(0.56 0.25 300);
+  --brand-1: oklch(0.72 0.17 305);
+  --brand-2: oklch(0.5 0.25 290);
+  --brand-3: oklch(0.63 0.24 350);
   --accent-art: 124 58 237;
   --surface-glass: oklch(1 0 0 / 0.72);
-  /* Artwork tints. Light theme keeps them pale: a strong tint over white turns khaki or beige. */
+  --glass: oklch(1 0 0 / 0.62);
+  --glass-strong: oklch(1 0 0 / 0.86);
+  --glass-line: oklch(0.5 0.2 300 / 0.14);
+  --glow: oklch(0.56 0.25 300 / 0.28);
+  --aurora: 0.45;
   --wash-top: 0.3;
   --wash-mid: 0.1;
   --mini-wash-a: 0.2;
   --mini-wash-b: 0.08;
-  /* Where the artist photo ends. Light theme keeps it dark so the white name and buttons stay readable. */
-  --hero-end: oklch(0.16 0.01 285 / 0.72);
-  /* Now Playing sheet: ink is its text/icon colour; the rest tune its art-tinted backdrop. */
-  --ink: oklch(0.2 0.02 285);
+  --hero-end: oklch(0.16 0.03 295 / 0.72);
+  --ink: oklch(0.2 0.04 295);
   --np-blur: 0.55;
   --np-wash: 0.5;
   --np-shade: 255 255 255;
@@ -50,26 +55,34 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.13 0.012 285);
-  --foreground: oklch(0.97 0.004 286);
-  --card: oklch(0.17 0.014 285);
-  --card-foreground: oklch(0.97 0.004 286);
-  --popover: oklch(0.19 0.015 285);
-  --popover-foreground: oklch(0.97 0.004 286);
-  --primary: oklch(0.7 0.2 293);
-  --primary-foreground: oklch(0.13 0.012 285);
-  --secondary: oklch(0.23 0.016 285);
-  --secondary-foreground: oklch(0.97 0.004 286);
-  --muted: oklch(0.22 0.014 285);
-  --muted-foreground: oklch(0.68 0.016 286);
-  --accent: oklch(0.25 0.03 293);
-  --accent-foreground: oklch(0.97 0.004 286);
+  /* Dark: near-black plum with violet light leaking in from the edges. */
+  --background: oklch(0.13 0.03 298);
+  --foreground: oklch(0.97 0.008 300);
+  --card: oklch(0.18 0.04 298);
+  --card-foreground: oklch(0.97 0.008 300);
+  --popover: oklch(0.19 0.045 298);
+  --popover-foreground: oklch(0.97 0.008 300);
+  --primary: oklch(0.7 0.2 302);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.22 0.045 298);
+  --secondary-foreground: oklch(0.97 0.008 300);
+  --muted: oklch(0.22 0.04 298);
+  --muted-foreground: oklch(0.72 0.03 300);
+  --accent: oklch(0.26 0.06 300);
+  --accent-foreground: oklch(0.97 0.008 300);
   --destructive: oklch(0.65 0.21 25);
   --border: oklch(1 0 0 / 0.08);
   --input: oklch(1 0 0 / 0.12);
-  --ring: oklch(0.7 0.2 293);
-  --brand-2: oklch(0.58 0.19 275);
-  --surface-glass: oklch(0.15 0.012 285 / 0.72);
+  --ring: oklch(0.7 0.2 302);
+  --brand-1: oklch(0.78 0.15 305);
+  --brand-2: oklch(0.56 0.25 292);
+  --brand-3: oklch(0.66 0.25 350);
+  --surface-glass: oklch(0.17 0.04 298 / 0.72);
+  --glass: oklch(0.24 0.06 300 / 0.42);
+  --glass-strong: oklch(0.2 0.05 298 / 0.82);
+  --glass-line: oklch(0.85 0.12 305 / 0.14);
+  --glow: oklch(0.66 0.24 302 / 0.45);
+  --aurora: 1;
   --wash-top: 0.55;
   --wash-mid: 0.18;
   --mini-wash-a: 0.55;
@@ -87,6 +100,7 @@
   --color-ink: var(--ink);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display Variable", ui-serif, Georgia, serif;
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
@@ -110,7 +124,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-brand-1: var(--brand-1);
   --color-brand-2: var(--brand-2);
+  --color-brand-3: var(--brand-3);
+  --color-glass-line: var(--glass-line);
   --color-art: rgb(var(--accent-art));
   --color-glass: var(--surface-glass);
   --animate-marquee: marquee 14s linear infinite;
@@ -152,6 +169,7 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100dvh;
     font-feature-settings: "cv11", "ss01";
   }
   h1, h2, h3 {
@@ -168,10 +186,58 @@
 }
 
 @utility text-gradient {
-  background: linear-gradient(100deg, var(--primary), var(--brand-2));
+  background: linear-gradient(100deg, var(--brand-1), var(--primary) 55%, var(--brand-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* ── Neon glass kit ──────────────────────────────────────────────────────────
+   glass: frosted violet panel. edge-glow: 1px violet → magenta gradient border.
+   bg-brand: the lavender → violet fill of primary buttons. shadow-glow: soft violet halo. */
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--glass-line);
+}
+@utility glass-strong {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid var(--glass-line);
+}
+@utility edge-glow {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1.25px;
+    background: linear-gradient(135deg, var(--brand-1), var(--primary) 35%, var(--brand-3) 70%, color-mix(in oklab, var(--primary) 30%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+@utility bg-brand {
+  background: linear-gradient(135deg, var(--brand-1), var(--primary) 45%, var(--brand-2));
+}
+@utility shadow-glow {
+  box-shadow: 0 10px 34px -8px var(--glow), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+@utility shadow-glow-lg {
+  box-shadow: 0 0 0 1px var(--glass-line), 0 24px 70px -18px var(--glow), 0 0 60px -20px var(--glow);
+}
+@utility chip-caps {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {

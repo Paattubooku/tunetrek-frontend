@@ -38,15 +38,21 @@ export default function Search() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative">
-        <SearchIcon className="absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" />
+      <div>
+        <h1 className="font-display text-[2rem] leading-tight font-extrabold tracking-tight sm:text-4xl">
+          <span className="text-gradient">Search</span>
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">Songs, artists, albums and playlists</p>
+      </div>
+      <div className="group/search relative">
+        <SearchIcon className="absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within/search:text-primary" />
         <input
           autoFocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="What do you want to listen to?"
           aria-label="Search"
-          className="h-14 w-full rounded-2xl border bg-secondary/50 pr-12 pl-14 text-lg font-medium outline-none transition placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:ring-4 focus:ring-primary/15"
+          className="glass-strong h-14 w-full rounded-[1.4rem] pr-12 pl-14 text-base font-medium outline-none transition placeholder:text-muted-foreground focus:border-primary focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_22%,transparent),0_12px_36px_-12px_var(--glow)]"
         />
         {q && (
           <button type="button" aria-label="Clear search" onClick={() => setQ("")} className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
@@ -134,20 +140,20 @@ function AllResults({ q }: { q: string }) {
 function TopResult({ item, onPlay }: { item: Card; onPlay: () => void }) {
   const href = cardHref(item);
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="group relative rounded-3xl bg-foreground/[0.05] p-5 transition-colors hover:bg-foreground/10">
+    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="glass edge-glow group relative rounded-[1.75rem] p-5 transition-shadow hover:shadow-glow">
       <Artwork image={item.image} eager rounded={item.type === "artist" ? "rounded-full" : "rounded-2xl"} className="w-20 shadow-xl sm:w-28" />
       <Link to={href ?? "#"} className="mt-4 block truncate pr-16 font-display text-2xl font-extrabold hover:underline sm:mt-5 sm:text-3xl">
         {cardTitle(item)}
       </Link>
       <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-        <span className="rounded-full bg-foreground/10 px-2.5 py-0.5 text-xs font-semibold text-foreground capitalize">{item.type}</span>
+        <span className="chip-caps rounded-full bg-primary/15 px-2.5 py-0.5 text-[10px] text-primary">{item.type}</span>
         {cardSubtitle(item).toLowerCase() !== item.type && <span className="truncate">{cardSubtitle(item)}</span>}
       </p>
       <button
         type="button"
         aria-label={`Play ${cardTitle(item)}`}
         onClick={onPlay}
-        className="absolute right-4 bottom-4 grid size-12 sm:right-5 sm:bottom-5 sm:size-14 translate-y-2 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-xl transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 focus-visible:opacity-100 max-md:translate-y-0 max-md:opacity-100"
+        className="absolute right-4 bottom-4 grid size-12 sm:right-5 sm:bottom-5 sm:size-14 translate-y-2 place-items-center rounded-full bg-brand text-white opacity-0 shadow-glow transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 focus-visible:opacity-100 max-md:translate-y-0 max-md:opacity-100"
       >
         <PlayIcon className="ml-0.5 size-6 fill-current" />
       </button>
@@ -169,7 +175,7 @@ function KindResults({ kind, q }: { kind: SearchKind; q: string }) {
   );
 }
 
-const TILE_COLORS = ["from-violet-500 to-indigo-600", "from-rose-500 to-orange-400", "from-emerald-500 to-teal-400", "from-sky-500 to-indigo-500", "from-amber-500 to-red-500", "from-purple-500 to-violet-700", "from-lime-500 to-emerald-600", "from-cyan-500 to-blue-600"];
+const TILE_COLORS = ["from-violet-500 to-indigo-700", "from-fuchsia-500 to-purple-800", "from-rose-500 to-fuchsia-700", "from-indigo-500 to-violet-800", "from-purple-400 to-fuchsia-700", "from-pink-500 to-violet-700", "from-sky-500 to-indigo-700", "from-amber-400 to-rose-600"];
 
 function Browse({ onPick }: { onPick: (q: string) => void }) {
   const languages = useLanguages();
@@ -198,7 +204,7 @@ function Browse({ onPick }: { onPick: (q: string) => void }) {
           </SectionTitle>
           <div className="flex flex-wrap gap-2">
             {recent.map((r) => (
-              <button key={r} type="button" onClick={() => onPick(r)} className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition hover:bg-accent">
+              <button key={r} type="button" onClick={() => onPick(r)} className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition hover:border-primary/60">
                 <HistoryIcon className="size-4 text-muted-foreground" /> {r}
               </button>
             ))}
@@ -233,7 +239,7 @@ function BrowseTile({ item, color, i }: { item: Card; color: string; i: number }
       <Artwork image={item.image} size="medium" rounded="rounded-lg" className="absolute -right-3 -bottom-2 w-20 rotate-[24deg] shadow-xl transition-transform duration-300 group-hover:rotate-[16deg] group-hover:scale-110" />
     </>
   );
-  const cls = cn("group relative block aspect-[16/10] overflow-hidden rounded-2xl bg-linear-to-br p-4 text-left text-white shadow-lg", color);
+  const cls = cn("group relative block aspect-[16/10] overflow-hidden rounded-[1.4rem] bg-linear-to-br p-4 text-left text-white shadow-lg shadow-black/25 ring-1 ring-white/15", color);
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }} whileHover={{ y: -3 }}>
       {href && item.type !== "song" ? (
