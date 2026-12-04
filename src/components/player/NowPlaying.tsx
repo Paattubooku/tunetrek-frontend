@@ -73,7 +73,7 @@ export function NowPlaying() {
       aria-hidden={!open}
       inert={!open}
       data-open={open || undefined}
-      className="np-sheet fixed inset-0 z-[60]"
+      className="np-sheet dark fixed inset-0 z-[60]"
     >
       <motion.div
         style={{ y: dragY }}
@@ -190,7 +190,7 @@ export function NowPlaying() {
               />
             </div>
             <div
-              className="np-rise flex items-center justify-between px-1"
+              className="np-rise mt-3 flex items-center justify-between px-1"
               style={delay(0.1)}
             >
               <RepeatButton className="text-white/70" />
