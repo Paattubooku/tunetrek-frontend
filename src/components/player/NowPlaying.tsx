@@ -10,7 +10,6 @@ import {
 } from "motion/react";
 import { type CSSProperties, useEffect } from "react";
 import { Link } from "react-router";
-import { Artwork } from "@/components/media/Artwork";
 import { LikeButton } from "@/components/media/LikeButton";
 import { SongMenu } from "@/components/media/SongMenu";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,6 @@ export function NowPlaying() {
   const song = usePlayer(current);
   const setOpen = usePlayer((s) => s.setNowPlaying);
   const source = usePlayer((s) => s.source);
-  const upNext = usePlayer((s) => s.queue[s.index + 1]);
   const reduce = useReducedMotion();
   const dragY = useMotionValue(0);
   const sheetDrag = useDragControls();
@@ -212,32 +210,6 @@ export function NowPlaying() {
                 />
               </div>
             </div>
-            {upNext && (
-              <button
-                style={delay(0.18)}
-                type="button"
-                onClick={() => usePlayer.getState().next()}
-                className="np-rise flex items-center gap-3 rounded-2xl bg-white/10 p-2.5 text-left transition hover:bg-white/15"
-              >
-                <Artwork
-                  image={upNext.image}
-                  size="small"
-                  rounded="rounded-lg"
-                  className="size-10"
-                />
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold tracking-wider text-white/60 uppercase">
-                    Up next
-                  </p>
-                  <p className="truncate text-sm font-medium">
-                    {upNext.title}{" "}
-                    <span className="text-white/60">
-                      · {artistNames(upNext, 1)}
-                    </span>
-                  </p>
-                </div>
-              </button>
-            )}
           </div>
         </div>
       </motion.div>
