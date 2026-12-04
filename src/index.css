@@ -7,6 +7,7 @@
 
 /* Design tokens. `--accent-art` is set at runtime from the playing track's artwork. */
 :root {
+  color-scheme: light;
   --radius: 0.9rem;
   --background: oklch(0.985 0.004 286);
   --foreground: oklch(0.18 0.02 285);
@@ -33,6 +34,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.13 0.012 285);
   --foreground: oklch(0.97 0.004 286);
   --card: oklch(0.17 0.014 285);
