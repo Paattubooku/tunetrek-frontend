@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2Icon, UserIcon } from "lucide-react";
+import { Loader2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -9,7 +9,7 @@ import { ApiError } from "@/lib/api/client";
 import { clearSession } from "@/lib/api/session";
 import { login, loginWithLink } from "@/lib/api/queries";
 import { parseAuthLink } from "@/lib/auth-link";
-import { AuthLayout, Field, OrDivider } from "./AuthLayout";
+import { AuthLayout, Field } from "./AuthLayout";
 import { PasswordInput } from "./PasswordInput";
 
 export default function Login() {
@@ -111,8 +111,6 @@ export default function Login() {
         )}
         <Field label="Email or username" htmlFor="identifier">
           <Input
-            icon={<UserIcon />}
-            placeholder="you@example.com or username"
             id="identifier"
             autoComplete="username"
             autoFocus
@@ -151,8 +149,7 @@ export default function Login() {
         >
           {busy && <Loader2Icon className="animate-spin" />} Log in
         </Button>
-        <OrDivider />
-        <Button asChild variant="secondary" size="lg">
+        <Button asChild variant="ghost">
           <Link to="/">Continue without an account</Link>
         </Button>
       </form>

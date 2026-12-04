@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { useSignedIn } from "@/stores/auth";
 import { LANGUAGES, type Quality, type Theme, usePrefs } from "@/stores/prefs";
 import { ChangePassword } from "./auth/ChangePassword";
+import { RevealText } from "@/components/motion/RevealText";
 
 export default function Settings() {
   const p = usePrefs();
@@ -54,10 +55,12 @@ export default function Settings() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-display text-[2rem] leading-tight font-extrabold tracking-tight sm:text-4xl">
-        <span className="text-gradient">Settings</span>
-      </h1>
-      <p className="mt-1 mb-7 text-sm text-muted-foreground">Make TuneTrek yours</p>
+      <RevealText
+        as="h1"
+        onLoad
+        text="Settings"
+        className="mb-8 font-display text-3xl font-extrabold tracking-tight sm:text-4xl"
+      />
       <div className="flex flex-col gap-6">
         <Panel
           icon={<LanguagesIcon />}
@@ -77,8 +80,8 @@ export default function Settings() {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium capitalize transition-colors",
                     on
-                      ? "border-transparent bg-brand text-white shadow-glow"
-                      : "border-glass-line bg-[var(--glass)] hover:border-primary/60",
+                      ? "border-transparent bg-primary text-primary-foreground"
+                      : "hover:bg-accent",
                   )}
                 >
                   {on && <CheckIcon className="size-3.5" />} {l}
@@ -155,10 +158,10 @@ export function Panel({
     <motion.section
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass rounded-[1.75rem] p-5 sm:p-6"
+      className="rounded-3xl border bg-card/60 p-5 sm:p-6"
     >
       <div className="mb-4 flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand text-white shadow-glow [&_svg]:size-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary [&_svg]:size-5">
           {icon}
         </span>
         <div>
@@ -182,7 +185,7 @@ function Segmented<T extends string>({
 }) {
   return (
     <div
-      className="grid grid-cols-3 gap-1 rounded-2xl border border-glass-line bg-background/40 p-1"
+      className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1"
       role="radiogroup"
     >
       {options.map(([v, label, extra]) => (
@@ -197,14 +200,14 @@ function Segmented<T extends string>({
           {value === v && (
             <motion.span
               layoutId={`seg-${options.map((o) => o[0]).join()}`}
-              className="absolute inset-0 rounded-xl bg-brand shadow-glow"
+              className="absolute inset-0 rounded-xl bg-background shadow-md"
               transition={{ type: "spring", stiffness: 400, damping: 32 }}
             />
           )}
           <span
             className={cn(
               "relative flex flex-col items-center gap-0.5 sm:flex-row sm:justify-center sm:gap-2",
-              value === v ? "text-white [&_.text-muted-foreground]:text-white/75" : "text-muted-foreground",
+              value !== v && "text-muted-foreground",
             )}
           >
             {typeof extra === "string" ? (

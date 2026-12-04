@@ -16,6 +16,7 @@ import { cn, formatCount } from "@/lib/utils";
 import { usePlayer } from "@/stores/player";
 import { ErrorState, LoadMore, SectionTitle } from "./_shared";
 import { HeaderSkeleton } from "./Album";
+import { RevealText } from "@/components/motion/RevealText";
 
 export default function ArtistPage() {
   const { id = "" } = useParams();
@@ -62,34 +63,23 @@ function ArtistHero({ artist: a }: { artist: Artist }) {
   const top = a.topSongs ?? [];
   return (
     <header className="relative isolate -mx-4 -mt-20 overflow-hidden sm:-mx-6 lg:-mx-8">
-      {/* Portrait on the right, melting into the page on the left and bottom, washed in its own colour + magenta. */}
-      <motion.div style={{ scale, opacity: fade }} className="absolute inset-0 -z-10 bg-[#0d0716]">
-        <img
-          src={img(a.image)}
-          alt=""
-          aria-hidden
-          className="absolute inset-y-0 right-0 h-full w-[85%] object-cover object-[50%_20%] sm:w-[60%]"
-          style={{ maskImage: "linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(180deg, #000 55%, transparent 100%)", maskComposite: "intersect", WebkitMaskComposite: "source-in" }}
-        />
-        <div className="absolute inset-0 mix-blend-color opacity-40" style={{ background: `radial-gradient(70% 60% at 75% 30%, rgb(${r} ${g} ${b}), var(--brand-3) 80%)` }} />
-        <div className="absolute inset-0" style={{ background: "radial-gradient(60% 50% at 70% 25%, color-mix(in oklab, var(--brand-3) 30%, transparent), transparent 70%), linear-gradient(180deg, transparent 55%, var(--hero-end) 100%)" }} />
+      <motion.div style={{ scale, opacity: fade }} className="absolute inset-0 -z-10">
+        <img src={img(a.image)} alt="" aria-hidden className="size-full object-cover object-[50%_25%] blur-[2px]" />
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgb(${r} ${g} ${b} / 0.35) 0%, rgb(0 0 0 / 0.35) 45%, var(--hero-end) 100%)` }} />
       </motion.div>
-      <div className="flex min-h-[27rem] flex-col justify-end px-4 pt-28 pb-6 sm:min-h-[30rem] sm:px-6 lg:px-8">
+      <div className="flex min-h-[22rem] flex-col justify-end px-4 pt-28 pb-6 sm:min-h-[26rem] sm:px-6 lg:px-8">
         {a.isVerified && (
           <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
-            <BadgeCheckIcon className="size-6 fill-sky-500 text-white" /> Verified artist
+            <BadgeCheckIcon className="size-5 fill-sky-500 text-white" /> Verified artist
           </p>
         )}
-        <h1 className="mt-2 max-w-[11ch] font-display text-[2.9rem] leading-[1.02] font-black tracking-tight text-white drop-shadow-lg sm:text-7xl lg:text-8xl">
-          <span className="text-gradient">{a.name.split(" ")[0]}</span> {a.name.split(" ").slice(1).join(" ")}
-        </h1>
+        <RevealText as="h1" onLoad delay={0.05} text={a.name} className="mt-2 font-display text-5xl font-black tracking-tight text-white drop-shadow-lg sm:text-7xl lg:text-8xl" />
         {!!a.followers && <p className="mt-3 text-sm font-medium text-white/80">{formatCount(a.followers)} followers</p>}
         <div className="mt-6 flex items-center gap-3">
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.94 }}>
             <Button
               size="icon-lg"
               variant="gradient"
-              className="size-16"
               aria-label={playing ? "Pause" : "Play top songs"}
               disabled={!top.length}
               onClick={() => (active ? usePlayer.getState().toggle() : usePlayer.getState().playList(top, 0, source))}
@@ -97,12 +87,10 @@ function ArtistHero({ artist: a }: { artist: Artist }) {
               {playing ? <PauseIcon className="size-6 fill-current" /> : <PlayIcon className="ml-0.5 size-6 fill-current" />}
             </Button>
           </motion.div>
-          <Button variant="glass" className="h-12 px-5 text-base" onClick={() => void playStation({ type: "artist", name: a.name, artistId: a.id, ...(languages.length ? { lang: languages.join(",") } : {}) }, { id: `artist:${a.id}`, title: a.name })}>
+          <Button variant="glass" onClick={() => void playStation({ type: "artist", name: a.name, artistId: a.id, ...(languages.length ? { lang: languages.join(",") } : {}) }, { id: `artist:${a.id}`, title: a.name })}>
             <RadioIcon /> Artist radio
           </Button>
-          <span className="grid size-12 place-items-center rounded-full border border-white/25 bg-white/5 backdrop-blur">
-            <LikeButton item={a} size="size-5" className="text-white/90" />
-          </span>
+          <LikeButton item={a} size="size-6" className="text-white/80" />
         </div>
       </div>
     </header>

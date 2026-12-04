@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { BookmarkIcon, Disc3Icon, HistoryIcon, LibraryIcon, ListMusicIcon, MicVocalIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
+import { HistoryIcon, LibraryIcon, ListMusicIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -13,14 +13,15 @@ import { isSong, type ItemType } from "@/lib/api/types";
 import { useSignedIn } from "@/stores/auth";
 import { useUI } from "@/stores/ui";
 import { EmptyState } from "./_shared";
+import { RevealText } from "@/components/motion/RevealText";
 
 const TABS = [
-  ["playlists", "Playlists", ListMusicIcon],
-  ["songs", "Liked songs", StarIcon],
-  ["albums", "Albums", Disc3Icon],
-  ["artists", "Artists", MicVocalIcon],
-  ["saved", "Saved playlists", BookmarkIcon],
-  ["recent", "Recently played", HistoryIcon],
+  ["playlists", "Playlists"],
+  ["songs", "Liked songs"],
+  ["albums", "Albums"],
+  ["artists", "Artists"],
+  ["saved", "Saved playlists"],
+  ["recent", "Recently played"],
 ] as const;
 
 export default function Library() {
@@ -45,15 +46,11 @@ export default function Library() {
     );
   return (
     <div>
-      <h1 className="font-display text-[2rem] leading-tight font-extrabold tracking-tight sm:text-4xl">
-        Your <span className="text-gradient">library</span>
-      </h1>
-      <p className="mt-1 mb-5 text-sm text-muted-foreground">Everything you saved, in one place</p>
+      <RevealText as="h1" onLoad text="Your library" className="mb-6 font-display text-3xl font-extrabold tracking-tight sm:text-4xl" />
       <Tabs value={tab} onValueChange={(v) => setParams(v === "playlists" ? {} : { tab: v }, { replace: true })}>
         <TabsList className="mb-6 w-full justify-start">
-          {TABS.map(([v, l, Icon]) => (
+          {TABS.map(([v, l]) => (
             <TabsTrigger key={v} value={v}>
-              <Icon className="size-4" />
               {l}
             </TabsTrigger>
           ))}
@@ -87,20 +84,8 @@ function MyPlaylists() {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       <motion.div whileHover={{ y: -4 }}>
-        <Link
-          to="/library?tab=songs"
-          className="edge-glow relative isolate flex aspect-square flex-col justify-end overflow-hidden rounded-[1.6rem] bg-brand p-4 text-white shadow-glow-lg"
-        >
-          <span aria-hidden className="absolute -top-10 -right-10 -z-10 size-36 rounded-full bg-brand-3/40 blur-2xl" />
-          <span className="absolute top-4 left-4 grid size-11 place-items-center rounded-full bg-white/20 backdrop-blur">
-            <StarIcon className="size-5 fill-white" />
-          </span>
-          {/* A small waveform, as in the reference tile */}
-          <span aria-hidden className="absolute top-6 right-4 flex h-6 items-end gap-[3px] opacity-80">
-            {[40, 75, 55, 100, 65, 85, 45].map((h, i) => (
-              <span key={i} className="w-[3px] rounded-full bg-white" style={{ height: `${h}%` }} />
-            ))}
-          </span>
+        <Link to="/library?tab=songs" className="relative flex aspect-square flex-col justify-end overflow-hidden rounded-2xl bg-linear-to-br from-primary to-brand-2 p-4 text-white shadow-xl">
+          <StarIcon className="absolute top-4 left-4 size-8 fill-white" />
           <p className="font-display text-xl font-bold">Liked songs</p>
           <p className="text-sm text-white/80">{liked} songs</p>
         </Link>
@@ -109,22 +94,17 @@ function MyPlaylists() {
         type="button"
         whileHover={{ y: -4 }}
         onClick={() => openNew()}
-        aria-label="New playlist"
-        className="flex aspect-square flex-col items-center justify-center gap-3 rounded-[1.6rem] border-2 border-dashed border-primary/40 bg-primary/5 text-muted-foreground transition hover:border-primary hover:text-primary"
+        className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed text-muted-foreground transition hover:border-primary hover:text-primary"
       >
-        <span className="grid size-12 place-items-center rounded-full bg-brand text-white shadow-glow">
-          <PlusIcon className="size-6" />
-        </span>
+        <PlusIcon className="size-8" />
         <span className="font-semibold">New playlist</span>
       </motion.button>
       {q.isLoading &&
-        Array.from({ length: 3 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-[1.6rem] bg-muted" />)}
+        Array.from({ length: 3 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-2xl bg-muted" />)}
       {q.data?.map((p, i) => (
         <motion.div key={p.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} whileHover={{ y: -4 }}>
-          <Link to={`/library/playlists/${p.id}`} className="glass flex aspect-square flex-col justify-end rounded-[1.6rem] p-4 transition hover:shadow-glow">
-            <span className="mb-auto grid size-11 place-items-center rounded-2xl bg-primary/15 text-primary">
-              <ListMusicIcon className="size-5" />
-            </span>
+          <Link to={`/library/playlists/${p.id}`} className="flex aspect-square flex-col justify-end rounded-2xl bg-secondary p-4 shadow-lg transition hover:bg-accent">
+            <ListMusicIcon className="mb-auto size-8 text-primary" />
             <p className="truncate font-display text-lg font-bold">{p.name}</p>
             <p className="text-xs text-muted-foreground">Created {new Date(p.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
           </Link>

@@ -85,8 +85,8 @@ export function TrackList({
             key={`${s.id}-${i}`}
             onClick={(e) => rowTap(e, i)}
             className={cn(
-              "group grid cursor-pointer select-none grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-foreground/5 md:grid-cols-[3rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]",
-              active && "edge-glow bg-linear-to-r from-primary/30 via-primary/15 to-primary/5 shadow-[0_10px_30px_-14px_var(--glow)] hover:bg-primary/20",
+              "group grid cursor-pointer select-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-foreground/5 md:grid-cols-[2.5rem_minmax(0,1.6fr)_minmax(0,1fr)_7rem]",
+              active && "bg-primary/10 hover:bg-primary/15",
             )}
           >
             <button
@@ -95,19 +95,19 @@ export function TrackList({
               aria-label={
                 active && isPlaying ? `Pause ${s.title}` : `Play ${s.title}`
               }
-              className="relative grid size-12 place-items-center"
+              className="relative grid size-10 place-items-center"
             >
               {showArt ? (
                 <>
                   <Artwork
                     image={s.image}
                     size="small"
-                    rounded="rounded-xl"
-                    className="size-12 shadow-md shadow-black/25"
+                    rounded="rounded-lg"
+                    className="size-10"
                   />
                   <span
                     className={cn(
-                      "absolute inset-0 grid place-items-center rounded-xl bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100",
+                      "absolute inset-0 grid place-items-center rounded-lg bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100",
                       active && "opacity-100",
                     )}
                   >
@@ -122,7 +122,7 @@ export function TrackList({
                 <>
                   <span
                     className={cn(
-                      "text-base tabular-nums text-muted-foreground group-hover:hidden",
+                      "text-sm tabular-nums text-muted-foreground group-hover:hidden",
                       active && "hidden",
                     )}
                   >
@@ -147,8 +147,8 @@ export function TrackList({
               <div className="flex items-center gap-1.5">
                 <span
                   className={cn(
-                    "truncate font-display text-[15px] font-semibold",
-                    active && "text-foreground",
+                    "truncate font-medium",
+                    active && "text-primary",
                   )}
                 >
                   {s.title}
@@ -212,7 +212,7 @@ export function TrackListSkeleton({ rows = 8 }: { rows?: number }) {
     <div className="-mx-3 flex flex-col gap-1">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-2">
-          <Skeleton className="size-12 rounded-xl" />
+          <Skeleton className="size-10 rounded-lg" />
           <div className="flex-1 space-y-2">
             <Skeleton className="h-3.5 w-2/5" />
             <Skeleton className="h-3 w-1/4" />

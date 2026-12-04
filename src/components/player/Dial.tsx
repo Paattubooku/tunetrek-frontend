@@ -89,7 +89,7 @@ export function Dial({
 
   return (
     <div className={cn("flex w-full flex-col items-center gap-4", className)}>
-      <p className="font-serif text-base font-semibold tabular-nums">
+      <p className="font-display text-sm font-semibold tabular-nums">
         <span>{formatDuration(shown)}</span>
         <span className="mx-2 text-ink/35">|</span>
         <span className="text-ink/55">{formatDuration(duration)}</span>
@@ -105,14 +105,8 @@ export function Dial({
         aria-valuenow={Math.round(shown)}
         aria-valuetext={`${formatDuration(shown)} of ${formatDuration(duration)}`}
         onKeyDown={onKey}
-        className="relative isolate aspect-square w-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
+        className="aspect-square w-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ink/30"
       >
-        {/* Art-coloured halo behind the disc, as in the reference player */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-[6%] -z-10 rounded-full blur-3xl transition-[background] duration-700"
-          style={{ background: "radial-gradient(circle, rgb(var(--np-art, 168 85 247) / 0.75), transparent 70%)" }}
-        />
         <motion.svg
           ref={svg}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
@@ -156,9 +150,8 @@ export function Dial({
             d={done}
             fill="none"
             className="stroke-ink"
-            strokeWidth={2}
+            strokeWidth={1.8}
             strokeLinecap="round"
-            style={{ filter: "drop-shadow(0 0 3px rgb(var(--np-art, 255 255 255) / 0.9))" }}
           />
           {/* Wide invisible band so the ring is easy to grab with a thumb. */}
           <path
@@ -175,7 +168,7 @@ export function Dial({
             r={drag === null ? 4.2 : 5.6}
             data-ring
             className="fill-ink transition-[r]"
-            style={{ filter: "drop-shadow(0 0 6px rgb(var(--np-art, 255 255 255) / 0.95))" }}
+            style={{ filter: "drop-shadow(0 0 4px rgb(255 255 255 / 0.7))" }}
           />
         </motion.svg>
       </motion.div>

@@ -45,12 +45,12 @@ export function Logo({
       aria-label="TuneTrek home"
       className={cn("flex items-center gap-2.5", className)}
     >
-      <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[0.8rem] bg-linear-to-b from-[#2b1e40] to-[#120b1e] shadow-glow ring-1 ring-white/10">
+      <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-[0.7rem] bg-linear-to-b from-[#2a2a36] to-[#18181f] shadow-lg shadow-black/30 ring-1 ring-white/10">
         <span
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(circle_at_25%_18%,rgb(255_255_255/0.08),transparent_70%)]"
         />
-        <BrandMark className="relative size-6 text-[#b58cff] drop-shadow-[0_0_6px_rgb(168_85_247/0.6)]" />
+        <BrandMark className="relative size-6 text-[#a680ff]" />
       </span>
       {!compact && (
         <span className="font-display text-xl font-extrabold tracking-tight">

@@ -25,26 +25,21 @@ export function ActionBar({ songs, source, likeItem, shareTitle, sharePath, chil
     p.playList(songs, Math.floor(Math.random() * songs.length), source);
   };
   return (
-    <div className="flex items-center justify-center gap-2.5 py-5 md:justify-start">
-      <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.95 }}>
-        <Button size="lg" aria-label={isPlaying ? "Pause" : "Play all"} onClick={play} disabled={!songs.length} className="h-13 px-7 text-base">
-          {isPlaying ? <PauseIcon className="size-5 fill-current" /> : <PlayIcon className="size-5 fill-current" />}
-          {isPlaying ? "Pause" : "Play All"}
+    <div className="flex items-center gap-3 py-5">
+      <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.94 }}>
+        <Button size="icon-lg" variant="gradient" aria-label={isPlaying ? "Pause" : "Play"} onClick={play} disabled={!songs.length} className="shadow-xl">
+          {isPlaying ? <PauseIcon className="size-6 fill-current" /> : <PlayIcon className="ml-0.5 size-6 fill-current" />}
         </Button>
       </motion.div>
       <Tip label="Shuffle play">
-        <Button variant="secondary" size="icon" className="size-12" aria-label="Shuffle play" onClick={shuffle} disabled={!songs.length}>
+        <Button variant="ghost" size="icon" aria-label="Shuffle play" onClick={shuffle} disabled={!songs.length}>
           <ShuffleIcon className="size-5" />
         </Button>
       </Tip>
-      {likeItem && (
-        <span className="glass grid size-12 place-items-center rounded-full">
-          <LikeButton item={likeItem} size="size-5" />
-        </span>
-      )}
+      {likeItem && <LikeButton item={likeItem} size="size-6" />}
       {shareTitle && sharePath && (
         <Tip label="Share">
-          <Button variant="secondary" size="icon" className="size-12" aria-label="Share" onClick={() => void share(shareTitle, sharePath)}>
+          <Button variant="ghost" size="icon" aria-label="Share" onClick={() => void share(shareTitle, sharePath)}>
             <Share2Icon className="size-5" />
           </Button>
         </Tip>

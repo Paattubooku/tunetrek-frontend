@@ -1,14 +1,13 @@
-import { EyeIcon, EyeOffIcon, LockIcon } from "lucide-react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { strength } from "@/lib/password";
-import { cn } from "@/lib/utils";
 
-export function PasswordInput({ className, ...props }: React.ComponentProps<typeof Input>) {
+export function PasswordInput(props: React.ComponentProps<typeof Input>) {
   const [show, setShow] = useState(false);
   return (
     <div className="relative">
-      <Input icon={<LockIcon />} {...props} type={show ? "text" : "password"} className={cn("pr-11", className)} />
+      <Input {...props} type={show ? "text" : "password"} className="pr-11" />
       <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground">
         {show ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
       </button>

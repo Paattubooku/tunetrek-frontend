@@ -30,7 +30,7 @@ function PlayBadge({ active, playing, className }: { active: boolean; playing: b
   return (
     <span
       className={cn(
-        "grid size-10 place-items-center rounded-full border border-white/25 bg-white/15 text-white shadow-lg shadow-black/30 backdrop-blur-md transition-all duration-300", active && "border-transparent bg-brand shadow-glow",
+        "grid size-10 place-items-center rounded-full bg-white text-black shadow-lg shadow-black/30 transition-all duration-300",
         active ? "scale-100 opacity-100" : "scale-90 opacity-0 group-hover:scale-100 group-hover:opacity-100 max-md:scale-100 max-md:opacity-100",
         className,
       )}
@@ -56,7 +56,7 @@ export function StationTile({ station }: { station: DirectoryStation }) {
       whileTap={{ scale: 0.97 }}
       onClick={() => tap(station.id, start)}
       aria-label={playing ? `Pause ${station.name}` : `Play ${station.name} radio`}
-      className={cn("group relative isolate block aspect-square overflow-hidden rounded-[1.4rem] text-left shadow-lg shadow-black/25 ring-1 ring-white/10", active && "edge-glow shadow-glow", tile)}
+      className={cn("group relative isolate block aspect-square overflow-hidden rounded-2xl text-left shadow-lg shadow-black/20", tile)}
       style={{ backgroundColor: station.color }}
     >
       <Artwork image={station.image} rounded="rounded-none" className="absolute inset-0 -z-10 size-full opacity-90 transition-transform duration-500 group-hover:scale-105" />
@@ -92,7 +92,7 @@ export function ArtistStationTile({ id, name, image, lang }: { id: string; name:
       aria-label={playing ? `Pause ${name} radio` : `Play ${name} radio`}
       className="group flex w-28 shrink-0 snap-start flex-col items-center gap-2 text-center sm:w-32"
     >
-      <span className={cn("relative block size-28 rounded-full p-1 transition sm:size-32", active ? "bg-brand shadow-glow" : "bg-transparent ring-1 ring-glass-line")}>
+      <span className={cn("relative block size-28 rounded-full p-1 transition sm:size-32", active ? "bg-linear-to-br from-primary to-brand-2" : "bg-transparent")}>
         <Artwork image={image} rounded="rounded-full" className="size-full shadow-lg shadow-black/30" />
         <span className="absolute right-1 bottom-1">
           <PlayBadge active={active} playing={playing} className="size-9" />
@@ -107,8 +107,8 @@ export function ArtistStationTile({ id, name, image, lang }: { id: string; name:
 }
 
 const PERSONAL = {
-  mine: { icon: HeartIcon, gradient: "from-brand-1 via-primary to-brand-2" },
-  discovery: { icon: CompassIcon, gradient: "from-brand-3 via-fuchsia-600 to-brand-2" },
+  mine: { icon: HeartIcon, gradient: "from-primary to-brand-2" },
+  discovery: { icon: CompassIcon, gradient: "from-emerald-500 via-teal-600 to-sky-600" },
 } as const;
 
 /** My Radio / Discovery Radio: a collage of the songs it starts from. */
@@ -123,7 +123,7 @@ export function PersonalStationCard({ station }: { station: PersonalStation }) {
       whileTap={{ scale: 0.98 }}
       onClick={() => tap(id, () => playPersonal(station.id, { id, title: station.title, ...(station.covers[0] ? { image: station.covers[0] } : {}) }))}
       aria-label={playing ? `Pause ${station.title}` : `Play ${station.title}`}
-      className={cn("edge-glow group relative isolate flex min-h-40 w-full overflow-hidden rounded-[1.75rem] bg-linear-to-br p-5 text-left text-white shadow-glow sm:min-h-44", look.gradient)}
+      className={cn("group relative isolate flex min-h-40 w-full overflow-hidden rounded-3xl bg-linear-to-br p-5 text-left text-white shadow-xl shadow-black/20 sm:min-h-44", look.gradient)}
     >
       <span className="absolute -right-6 -bottom-6 -z-10 grid w-40 rotate-6 grid-cols-2 gap-1.5 opacity-90 transition-transform duration-500 group-hover:rotate-3 sm:w-48">
         {station.covers.slice(0, 4).map((c, i) => (
@@ -137,7 +137,7 @@ export function PersonalStationCard({ station }: { station: PersonalStation }) {
         <span className="mt-2 font-display text-2xl leading-tight font-black sm:text-3xl">{station.title}</span>
         <span className="mt-1 line-clamp-2 text-sm text-white/80">{station.subtitle}</span>
         <span className="mt-auto pt-4">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-black shadow-lg shadow-black/30">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black shadow-lg">
             {playing ? <PauseIcon className="size-4 fill-current" /> : <PlayIcon className="size-4 fill-current" />}
             {playing ? "Pause" : active ? "Resume" : "Play"}
           </span>
@@ -187,7 +187,7 @@ export function NowOnAir() {
     <motion.section
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="edge-glow relative isolate overflow-hidden rounded-[1.75rem] bg-card p-4 shadow-glow-lg sm:p-5"
+      className="relative isolate overflow-hidden rounded-3xl border bg-card p-4 sm:p-5"
       aria-label="Now on air"
     >
       <Artwork image={song.image} rounded="rounded-none" className="absolute inset-0 -z-20 size-full scale-125 opacity-40 blur-3xl" />

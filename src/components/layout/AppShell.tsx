@@ -9,7 +9,6 @@ import { QueuePanel } from "@/components/player/QueuePanel";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { usePlayer } from "@/stores/player";
 import { useUI } from "@/stores/ui";
-import { Aurora } from "./Aurora";
 import { MobileNav } from "./MobileNav";
 import { NewPlaylistDialog } from "./NewPlaylistDialog";
 import { SearchPalette } from "./SearchPalette";
@@ -32,8 +31,7 @@ export function AppShell() {
   }, [location.pathname, lenis]);
 
   return (
-    <div className="relative isolate flex min-h-dvh">
-      <Aurora />
+    <div className="flex min-h-dvh">
       <Sidebar />
       <div className="relative flex min-w-0 flex-1 flex-col">
         <TopBar />
@@ -44,7 +42,7 @@ export function AppShell() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className={hasTrack ? "flex-1 px-4 pb-52 sm:px-6 md:pb-32 lg:px-8" : "flex-1 px-4 pb-32 sm:px-6 md:pb-12 lg:px-8"}
+            className={hasTrack ? "flex-1 px-4 pb-44 sm:px-6 md:pb-32 lg:px-8" : "flex-1 px-4 pb-28 sm:px-6 md:pb-12 lg:px-8"}
           >
             {outlet}
           </motion.main>

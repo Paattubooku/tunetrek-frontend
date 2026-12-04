@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { HeadphonesIcon, RadioIcon, SearchIcon, SparklesIcon } from "lucide-react";
+import { RadioIcon, SearchIcon, SparklesIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Artwork } from "@/components/media/Artwork";
@@ -21,7 +21,6 @@ import { useSignedIn } from "@/stores/auth";
 import { usePlayer } from "@/stores/player";
 import { useRecentStations } from "@/stores/recent-stations";
 import { ErrorState, SectionTitle } from "./_shared";
-import { Ribbons } from "@/components/layout/Aurora";
 import { RevealText } from "@/components/motion/RevealText";
 
 const reveal = {
@@ -47,26 +46,22 @@ export default function Radio() {
 
 function Hero() {
   return (
-    <section className="edge-glow relative isolate overflow-hidden rounded-[1.75rem] p-6 text-white shadow-glow-lg sm:p-10" style={{ background: "linear-gradient(125deg,#24123a,#150b24 55%,#1d0b22)" }}>
-      <span aria-hidden className="absolute -top-20 -right-16 -z-10 size-72 rounded-full bg-primary/30 blur-3xl" />
-      <Ribbons className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 w-full opacity-80" />
-      {/* Glowing headphones with pulsing rings, like the reference hero */}
-      <div aria-hidden className="absolute top-1/2 right-4 -z-10 grid size-32 -translate-y-1/2 place-items-center sm:right-10 sm:size-44">
-        <motion.span
-          className="absolute inset-0 rounded-full border-2 border-primary/40"
-          animate={{ scale: [1, 1.18, 1], opacity: [0.7, 0.15, 0.7] }}
-          transition={{ duration: 4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-        />
-        <span className="absolute inset-5 rounded-full bg-brand opacity-30 blur-xl" />
-        <HeadphonesIcon className="size-16 text-brand-1 drop-shadow-[0_0_18px_var(--glow)] sm:size-24" strokeWidth={1.5} />
-      </div>
-      <span className="chip-caps glass inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px]">
-        <RadioIcon className="size-3.5" /> Live stations
-      </span>
-      <h1 className="mt-4 font-display text-4xl font-black tracking-tight sm:text-5xl">
-        <span className="text-gradient">Radio</span>
-      </h1>
-      <p className="mt-2 max-w-[15rem] text-sm text-white/75 sm:max-w-lg sm:text-base">Endless music for every mood, decade and artist. Skip what you don't like and stations learn as they play.</p>
+    <section className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-primary to-brand-2 p-6 text-white shadow-2xl sm:p-10">
+      <motion.div
+        aria-hidden
+        className="absolute -top-24 -right-24 -z-10 size-80 rounded-full border-[28px] border-white/10"
+        animate={{ scale: [1, 1.15, 1], opacity: [0.6, 0.2, 0.6] }}
+        transition={{ duration: 4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+      />
+      <motion.div
+        aria-hidden
+        className="absolute -top-8 -right-8 -z-10 size-48 rounded-full border-[20px] border-white/10"
+        animate={{ scale: [1, 1.2, 1], opacity: [0.7, 0.25, 0.7] }}
+        transition={{ duration: 4, delay: 0.6, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+      />
+      <RadioIcon className="size-10" />
+      <RevealText as="h1" onLoad delay={0.1} text="Radio" className="mt-4 font-display text-4xl font-black tracking-tight sm:text-5xl" />
+      <p className="mt-2 max-w-lg text-white/80">Endless music for every mood, decade and artist. Skip what you don't like and stations learn as they play.</p>
     </section>
   );
 }
@@ -91,8 +86,8 @@ function YourStations() {
       <motion.section {...reveal}>
         <SectionTitle>Your stations</SectionTitle>
         {d.coldStart ? (
-          <div className="glass edge-glow flex items-center gap-4 rounded-3xl p-5 shadow-glow">
-            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand text-white shadow-glow">
+          <div className="flex items-center gap-4 rounded-3xl border bg-linear-to-br from-primary/15 to-brand-2/10 p-5">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/20 text-primary">
               <SparklesIcon className="size-6" />
             </span>
             <div>

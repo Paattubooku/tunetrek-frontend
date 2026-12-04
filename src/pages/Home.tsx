@@ -29,32 +29,19 @@ export default function Home() {
 
   return (
     <div className="page-stack">
-      <section className="-mb-2">
-        <h1
-          className="font-display text-[2rem] leading-tight font-extrabold tracking-tight min-[380px]:text-[2.35rem] sm:text-5xl"
-          aria-label={`${greeting()}${username ? `, ${username}` : ""}`}
-        >
-          {username ? (
-            <>
-              <RevealText as="span" onLoad text={greeting()} />
-              <RevealText as="span" onLoad delay={0.18} text={`, ${username}`} wordClassName="text-gradient" />
-            </>
-          ) : (
-            <>
-              <RevealText as="span" onLoad text={greeting().split(" ").slice(0, -1).join(" ")} />{" "}
-              <RevealText as="span" onLoad delay={0.12} text={greeting().split(" ").slice(-1)[0] ?? ""} wordClassName="text-gradient" />
-            </>
-          )}
+      <section>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight min-[380px]:text-3xl sm:text-4xl" aria-label={`${greeting()}${username ? `, ${username}` : ""}`}>
+          <RevealText as="span" onLoad text={greeting()} />
+          {username && <RevealText as="span" onLoad delay={0.18} text={`, ${username}`} wordClassName="text-gradient" />}
         </h1>
-        <p className="mt-1 text-base text-muted-foreground sm:text-lg">Music for your mood</p>
       </section>
 
-      {songs.length ? <Spotlight songs={songs.slice(0, 6)} /> : trending.isLoading ? <Skeleton className="h-48 w-full rounded-[1.75rem] sm:h-64 lg:h-80" /> : null}
+      {songs.length ? <Spotlight songs={songs.slice(0, 6)} /> : trending.isLoading ? <Skeleton className="h-44 w-full rounded-3xl sm:h-64 lg:h-80" /> : null}
 
       {!!quick.length && (
         <section className="@container">
           <RevealText text="Jump back in" className="mb-3 font-display text-xl font-bold tracking-tight sm:text-2xl" />
-          <div className="grid grid-cols-1 gap-2.5 @[20rem]:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4 sm:gap-3">
+          <div className="grid grid-cols-1 gap-2 @[22rem]:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4 sm:gap-3">
             {quick.map((s, i) => (
               <QuickTile key={s.id} song={s} list={quick} index={i} />
             ))}
@@ -87,7 +74,7 @@ export default function Home() {
                   action={
                     // Hidden when the shelf is the state's main city (fallback), so the chip never contradicts the title.
                     home.data?.location.matched !== false && (
-                      <span className="glass mr-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-primary">
+                      <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
                         <MapPinIcon className="size-3" /> {home.data?.location.city}
                       </span>
                     )
@@ -114,18 +101,18 @@ function QuickTile({ song, list, index }: { song: Song; list: Song[]; index: num
       transition={{ delay: index * 0.04 }}
       whileTap={{ scale: 0.98 }}
       onClick={() => (active ? usePlayer.getState().toggle() : usePlayer.getState().playList(list, index, { kind: "home", title: "Quick picks" }))}
-      className={cn("glass group flex items-center gap-3 overflow-hidden rounded-2xl p-1.5 pr-3 text-left transition-colors hover:bg-accent", active && "edge-glow bg-linear-to-r from-primary/30 to-primary/10 shadow-[0_10px_30px_-14px_var(--glow)]")}
+      className={cn("group flex items-center gap-3 overflow-hidden rounded-xl bg-foreground/[0.06] pr-3 text-left transition-colors hover:bg-foreground/10", active && "bg-primary/15")}
       aria-label={`Play ${song.title}`}
     >
-      <Artwork image={song.image} size="medium" rounded="rounded-xl" className="size-14 shadow-md shadow-black/25 sm:size-16" />
+      <Artwork image={song.image} size="medium" rounded="rounded-none" className="size-14 sm:size-16" />
       <div className="min-w-0 flex-1">
-        <p className={cn("truncate font-display text-[15px] font-bold", active && "text-primary")}>{song.title}</p>
+        <p className={cn("truncate text-sm font-semibold", active && "text-primary")}>{song.title}</p>
         <p className="truncate text-xs text-muted-foreground">{artistNames(song, 2)}</p>
       </div>
       {active && isPlaying ? (
         <EqBars />
       ) : (
-        <span className="bg-brand shadow-glow grid size-8 shrink-0 translate-x-2 place-items-center rounded-full text-white opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 max-sm:hidden">
+        <span className="grid size-8 shrink-0 translate-x-2 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition group-hover:translate-x-0 group-hover:opacity-100 max-sm:hidden">
           <PlayIcon className="ml-0.5 size-4 fill-current" />
         </span>
       )}
