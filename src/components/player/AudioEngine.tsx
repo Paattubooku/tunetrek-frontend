@@ -13,6 +13,13 @@ import {
 import { artistNames, img, type Song } from "@/lib/api/types";
 import { audio, seek } from "@/lib/audio";
 import { classifyListen, tick } from "@/lib/listen";
+import {
+  GIVE_UP_AFTER_MS,
+  isNetworkFailure,
+  MAX_SKIPS_IN_A_ROW,
+  retryDelay,
+  STALL_MS,
+} from "@/lib/playback-recovery";
 import { freshSongs } from "@/lib/song-key";
 import { prefetchStreams, streamUrls } from "@/lib/stream";
 import { useAuth } from "@/stores/auth";
@@ -30,11 +37,30 @@ export function AudioEngine() {
   const loadedId = useRef<string | null>(null);
   const urls = useRef<string[]>([]);
   const attempt = useRef(0);
-  const stationSkips = useRef<{ id: string; ids: string[] }>({ id: "", ids: [] });
+  const stationSkips = useRef<{ id: string; ids: string[] }>({
+    id: "",
+    ids: [],
+  });
   const fetchingRadio = useRef(false);
   const autoplayTried = useRef<string | null>(null);
+  // Which song `urls` belongs to.
+  const urlsFor = useRef<string | null>(null);
+  // Riding out a dropped connection: the song and second to resume at, and how long we've tried.
+  const recovery = useRef<{
+    songId: string;
+    at: number;
+    tries: number;
+    since: number;
+    timer: number | null;
+  } | null>(null);
+  const stallTimer = useRef<number | null>(null);
+  const skipsInARow = useRef(0);
   // The current listening session, reported once it ends (see lib/listen.ts).
-  const session = useRef<{ song: Song | null; ms: number; last: number | null }>({ song: null, ms: 0, last: null });
+  const session = useRef<{
+    song: Song | null;
+    ms: number;
+    last: number | null;
+  }>({ song: null, ms: 0, last: null });
 
   useEffect(() => {
     const a = audio;
@@ -47,7 +73,9 @@ export function AudioEngine() {
       if (!song || !useAuth.getState().user) return;
       const event = classifyListen({
         ms,
-        durationSec: song.durationSec ?? (Number.isFinite(a?.duration) ? a?.duration : null),
+        durationSec:
+          song.durationSec ??
+          (Number.isFinite(a?.duration) ? a?.duration : null),
         ended,
         movedOn,
       });
@@ -55,8 +83,13 @@ export function AudioEngine() {
       // Skips on a station steer its next songs (same artist twice → that artist rests).
       const sid = P.getState().stationId;
       if (sid) {
-        if (stationSkips.current.id !== sid) stationSkips.current = { id: sid, ids: [] };
-        if (event === "skip") stationSkips.current.ids = [...stationSkips.current.ids, song.id].slice(-50);
+        if (stationSkips.current.id !== sid)
+          stationSkips.current = { id: sid, ids: [] };
+        if (event === "skip")
+          stationSkips.current.ids = [
+            ...stationSkips.current.ids,
+            song.id,
+          ].slice(-50);
       }
       postListen(song, event, ms)
         .then(() => {
@@ -68,26 +101,31 @@ export function AudioEngine() {
     }
 
     async function load(song: Song, startAt: number) {
-      if (session.current.song?.id !== song.id) finishSession(false, true);
-      session.current = { song, ms: 0, last: null };
+      if (recovery.current && recovery.current.songId !== song.id)
+        endRecovery();
+      if (session.current.song?.id !== song.id) {
+        finishSession(false, true);
+        session.current = { song, ms: 0, last: null };
+      }
       loadedId.current = song.id;
       attempt.current = 0;
       P.getState().setBuffering(true);
-      const list = await streamUrls(song.id, usePrefs.getState().quality).catch(
-        () => [],
-      );
-      if (loadedId.current !== song.id || !a) return; // skipped meanwhile
-      urls.current = list;
-      if (!list.length) {
-        toast.error(`Can't play “${song.title}”`, {
-          description: "Skipping to the next track.",
-        });
-        P.getState().next(true);
+      let list: string[];
+      try {
+        list = await streamUrls(song.id, usePrefs.getState().quality);
+      } catch {
+        // Couldn't reach the API (offline, dropped connection): wait for the network, don't skip.
+        if (loadedId.current === song.id) reconnect(startAt);
         return;
       }
-      a.src = list[0] as string;
-      if (startAt > 0) a.currentTime = startAt;
-      if (P.getState().isPlaying) a.play().catch(blocked);
+      if (loadedId.current !== song.id || !a) return; // skipped meanwhile
+      urls.current = list;
+      urlsFor.current = song.id;
+      if (!list.length) {
+        skipUnplayable(`Can't play “${song.title}”`);
+        return;
+      }
+      setSource(list[0] as string, startAt);
       updateMediaSession(song);
       document.title = `${song.title} · ${artistNames(song, 2)}`;
       if (useAuth.getState().user) {
@@ -95,6 +133,98 @@ export function AudioEngine() {
           .then(() => qc.invalidateQueries({ queryKey: recentQuery.queryKey }))
           .catch(() => undefined);
       }
+    }
+
+    /** Point the element at `url` and continue from `at` seconds once it knows the duration. */
+    function setSource(url: string, at: number) {
+      if (!a) return;
+      a.src = url;
+      if (at > 0) {
+        const el = a;
+        el.addEventListener("loadedmetadata", () => (el.currentTime = at), {
+          once: true,
+        });
+      }
+      if (P.getState().isPlaying) a.play().catch(blocked);
+    }
+
+    /** A song that genuinely can't play: skip it, but stop after a few in a row. */
+    function skipUnplayable(title: string) {
+      skipsInARow.current += 1;
+      if (skipsInARow.current >= MAX_SKIPS_IN_A_ROW) {
+        skipsInARow.current = 0;
+        P.getState().setPlaying(false);
+        toast.error("Playback stopped", {
+          description: `${MAX_SKIPS_IN_A_ROW} songs in a row couldn't play. Try again in a moment.`,
+        });
+        return;
+      }
+      toast.error(title, { description: "Skipping to the next track." });
+      P.getState().next(true);
+    }
+
+    function clearStall() {
+      if (stallTimer.current != null) window.clearTimeout(stallTimer.current);
+      stallTimer.current = null;
+    }
+
+    function endRecovery() {
+      const r = recovery.current;
+      if (r?.timer != null) window.clearTimeout(r.timer);
+      recovery.current = null;
+      toast.dismiss("connection");
+    }
+
+    /**
+     * The connection dropped: keep this song and resume where it stopped once the network is back.
+     * Each call schedules the next attempt (quickly at first, then every 30 s; immediately when the
+     * phone reports it is online again). After two minutes, pause and let the listener press play.
+     */
+    function reconnect(at: number) {
+      const id = loadedId.current;
+      if (!id) return;
+      clearStall();
+      let r = recovery.current;
+      if (!r || r.songId !== id) {
+        endRecovery();
+        r = { songId: id, at, tries: 0, since: Date.now(), timer: null };
+        recovery.current = r;
+        toast.loading("Connection lost", {
+          id: "connection",
+          description: "Resuming when you're back online.",
+        });
+      }
+      if (r.timer != null) window.clearTimeout(r.timer);
+      if (Date.now() - r.since > GIVE_UP_AFTER_MS) {
+        const resumeAt = r.at;
+        endRecovery();
+        P.getState().setPlaying(false);
+        P.getState().setBuffering(false);
+        P.getState().setProgress(resumeAt);
+        toast.error("Still offline", {
+          description: "Playback paused. Press play when you're back online.",
+        });
+        return;
+      }
+      r.timer = window.setTimeout(resume, retryDelay(r.tries));
+      r.tries += 1;
+    }
+
+    /** One reconnect attempt: reload the same source (or re-fetch its URLs) at the saved second. */
+    function resume() {
+      const r = recovery.current;
+      if (!r || !a) return;
+      if (r.timer != null) window.clearTimeout(r.timer);
+      r.timer = null;
+      const song = current(P.getState());
+      if (!song || song.id !== r.songId || loadedId.current !== r.songId)
+        return endRecovery();
+      const url =
+        urlsFor.current === song.id
+          ? (urls.current[attempt.current] ?? urls.current[0])
+          : undefined;
+      if (url) setSource(url, r.at);
+      else void load(song, r.at);
     }
 
     // Autoplay blocked (no user gesture yet): reflect it instead of pretending to play.
@@ -147,9 +277,16 @@ export function AudioEngine() {
       fetchingRadio.current = true;
       try {
         const mode = P.getState().radioMode ?? "station";
-        const skipped = stationSkips.current.id === stationId ? stationSkips.current.ids : [];
+        const skipped =
+          stationSkips.current.id === stationId ? stationSkips.current.ids : [];
         const songs = useAuth.getState().user
-          ? await nextStationSongs({ stationId, mode, exclude: queue.slice(-200).map((s) => s.id), skipped, limit: 15 })
+          ? await nextStationSongs({
+              stationId,
+              mode,
+              exclude: queue.slice(-200).map((s) => s.id),
+              skipped,
+              limit: 15,
+            })
               .then((r) => r.songs)
               .catch(() => stationSongs(stationId).then((r) => r.songs))
           : (await stationSongs(stationId)).songs;
@@ -187,8 +324,24 @@ export function AudioEngine() {
         seek(s.position);
       }
       if (s.isPlaying !== prev.isPlaying) {
-        if (s.isPlaying && a.getAttribute("src")) a.play().catch(blocked);
-        else if (!s.isPlaying) a.pause();
+        if (s.isPlaying && recovery.current) resume();
+        else if (
+          s.isPlaying &&
+          a.error &&
+          song &&
+          urlsFor.current === song.id
+        ) {
+          // The element gave up earlier (e.g. after a long time offline): reload at the saved spot.
+          setSource(
+            urls.current[attempt.current] ?? (urls.current[0] as string),
+            s.position,
+          );
+        } else if (s.isPlaying && a.getAttribute("src"))
+          a.play().catch(blocked);
+        else if (!s.isPlaying) {
+          a.pause();
+          clearStall();
+        }
       }
       if (s.volume !== prev.volume || s.muted !== prev.muted) {
         a.volume = s.volume;
@@ -232,8 +385,21 @@ export function AudioEngine() {
       }
       P.getState().next(true);
     };
-    const onWaiting = () => P.getState().setBuffering(true);
+    const onWaiting = () => {
+      P.getState().setBuffering(true);
+      // Stuck buffering while it should be playing (the connection went quiet without an error):
+      // reload the song at the same spot.
+      clearStall();
+      stallTimer.current = window.setTimeout(() => {
+        stallTimer.current = null;
+        if (P.getState().isPlaying && loadedId.current && a.readyState < 3)
+          reconnect(recovery.current?.at ?? a.currentTime);
+      }, STALL_MS);
+    };
     const onPlaying = () => {
+      clearStall();
+      skipsInARow.current = 0;
+      if (recovery.current) endRecovery();
       P.getState().setBuffering(false);
       if (!P.getState().isPlaying) P.getState().setPlaying(true);
     };
@@ -248,22 +414,25 @@ export function AudioEngine() {
       )
         P.getState().setPlaying(false);
     };
-    const onCanPlay = () => P.getState().setBuffering(false);
+    const onCanPlay = () => {
+      clearStall();
+      P.getState().setBuffering(false);
+    };
     const onError = () => {
       if (!loadedId.current) return;
+      const at = recovery.current?.at ?? a.currentTime;
+      // A dropped connection: wait it out on this song instead of skipping through the queue.
+      if (isNetworkFailure(a.error?.code, navigator.onLine))
+        return reconnect(at);
       attempt.current += 1;
       const nextUrl = urls.current[attempt.current];
-      if (nextUrl) {
-        const at = a.currentTime;
-        a.src = nextUrl;
-        a.currentTime = at;
-        if (P.getState().isPlaying) a.play().catch(blocked);
-        return;
-      }
-      toast.error("Playback failed", {
-        description: "Skipping to the next track.",
-      });
-      P.getState().next(true);
+      if (nextUrl) return setSource(nextUrl, at);
+      endRecovery();
+      skipUnplayable("Playback failed");
+    };
+    // Back online: retry straight away rather than waiting for the next scheduled attempt.
+    const onOnline = () => {
+      if (recovery.current) resume();
     };
     const onMeta = () => {
       if (Number.isFinite(a.duration))
@@ -273,6 +442,7 @@ export function AudioEngine() {
     // Report a long listen when the app is closed mid-song (never a skip).
     const onPageHide = () => finishSession(false, false);
     window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("online", onOnline);
     a.addEventListener("timeupdate", onTime);
     a.addEventListener("ended", onEnded);
     a.addEventListener("waiting", onWaiting);
@@ -313,6 +483,9 @@ export function AudioEngine() {
     return () => {
       unsub();
       window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("online", onOnline);
+      clearStall();
+      endRecovery();
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("ended", onEnded);
       a.removeEventListener("waiting", onWaiting);
