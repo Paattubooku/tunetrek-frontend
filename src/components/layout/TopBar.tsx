@@ -41,11 +41,13 @@ export function TopBar() {
           <ChevronRightIcon />
         </Button>
       </div>
+      {/* Phones search from the bottom tab bar, so the top bar keeps only the logo and account. */}
+      <div aria-hidden className="flex-1 md:hidden" />
       <button
         type="button"
         onClick={() => openSearch(true)}
         style={onSearchPage ? { visibility: "hidden" } : undefined}
-        className="mx-auto flex h-10 w-full max-w-md items-center gap-3 rounded-full border bg-secondary/60 px-4 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground max-sm:mx-2"
+        className="mx-auto hidden h-10 w-full max-w-md items-center gap-3 rounded-full border bg-secondary/60 px-4 text-sm text-muted-foreground transition hover:bg-secondary hover:text-foreground md:flex"
       >
         <SearchIcon className="size-4" />
         <span className="flex-1 truncate text-left">
