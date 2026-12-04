@@ -45,7 +45,7 @@ export function Logo({
       aria-label="TuneTrek home"
       className={cn("flex items-center gap-2.5", className)}
     >
-      <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-[0.7rem] bg-linear-to-br from-[#864bf7] to-[#f44dab] shadow-lg shadow-primary/30">
+      <span className="relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-[0.7rem] bg-linear-to-br from-[#ff9a1f] via-[#ff3d7f] to-[#8c3bff] shadow-lg shadow-[#ff3d7f]/35">
         <span
           aria-hidden
           className="absolute inset-0 bg-[radial-gradient(circle_at_25%_18%,rgb(255_255_255/0.28),transparent_70%)]"
