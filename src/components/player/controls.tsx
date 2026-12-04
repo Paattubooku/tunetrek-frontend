@@ -269,7 +269,7 @@ export function SeekBar({
                 ? "bg-white"
                 : "bg-linear-to-t from-primary to-brand-2"
               : light
-                ? "bg-white/25"
+                ? "bg-white/35"
                 : "bg-foreground/15",
           )}
           style={{ height: `${Math.round(h * 100)}%` }}
