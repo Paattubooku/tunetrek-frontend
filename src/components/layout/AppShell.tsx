@@ -1,3 +1,4 @@
+import { useLenis } from "lenis/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect } from "react";
 import { useLocation, useOutlet } from "react-router";
@@ -21,17 +22,20 @@ export function AppShell() {
   const hasTrack = usePlayer((s) => s.queue.length > 0);
   const setSearch = useUI((u) => u.setSearchOpen);
   useShortcuts(useCallback(() => setSearch(true), [setSearch]));
+  const lenis = useLenis();
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    // New page: start at the top instantly (no smooth scroll from the old page's position).
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+    else window.scrollTo({ top: 0 });
     usePlayer.getState().setNowPlaying(false);
-  }, [location.pathname]);
+  }, [location.pathname, lenis]);
 
   return (
     <div className="flex min-h-dvh">
       <Sidebar />
       <div className="relative flex min-w-0 flex-1 flex-col">
         <TopBar />
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait">
           <motion.main
             key={location.pathname}
             initial={{ opacity: 0, y: 10 }}

@@ -14,6 +14,7 @@ import { type Card, cardSubtitle, cardTitle, isSong } from "@/lib/api/types";
 import { clearRecentSearches, pushRecentSearch, recentSearches } from "@/lib/recent-searches";
 import { cn } from "@/lib/utils";
 import { EmptyState, ErrorState, LoadMore, SectionTitle } from "./_shared";
+import { RevealText } from "@/components/motion/RevealText";
 
 const TABS = ["all", "songs", "artists", "albums", "playlists"] as const;
 type Tab = (typeof TABS)[number];
@@ -110,13 +111,13 @@ function AllResults({ q }: { q: string }) {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         {top && (
           <section>
-            <h2 className="mb-3 font-display text-xl font-bold">Top result</h2>
+            <RevealText text="Top result" className="mb-3 font-display text-xl font-bold" />
             <TopResult item={top} onPlay={() => void play(top)} />
           </section>
         )}
         {!!d.songs.length && (
           <section className="min-w-0">
-            <h2 className="mb-3 font-display text-xl font-bold">Songs</h2>
+            <RevealText text="Songs" className="mb-3 font-display text-xl font-bold" />
             <TrackList songs={d.songs.slice(0, 5)} source={{ kind: "search", title: `“${q}”` }} />
           </section>
         )}

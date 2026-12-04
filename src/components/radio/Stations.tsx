@@ -24,8 +24,6 @@ function tap(id: string, start: () => unknown) {
   void start();
 }
 
-export const stationRow =
-  "-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:scroll-px-0 sm:gap-4 sm:px-0";
 const tile = "w-[40%] shrink-0 snap-start sm:w-[28%] md:w-[22%] lg:w-[17%] xl:w-[14.5%]";
 
 function PlayBadge({ active, playing, className }: { active: boolean; playing: boolean; className?: string }) {
@@ -68,19 +66,15 @@ export function StationTile({ station }: { station: DirectoryStation }) {
       />
       <span className="absolute inset-0 -z-10 bg-linear-to-t from-black/45 to-transparent" />
       <span className="absolute inset-x-0 bottom-0 h-1" style={{ backgroundColor: station.color }} />
-      <span className="absolute top-2.5 right-2.5">
-        {active ? (
-          <span className="flex items-center gap-1.5 rounded-full bg-black/50 px-2 py-1 text-[10px] font-bold tracking-wide text-white uppercase backdrop-blur">
-            <EqBars playing={playing} className="[&>span]:bg-white" /> On air
-          </span>
-        ) : null}
-      </span>
-      <span className="absolute right-3 bottom-3 left-3 flex items-end justify-between gap-2">
-        <span className="min-w-0">
-          <span className="line-clamp-2 font-display text-[15px] leading-tight font-extrabold break-words text-white drop-shadow sm:text-lg">{station.name}</span>
-          <span className="mt-0.5 block text-[11px] font-medium text-white/70 capitalize">{station.lang}</span>
+      {active && (
+        <span className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full bg-black/50 px-2 py-1 text-[10px] font-bold tracking-wide text-white uppercase backdrop-blur">
+          <EqBars playing={playing} className="[&>span]:bg-white" /> On air
         </span>
-        <PlayBadge active={active} playing={playing} className="size-8 shrink-0" />
+      )}
+      <PlayBadge active={active} playing={playing} className="absolute top-2.5 right-2.5 size-8" />
+      <span className="absolute right-3 bottom-3 left-3">
+        <span className="line-clamp-2 font-display text-[15px] leading-tight font-extrabold text-balance text-white drop-shadow sm:text-base lg:text-lg">{station.name}</span>
+        <span className="mt-0.5 block text-[11px] font-medium text-white/70 capitalize">{station.lang}</span>
       </span>
     </motion.button>
   );

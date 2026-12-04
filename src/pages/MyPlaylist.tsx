@@ -19,6 +19,7 @@ import { useSignedIn } from "@/stores/auth";
 import { useUI } from "@/stores/ui";
 import { EmptyState, ErrorState } from "./_shared";
 import { HeaderSkeleton } from "./Album";
+import { RevealText } from "@/components/motion/RevealText";
 
 export default function MyPlaylist() {
   const { id = "" } = useParams();
@@ -72,7 +73,7 @@ export default function MyPlaylist() {
           <div className="min-w-0 text-center md:text-left">
             <p className="text-xs font-semibold tracking-widest text-foreground/70 uppercase">Your playlist</p>
             <button type="button" onClick={() => setRenaming(true)} className="group mt-2 flex items-center gap-3 text-left" aria-label="Rename playlist">
-              <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">{playlist.name}</h1>
+              <RevealText as="h1" onLoad text={playlist.name} className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl" />
               <PencilIcon className="size-5 opacity-0 transition group-hover:opacity-60" />
             </button>
             <p className="mt-3 text-sm text-foreground/80">

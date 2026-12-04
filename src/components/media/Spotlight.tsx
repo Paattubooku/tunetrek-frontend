@@ -1,4 +1,5 @@
 import useEmblaCarousel from "embla-carousel-react";
+import { WheelGesturesPlugin } from "embla-carousel-wheel-gestures";
 import { PauseIcon, PlayIcon, SparklesIcon } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
@@ -19,7 +20,7 @@ const INTERVAL = 6000;
  */
 export function Spotlight({ songs }: { songs: Song[] }) {
   const reduce = useReducedMotion();
-  const [ref, api] = useEmblaCarousel({ loop: true, align: "start" });
+  const [ref, api] = useEmblaCarousel({ loop: true, align: "start", duration: 32 }, [WheelGesturesPlugin()]);
   const [selected, setSelected] = useState(0);
   const [paused, setPaused] = useState(false);
 

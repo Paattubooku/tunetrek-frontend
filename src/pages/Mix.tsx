@@ -11,6 +11,7 @@ import { mixAccent } from "@/lib/mix";
 import { useSignedIn } from "@/stores/auth";
 import { ErrorState } from "./_shared";
 import { HeaderSkeleton } from "./Album";
+import { RevealText } from "@/components/motion/RevealText";
 
 const length = (sec: number) => {
   const h = Math.floor(sec / 3600);
@@ -40,9 +41,7 @@ export default function MixPage() {
           </motion.div>
           <div className="min-w-0 text-center md:text-left">
             <p className="text-xs font-semibold tracking-widest text-foreground/70 uppercase">{KIND[m.kind] ?? "Mix"}</p>
-            <motion.h1 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mt-2 font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-7xl">
-              {m.title}
-            </motion.h1>
+            <RevealText as="h1" onLoad delay={0.05} text={m.title} className="mt-2 font-display text-3xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-7xl" />
             <p className="mt-3 line-clamp-2 max-w-2xl text-sm text-muted-foreground">{m.description}</p>
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-foreground/80 md:justify-start">
               <span className="font-semibold">Made for you</span>

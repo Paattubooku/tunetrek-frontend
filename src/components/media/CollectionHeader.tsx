@@ -4,6 +4,7 @@ import { useArtColor } from "@/hooks/use-art-color";
 import { type Image, img } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import { Artwork } from "./Artwork";
+import { RevealText } from "@/components/motion/RevealText";
 
 /** Big hero for albums/playlists/artists/songs: tinted by the artwork's colour, with parallax. */
 export function CollectionHeader({
@@ -36,14 +37,13 @@ export function CollectionHeader({
         </motion.div>
         <div className="min-w-0 text-center md:text-left">
           <p className="text-xs font-semibold tracking-widest text-foreground/70 uppercase">{kind}</p>
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
+          <RevealText
+            as="h1"
+            onLoad
+            delay={0.05}
+            text={title}
             className={cn("mt-2 line-clamp-3 font-display font-extrabold tracking-tight text-balance", title.length > 28 ? "text-2xl sm:text-4xl lg:text-5xl" : "text-3xl sm:text-5xl lg:text-7xl")}
-          >
-            {title}
-          </motion.h1>
+          />
           {description && <div className="mt-3 line-clamp-2 max-w-2xl text-sm text-muted-foreground">{description}</div>}
           {meta && <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-foreground/80 md:justify-start">{meta}</div>}
         </div>
