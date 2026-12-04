@@ -88,6 +88,8 @@ export function NowPlaying() {
   const sheetDrag = useDragControls();
   const [r, g, b] = useArtColor(song ? img(song.image, "medium") : undefined);
   useBackToClose(open, () => setOpen(false));
+  // Back closes the queue first, then the player.
+  useBackToClose(open && showQueue, closeQueue);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
