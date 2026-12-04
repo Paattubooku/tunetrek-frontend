@@ -15,7 +15,13 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Link } from "react-router";
 import { LikeButton } from "@/components/media/LikeButton";
 import { SongMenu } from "@/components/media/SongMenu";
@@ -59,6 +65,8 @@ export function NowPlaying() {
   // Once the queue has been closed, the title row fades back in instead of just appearing.
   const [queueClosed, setQueueClosed] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
+  const headerLock = useRef(0);
+  const touchY = useRef(0);
   const closeQueue = () => {
     setHeaderHidden(false);
     setShowQueue(false);
@@ -304,10 +312,34 @@ export function NowPlaying() {
                 data-no-sheet-drag
                 onScroll={(e) => {
                   const el = e.currentTarget;
-                  // Hysteresis, and only when the list is long enough to stay scrolled once it grows.
-                  if (!headerHidden && el.scrollTop > 24 && el.scrollHeight - el.clientHeight > 160)
-                    setHeaderHidden(true);
-                  else if (headerHidden && el.scrollTop <= 2) setHeaderHidden(false);
+                  if (!headerHidden) {
+                    if (el.scrollTop > 12) {
+                      setHeaderHidden(true);
+                      // The list grows as the row tucks away, which can clamp scrollTop back to 0:
+                      // don't read that as "back at the top" while the row animates.
+                      headerLock.current = performance.now() + 450;
+                    }
+                  } else if (el.scrollTop <= 0 && performance.now() > headerLock.current)
+                    setHeaderHidden(false);
+                }}
+                // At the top a short list can't scroll any further, so a pull down or wheel up brings
+                // the row back too.
+                onWheel={(e) => {
+                  if (headerHidden && e.deltaY < 0 && e.currentTarget.scrollTop <= 0)
+                    setHeaderHidden(false);
+                }}
+                onTouchStart={(e) => {
+                  touchY.current = e.touches[0]?.clientY ?? 0;
+                }}
+                onTouchMove={(e) => {
+                  const y = e.touches[0]?.clientY ?? 0;
+                  if (
+                    headerHidden &&
+                    e.currentTarget.scrollTop <= 0 &&
+                    y - touchY.current > 24 &&
+                    performance.now() > headerLock.current
+                  )
+                    setHeaderHidden(false);
                 }}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
