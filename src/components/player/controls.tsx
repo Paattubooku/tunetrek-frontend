@@ -169,13 +169,20 @@ export function RepeatButton({ className }: { className?: string }) {
 export function QueueButton({
   className,
   pill = false,
+  active,
+  onToggle,
 }: {
   className?: string;
   /** Labelled pill (Now Playing) instead of a bare icon. */
   pill?: boolean;
+  /** Override the global slide-over (Now Playing shows its queue inline). */
+  active?: boolean;
+  onToggle?: () => void;
 }) {
-  const open = usePlayer((s) => s.queueOpen);
-  const set = usePlayer((s) => s.setQueueOpen);
+  const globalOpen = usePlayer((s) => s.queueOpen);
+  const setGlobal = usePlayer((s) => s.setQueueOpen);
+  const open = active ?? globalOpen;
+  const set = (o: boolean) => (onToggle ? onToggle() : setGlobal(o));
   return (
     <Tip label="Queue" shortcut="Q">
       <button

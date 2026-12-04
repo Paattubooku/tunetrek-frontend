@@ -26,20 +26,6 @@ export function QueuePanel() {
   const upcoming = queue.slice(index + 1, index + 101);
   useBackToClose(open, () => setOpen(false));
 
-  const reorder = (next: Song[]) => {
-    const p = usePlayer.getState();
-    // Map the new visual order back to store moves (one item moves per drag frame).
-    for (let i = 0; i < next.length; i++) {
-      const want = next[i];
-      const at = p.queue.findIndex((x, j) => j > p.index && x.id === want?.id);
-      const target = p.index + 1 + i;
-      if (at !== -1 && at !== target) {
-        p.move(at, target);
-        break;
-      }
-    }
-  };
-
   return (
     <AnimatePresence>
       {open && (
@@ -111,26 +97,58 @@ export function QueuePanel() {
                   </Button>
                 )}
               </div>
-              {!upcoming.length && (
-                <p className="px-2 py-8 text-center text-sm text-muted-foreground">
-                  Nothing queued. Add songs with “Play next” or “Add to queue”.
-                </p>
-              )}
-              <Reorder.Group
-                axis="y"
-                values={upcoming}
-                onReorder={reorder}
-                className="flex flex-col"
-              >
-                {upcoming.map((s, i) => (
-                  <QueueRow key={s.id} song={s} position={index + 1 + i} />
-                ))}
-              </Reorder.Group>
+              <QueueList />
             </div>
           </motion.aside>
         </>
       )}
     </AnimatePresence>
+  );
+}
+
+/**
+ * The upcoming songs, drag to reorder. `tone="light"` draws it for the dark Now Playing sheet.
+ */
+export function QueueList({ tone = "default" }: { tone?: "default" | "light" }) {
+  const queue = usePlayer((s) => s.queue);
+  const index = usePlayer((s) => s.index);
+  const upcoming = queue.slice(index + 1, index + 101);
+  const reorder = (next: Song[]) => {
+    const p = usePlayer.getState();
+    // Map the new visual order back to store moves (one item moves per drag frame).
+    for (let i = 0; i < next.length; i++) {
+      const want = next[i];
+      const at = p.queue.findIndex((x, j) => j > p.index && x.id === want?.id);
+      const target = p.index + 1 + i;
+      if (at !== -1 && at !== target) {
+        p.move(at, target);
+        break;
+      }
+    }
+  };
+
+  if (!upcoming.length)
+    return (
+      <p
+        className={cn(
+          "px-2 py-8 text-center text-sm",
+          tone === "light" ? "text-white/55" : "text-muted-foreground",
+        )}
+      >
+        Nothing queued. Add songs with “Play next” or “Add to queue”.
+      </p>
+    );
+  return (
+    <Reorder.Group
+      axis="y"
+      values={upcoming}
+      onReorder={reorder}
+      className="flex flex-col"
+    >
+      {upcoming.map((s, i) => (
+        <QueueRow key={s.id} song={s} position={index + 1 + i} tone={tone} />
+      ))}
+    </Reorder.Group>
   );
 }
 
@@ -141,7 +159,16 @@ const MOVE_TOLERANCE = 8;
  * One draggable queue row. Two ways to reorder: the grip drags straight away, and a long press
  * anywhere on the row picks it up. A quick swipe still scrolls the list and a tap still plays.
  */
-function QueueRow({ song: s, position }: { song: Song; position: number }) {
+function QueueRow({
+  song: s,
+  position,
+  tone,
+}: {
+  song: Song;
+  position: number;
+  tone: "default" | "light";
+}) {
+  const light = tone === "light";
   const controls = useDragControls();
   const ref = useRef<HTMLLIElement>(null);
   const [lifted, setLifted] = useState(false);
@@ -218,7 +245,8 @@ function QueueRow({ song: s, position }: { song: Song; position: number }) {
         }
       }}
       className={cn(
-        "group flex items-center gap-1 rounded-xl bg-popover p-2 select-none [-webkit-touch-callout:none] hover:bg-foreground/5",
+        "group flex items-center gap-1 rounded-xl p-2 select-none [-webkit-touch-callout:none]",
+        light ? "bg-transparent hover:bg-white/10" : "bg-popover hover:bg-foreground/5",
         lifted && "relative z-10 ring-2 ring-primary/60",
       )}
       whileDrag={{ scale: 1.03, boxShadow: "0 12px 30px rgb(0 0 0 / 0.35)" }}
@@ -231,7 +259,7 @@ function QueueRow({ song: s, position }: { song: Song; position: number }) {
           justDragged.current = false;
           controls.start(e);
         }}
-        className="-m-1 grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-muted-foreground/60 active:cursor-grabbing"
+        className={cn("-m-1 grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-lg active:cursor-grabbing", light ? "text-white/40" : "text-muted-foreground/60")}
       >
         <GripVerticalIcon className="size-4" />
       </button>
@@ -252,12 +280,17 @@ function QueueRow({ song: s, position }: { song: Song; position: number }) {
         />
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{s.title}</p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p
+            className={cn(
+              "truncate text-xs",
+              light ? "text-white/55" : "text-muted-foreground",
+            )}
+          >
             {artistNames(s)}
           </p>
         </div>
       </button>
-      <span className="text-xs tabular-nums text-muted-foreground [@media(hover:hover)]:group-hover:hidden [@media(hover:none)]:hidden">
+      <span className={cn("text-xs tabular-nums [@media(hover:hover)]:group-hover:hidden [@media(hover:none)]:hidden", light ? "text-white/55" : "text-muted-foreground")}>
         {formatDuration(s.durationSec)}
       </span>
       <Button
@@ -265,7 +298,10 @@ function QueueRow({ song: s, position }: { song: Song; position: number }) {
         size="icon-sm"
         data-no-press
         aria-label={`Remove ${s.title} from queue`}
-        className="hidden [@media(hover:hover)]:group-hover:grid [@media(hover:none)]:grid"
+        className={cn(
+          "hidden [@media(hover:hover)]:group-hover:grid [@media(hover:none)]:grid",
+          light && "text-white/60 hover:bg-white/10 hover:text-white",
+        )}
         onClick={() => usePlayer.getState().removeAt(position)}
       >
         <Trash2Icon />

@@ -1,5 +1,12 @@
 import { useBackToClose } from "@/hooks/use-back-to-close";
-import { MoreHorizontalIcon, RadioIcon } from "lucide-react";
+import {
+  InfinityIcon,
+  MoreHorizontalIcon,
+  RadioIcon,
+  Repeat1Icon,
+  RepeatIcon,
+  ShuffleIcon,
+} from "lucide-react";
 import {
   AnimatePresence,
   animate,
@@ -8,24 +15,28 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
-import { type CSSProperties, useEffect } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { LikeButton } from "@/components/media/LikeButton";
 import { SongMenu } from "@/components/media/SongMenu";
 import { Button } from "@/components/ui/button";
 import { useArtColor } from "@/hooks/use-art-color";
 import { artistNames, img } from "@/lib/api/types";
+import { cn } from "@/lib/utils";
 import { current, usePlayer } from "@/stores/player";
+import { usePrefs } from "@/stores/prefs";
 import {
   NextButton,
   PlayPause,
   PrevButton,
   QueueButton,
   RepeatButton,
+  SeekBar,
   ShuffleButton,
   VolumeControl,
 } from "./controls";
-import { Dial } from "./Dial";
+import { Dial, WavyArt } from "./Dial";
+import { QueueList } from "./QueuePanel";
 
 // Open/close motion is plain CSS (see .np-* in index.css): transitions run on the compositor, so they
 // stay smooth even while React or the audio engine keeps the main thread busy. Only the drag gesture
@@ -39,6 +50,28 @@ export function NowPlaying() {
   const setOpen = usePlayer((s) => s.setNowPlaying);
   const source = usePlayer((s) => s.source);
   const reduce = useReducedMotion();
+  const shuffle = usePlayer((s) => s.shuffle);
+  const repeat = usePlayer((s) => s.repeat);
+  const autoplay = usePrefs((p) => p.autoplay);
+  const setAutoplay = usePrefs((p) => p.setAutoplay);
+  // The queue opens inside the sheet: the cover shrinks into the header and the list takes its place.
+  const [showQueue, setShowQueue] = useState(false);
+  // Once the queue has been closed, the title row fades back in instead of just appearing.
+  const [queueClosed, setQueueClosed] = useState(false);
+  const closeQueue = () => {
+    setShowQueue(false);
+    setQueueClosed(true);
+  };
+  const toggleQueue = () => (showQueue ? closeQueue() : setShowQueue(true));
+  // Reopening the sheet starts from the cover again.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (!open) {
+      setShowQueue(false);
+      setQueueClosed(false);
+    }
+  }
   const dragY = useMotionValue(0);
   const sheetDrag = useDragControls();
   const [r, g, b] = useArtColor(song ? img(song.image, "medium") : undefined);
@@ -55,13 +88,34 @@ export function NowPlaying() {
   }, [song, setOpen]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) =>
-      e.key === "Escape" && !e.defaultPrevented && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (showQueue) {
+        setShowQueue(false);
+        setQueueClosed(true);
+      } else setOpen(false);
+    };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
+  }, [open, setOpen, showQueue]);
 
   if (!song) return null;
+
+  const menu = (icon: string) => (
+    <SongMenu
+      song={song}
+      trigger={
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="More options"
+          className="text-white hover:bg-white/10 hover:text-white"
+        >
+          <MoreHorizontalIcon className={icon} />
+        </Button>
+      }
+    />
+  );
 
   // Always mounted and painted off-screen while a song exists, so opening never waits for a render or a
   // first paint. Inert + aria-hidden while closed.
@@ -82,7 +136,8 @@ export function NowPlaying() {
         dragListener={false}
         onPointerDown={(e) => {
           // Dragging the progress ring seeks; anywhere else pulls the sheet down.
-          if (!(e.target as Element).closest("[data-ring]")) sheetDrag.start(e);
+          if (!(e.target as Element).closest("[data-ring],[data-no-sheet-drag]"))
+            sheetDrag.start(e);
         }}
         dragDirectionLock
         dragMomentum={false}
@@ -142,55 +197,146 @@ export function NowPlaying() {
           </div>
         </div>
 
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-6 px-6 pt-2 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] lg:flex-row lg:justify-center lg:gap-16">
-          <div className="flex w-full flex-1 items-center justify-center lg:flex-none lg:w-auto">
-            <div className="np-pop w-full max-w-[min(76vw,44dvh,25rem)] lg:w-[min(30rem,60dvh)] lg:max-w-none">
-              <Dial song={song} />
+        <div
+          className={cn(
+            "mx-auto flex min-h-0 w-full flex-1 flex-col items-center gap-6 px-6 pt-2 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))]",
+            showQueue
+              ? "max-w-md gap-5"
+              : "max-w-6xl lg:flex-row lg:justify-center lg:gap-16",
+          )}
+        >
+          {showQueue ? (
+            <div className="flex min-h-0 w-full flex-1 flex-col gap-4 pt-2">
+              <div className="flex items-center gap-3">
+                <WavyArt song={song} layoutId="np-art" className="size-16 shrink-0" />
+                <motion.div
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.12, duration: 0.3 }}
+                  className="flex min-w-0 flex-1 items-center gap-1"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-display font-bold">{song.title}</p>
+                    <p className="truncate text-sm text-white/55">
+                      {artistNames(song)}
+                    </p>
+                  </div>
+                  <LikeButton item={song} tone="light" size="size-5" />
+                  {menu("size-5")}
+                </motion.div>
+              </div>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.16, duration: 0.3 }}
+                className="grid grid-cols-3 gap-2"
+              >
+                <QueuePill
+                  label="Shuffle"
+                  on={shuffle}
+                  onClick={() => usePlayer.getState().toggleShuffle()}
+                >
+                  <ShuffleIcon className="size-[18px]" />
+                </QueuePill>
+                <QueuePill
+                  label={`Repeat: ${repeat}`}
+                  on={repeat !== "off"}
+                  onClick={() => usePlayer.getState().cycleRepeat()}
+                >
+                  {repeat === "one" ? (
+                    <Repeat1Icon className="size-[18px]" />
+                  ) : (
+                    <RepeatIcon className="size-[18px]" />
+                  )}
+                </QueuePill>
+                <QueuePill
+                  label="Keep playing similar songs"
+                  on={autoplay}
+                  onClick={() => setAutoplay(!autoplay)}
+                >
+                  <InfinityIcon className="size-5" />
+                </QueuePill>
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.3 }}
+              >
+                <p className="font-display font-bold">Continue Playing</p>
+                <p className="truncate text-xs text-white/55">
+                  {autoplay
+                    ? "Autoplaying similar music"
+                    : source?.title
+                      ? `From ${source.title}`
+                      : "Up next"}
+                </p>
+              </motion.div>
+              <motion.div
+                data-no-sheet-drag
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.22, type: "spring", stiffness: 260, damping: 30 }}
+                className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_14px,black_calc(100%-28px),transparent)] py-2"
+              >
+                <QueueList tone="light" />
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.18 }}
+              >
+                <SeekBar tone="light" size="sm" bars={48} />
+              </motion.div>
             </div>
-          </div>
+          ) : (
+            <div className="flex w-full flex-1 items-center justify-center lg:w-auto lg:flex-none">
+              <div className="np-pop w-full max-w-[min(76vw,44dvh,25rem)] lg:w-[min(30rem,60dvh)] lg:max-w-none">
+                <Dial song={song} layoutId="np-art" />
+              </div>
+            </div>
+          )}
 
           <div className="flex w-full max-w-md flex-col gap-5">
-            <div
-              className="np-rise flex items-center gap-3"
-              style={delay(0.05)}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={song.id}
-                  initial={{ opacity: 0, x: 16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -16 }}
-                  className="min-w-0 flex-1"
+            {!showQueue && (
+              <motion.div
+                initial={queueClosed ? { opacity: 0, y: 8 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.3 }}
+              >
+                <div
+                  className="np-rise flex items-center gap-3"
+                  style={delay(0.05)}
                 >
-                  <Link
-                    to={`/song/${song.id}`}
-                    onClick={() => setOpen(false)}
-                    className="block truncate font-display text-xl font-bold hover:underline sm:text-2xl"
-                  >
-                    {song.title}
-                  </Link>
-                  <p className="truncate text-lg text-white/55 sm:text-xl">
-                    {artistNames(song)}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-              <LikeButton item={song} tone="light" size="size-6" />
-              <SongMenu
-                song={song}
-                trigger={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="More options"
-                    className="text-white hover:bg-white/10 hover:text-white"
-                  >
-                    <MoreHorizontalIcon className="size-6" />
-                  </Button>
-                }
-              />
-            </div>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={song.id}
+                      initial={{ opacity: 0, x: 16 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -16 }}
+                      className="min-w-0 flex-1"
+                    >
+                      <Link
+                        to={`/song/${song.id}`}
+                        onClick={() => setOpen(false)}
+                        className="block truncate font-display text-xl font-bold hover:underline sm:text-2xl"
+                      >
+                        {song.title}
+                      </Link>
+                      <p className="truncate text-lg text-white/55 sm:text-xl">
+                        {artistNames(song)}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
+                  <LikeButton item={song} tone="light" size="size-6" />
+                  {menu("size-6")}
+                </div>
+              </motion.div>
+            )}
             <div
-              className="np-rise mt-3 flex items-center justify-between px-1"
+              className={cn(
+                "np-rise flex items-center justify-between px-1",
+                !showQueue && "mt-3",
+              )}
               style={delay(0.1)}
             >
               <RepeatButton className="text-white/70" />
@@ -204,7 +350,12 @@ export function NowPlaying() {
               style={delay(0.14)}
             >
               <VolumeControl className="text-white/70 max-sm:hidden" />
-              <QueueButton pill className="col-start-2" />
+              <QueueButton
+                pill
+                active={showQueue}
+                onToggle={toggleQueue}
+                className="col-start-2"
+              />
               {source?.kind === "radio" && (
                 <RadioIcon
                   className="col-start-3 size-4 justify-self-end text-white/60"
@@ -216,5 +367,35 @@ export function NowPlaying() {
         </div>
       </motion.div>
     </div>
+  );
+}
+
+/** Shuffle / repeat / keep-playing toggles above the inline queue. */
+function QueuePill({
+  label,
+  on,
+  onClick,
+  children,
+}: {
+  label: string;
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        "grid h-9 place-items-center rounded-full transition active:scale-95",
+        on
+          ? "bg-white/85 text-black"
+          : "bg-white/10 text-white/80 hover:bg-white/15",
+      )}
+    >
+      {children}
+    </button>
   );
 }

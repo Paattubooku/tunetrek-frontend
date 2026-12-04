@@ -20,7 +20,16 @@ const RING = { c: SIZE / 2, r: 91, amp: 3.2, lobes: 10 };
  * Now Playing centrepiece: the cover cut into a scalloped disc, with the progress line running round its
  * edge. Drag the ring (or the dot) to seek; the slider role keeps it usable from the keyboard.
  */
-export function Dial({ song, className }: { song: Song; className?: string }) {
+export function Dial({
+  song,
+  className,
+  layoutId,
+}: {
+  song: Song;
+  className?: string;
+  /** Shared with <WavyArt> so the cover can morph between the dial and the queue header. */
+  layoutId?: string;
+}) {
   const position = usePlayer((s) => s.position);
   const duration = usePlayer((s) => s.duration || song.durationSec || 0);
   const playing = usePlayer((s) => s.isPlaying);
@@ -85,7 +94,9 @@ export function Dial({ song, className }: { song: Song; className?: string }) {
         <span className="mx-2 text-white/35">|</span>
         <span className="text-white/55">{formatDuration(duration)}</span>
       </p>
-      <div
+      <motion.div
+        layoutId={layoutId}
+        transition={ART_MORPH}
         role="slider"
         tabIndex={0}
         aria-label="Seek"
@@ -160,7 +171,52 @@ export function Dial({ song, className }: { song: Song; className?: string }) {
             style={{ filter: "drop-shadow(0 0 4px rgb(255 255 255 / 0.7))" }}
           />
         </motion.svg>
-      </div>
+      </motion.div>
     </div>
+  );
+}
+
+const ART_MORPH = {
+  type: "spring",
+  stiffness: 320,
+  damping: 34,
+} as const;
+
+/** Just the scalloped cover (no ring), drawn on the same grid as the dial so a morph lines up. */
+export function WavyArt({
+  song,
+  className,
+  layoutId,
+}: {
+  song: Song;
+  className?: string;
+  layoutId?: string;
+}) {
+  const clip = useId();
+  const outline = useMemo(() => wavePath(ART), []);
+  return (
+    <motion.div
+      layoutId={layoutId}
+      transition={ART_MORPH}
+      className={cn("aspect-square", className)}
+    >
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-full" aria-hidden>
+        <defs>
+          <clipPath id={clip}>
+            <path d={outline} />
+          </clipPath>
+        </defs>
+        <path d={outline} className="fill-white/10" />
+        <image
+          href={img(song.image, "large")}
+          x={ART.c - ART.r - ART.amp}
+          y={ART.c - ART.r - ART.amp}
+          width={(ART.r + ART.amp) * 2}
+          height={(ART.r + ART.amp) * 2}
+          preserveAspectRatio="xMidYMid slice"
+          clipPath={`url(#${clip})`}
+        />
+      </svg>
+    </motion.div>
   );
 }
