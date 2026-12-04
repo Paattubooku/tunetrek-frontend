@@ -118,29 +118,33 @@ export function NowPlaying() {
           />
         </div>
 
-        <div className="flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
-          <Button
-            variant="glass"
-            size="icon"
+        <div className="flex flex-col items-center gap-2.5 px-6 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          {/* Grab handle doubles as the close button: tap it, or drag the sheet down. */}
+          <button
+            type="button"
             aria-label="Close now playing"
             onClick={() => setOpen(false)}
+            className="grid h-8 w-16 place-items-center rounded-full bg-white/10 text-white/80 ring-1 ring-white/10 backdrop-blur-md transition hover:bg-white/15 hover:text-white active:scale-95"
           >
             <ChevronDownIcon className="size-5" />
-          </Button>
-          <div className="min-w-0 px-4 text-center">
-            <p className="text-sm font-semibold">Now Playing</p>
-            <p className="truncate text-[11px] text-white/55">
+          </button>
+          <div className="w-full min-w-0 text-center">
+            <p className="text-[10px] font-semibold tracking-[0.2em] text-white/50 uppercase">
               {source?.kind === "radio"
                 ? "Radio"
-                : (source?.title ?? song.album?.name)}
+                : source
+                  ? `Playing from ${source.kind}`
+                  : "Now playing"}
+            </p>
+            <p className="mx-auto max-w-xs truncate text-sm font-semibold">
+              {source?.title ?? song.album?.name}
             </p>
           </div>
-          <div className="size-10" aria-hidden />
         </div>
 
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-5 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:gap-7 lg:flex-row lg:gap-16">
-          <div className="w-full max-w-[min(78vw,42dvh,26rem)] lg:max-w-[min(30rem,60dvh)]">
-            <div className="np-pop">
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-6 px-6 pt-2 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] lg:flex-row lg:justify-center lg:gap-16">
+          <div className="flex w-full flex-1 items-center justify-center lg:flex-none lg:w-auto">
+            <div className="np-pop w-full max-w-[min(86vw,50dvh,28rem)] lg:w-[min(30rem,60dvh)] lg:max-w-none">
               <Dial song={song} />
             </div>
           </div>
