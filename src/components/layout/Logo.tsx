@@ -54,7 +54,7 @@ export function Logo({
       </span>
       {!compact && (
         <span className="font-display text-xl font-extrabold tracking-tight">
-          Tune<span className="text-gradient">Trek</span>
+          Tune<span className="text-primary">Trek</span>
         </span>
       )}
     </Link>
