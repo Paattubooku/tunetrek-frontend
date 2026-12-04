@@ -1,4 +1,4 @@
-import { HeartIcon, StarIcon } from "lucide-react";
+import { StarIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useNavigate } from "react-router";
 import { useFavorites, useToggleFavorite } from "@/lib/api/queries";
@@ -7,22 +7,21 @@ import { cn } from "@/lib/utils";
 import { useSignedIn } from "@/stores/auth";
 
 /**
- * Heart toggle with a burst animation. Sends signed-out users to log in.
- * `variant="star"` is the white, glowing star used on the Now Playing sheet.
+ * Favourite (star) toggle with a burst animation. Sends signed-out users to log in.
+ * `tone="light"` is the white, glowing star used on the Now Playing sheet.
  */
 export function LikeButton({
   item,
   className,
   size = "size-5",
-  variant = "heart",
+  tone = "default",
 }: {
   item: Card;
   className?: string;
   size?: string;
-  variant?: "heart" | "star";
+  tone?: "default" | "light";
 }) {
-  const star = variant === "star";
-  const Icon = star ? StarIcon : HeartIcon;
+  const star = tone === "light";
   const signedIn = useSignedIn();
   const nav = useNavigate();
   const fav = useFavorites();
@@ -52,7 +51,7 @@ export function LikeButton({
       )}
     >
       <motion.span key={String(on)} initial={{ scale: on ? 0.4 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>
-        <Icon className={cn(size, on && "fill-current")} />
+        <StarIcon className={cn(size, on && "fill-current")} />
       </motion.span>
       <AnimatePresence>
         {on && (

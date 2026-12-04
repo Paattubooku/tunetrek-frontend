@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { HeartIcon, HistoryIcon, LibraryIcon, ListMusicIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { HistoryIcon, LibraryIcon, ListMusicIcon, PlusIcon, StarIcon, Trash2Icon } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -85,7 +85,7 @@ function MyPlaylists() {
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       <motion.div whileHover={{ y: -4 }}>
         <Link to="/library?tab=songs" className="relative flex aspect-square flex-col justify-end overflow-hidden rounded-2xl bg-linear-to-br from-primary to-brand-2 p-4 text-white shadow-xl">
-          <HeartIcon className="absolute top-4 left-4 size-8 fill-white" />
+          <StarIcon className="absolute top-4 left-4 size-8 fill-white" />
           <p className="font-display text-xl font-bold">Liked songs</p>
           <p className="text-sm text-white/80">{liked} songs</p>
         </Link>
@@ -120,7 +120,7 @@ function LikedSongs() {
   if (fav.isLoading) return <TrackListSkeleton />;
   if (!songs.length)
     return (
-      <EmptyState icon={<HeartIcon className="size-7" />} title="Songs you like appear here">
+      <EmptyState icon={<StarIcon className="size-7" />} title="Songs you like appear here">
         <p className="text-sm text-muted-foreground">Tap the heart on any song to save it.</p>
       </EmptyState>
     );

@@ -166,7 +166,14 @@ export function RepeatButton({ className }: { className?: string }) {
     </Tip>
   );
 }
-export function QueueButton({ className }: { className?: string }) {
+export function QueueButton({
+  className,
+  pill = false,
+}: {
+  className?: string;
+  /** Labelled pill (Now Playing) instead of a bare icon. */
+  pill?: boolean;
+}) {
   const open = usePlayer((s) => s.queueOpen);
   const set = usePlayer((s) => s.setQueueOpen);
   return (
@@ -177,12 +184,15 @@ export function QueueButton({ className }: { className?: string }) {
         aria-pressed={open}
         onClick={(e) => (e.stopPropagation(), set(!open))}
         className={cn(
-          iconBtn,
-          open && "text-primary hover:text-primary",
+          pill
+            ? "inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-5 text-sm font-semibold text-white/85 backdrop-blur-md transition hover:bg-white/15 hover:text-white active:scale-95"
+            : iconBtn,
+          open && (pill ? "bg-white text-black hover:bg-white hover:text-black" : "text-primary hover:text-primary"),
           className,
         )}
       >
         <ListMusicIcon className="size-[18px]" />
+        {pill && "Queue"}
       </button>
     </Tip>
   );

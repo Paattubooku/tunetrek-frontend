@@ -170,7 +170,7 @@ export function NowPlaying() {
                   </p>
                 </motion.div>
               </AnimatePresence>
-              <LikeButton item={song} variant="star" size="size-6" />
+              <LikeButton item={song} tone="light" size="size-6" />
               <SongMenu
                 song={song}
                 trigger={
@@ -196,19 +196,17 @@ export function NowPlaying() {
               <ShuffleButton className="text-white/70" />
             </div>
             <div
-              className="np-rise flex items-center justify-between"
+              className="np-rise grid grid-cols-[1fr_auto_1fr] items-center"
               style={delay(0.14)}
             >
               <VolumeControl className="text-white/70 max-sm:hidden" />
-              <div className="ml-auto flex items-center gap-1">
-                {source?.kind === "radio" && (
-                  <RadioIcon
-                    className="size-4 text-white/60"
-                    aria-label="Radio"
-                  />
-                )}
-                <QueueButton className="text-white/70" />
-              </div>
+              <QueueButton pill className="col-start-2" />
+              {source?.kind === "radio" && (
+                <RadioIcon
+                  className="col-start-3 size-4 justify-self-end text-white/60"
+                  aria-label="Radio"
+                />
+              )}
             </div>
           </div>
         </div>
