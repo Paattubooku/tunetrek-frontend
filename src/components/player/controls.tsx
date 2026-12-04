@@ -23,14 +23,14 @@ export function PlayPause({
   size = "md",
   className,
 }: {
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }) {
   const playing = usePlayer((s) => s.isPlaying);
   const buffering = usePlayer((s) => s.buffering);
   const toggle = usePlayer((s) => s.toggle);
-  const dim = { sm: "size-9", md: "size-10", lg: "size-16" }[size];
-  const icon = { sm: "size-4", md: "size-5", lg: "size-7" }[size];
+  const dim = { sm: "size-9", md: "size-10", lg: "size-16", xl: "size-20" }[size];
+  const icon = { sm: "size-4", md: "size-5", lg: "size-7", xl: "size-9" }[size];
   return (
     <Tip label={playing ? "Pause" : "Play"} shortcut="Space">
       <motion.button

@@ -144,7 +144,7 @@ export function NowPlaying() {
 
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-6 px-6 pt-2 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))] lg:flex-row lg:justify-center lg:gap-16">
           <div className="flex w-full flex-1 items-center justify-center lg:flex-none lg:w-auto">
-            <div className="np-pop w-full max-w-[min(86vw,50dvh,28rem)] lg:w-[min(30rem,60dvh)] lg:max-w-none">
+            <div className="np-pop w-full max-w-[min(76vw,44dvh,25rem)] lg:w-[min(30rem,60dvh)] lg:max-w-none">
               <Dial song={song} />
             </div>
           </div>
@@ -194,9 +194,9 @@ export function NowPlaying() {
               style={delay(0.1)}
             >
               <RepeatButton className="text-white/70" />
-              <PrevButton className="text-white [&_svg]:size-7" />
-              <PlayPause size="lg" className="bg-white text-black" />
-              <NextButton className="text-white [&_svg]:size-7" />
+              <PrevButton className="text-white [&_svg]:size-9" />
+              <PlayPause size="xl" className="bg-white text-black" />
+              <NextButton className="text-white [&_svg]:size-9" />
               <ShuffleButton className="text-white/70" />
             </div>
             <div
