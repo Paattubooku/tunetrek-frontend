@@ -46,7 +46,7 @@ export default function Radio() {
 
 function Hero() {
   return (
-    <section className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-primary via-fuchsia-600 to-brand-2 p-6 text-white shadow-2xl sm:p-10">
+    <section className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-primary to-brand-2 p-6 text-white shadow-2xl sm:p-10">
       <motion.div
         aria-hidden
         className="absolute -top-24 -right-24 -z-10 size-80 rounded-full border-[28px] border-white/10"

@@ -169,7 +169,7 @@ function KindResults({ kind, q }: { kind: SearchKind; q: string }) {
   );
 }
 
-const TILE_COLORS = ["from-violet-500 to-fuchsia-500", "from-rose-500 to-orange-400", "from-emerald-500 to-teal-400", "from-sky-500 to-indigo-500", "from-amber-500 to-red-500", "from-pink-500 to-purple-600", "from-lime-500 to-emerald-600", "from-cyan-500 to-blue-600"];
+const TILE_COLORS = ["from-violet-500 to-indigo-600", "from-rose-500 to-orange-400", "from-emerald-500 to-teal-400", "from-sky-500 to-indigo-500", "from-amber-500 to-red-500", "from-purple-500 to-violet-700", "from-lime-500 to-emerald-600", "from-cyan-500 to-blue-600"];
 
 function Browse({ onPick }: { onPick: (q: string) => void }) {
   const languages = useLanguages();
