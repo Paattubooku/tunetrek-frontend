@@ -135,11 +135,7 @@ export function NowPlaying() {
                 : (source?.title ?? song.album?.name)}
             </p>
           </div>
-          <LikeButton
-            item={song}
-            size="size-5"
-            className="size-10 rounded-full bg-white/10 backdrop-blur-md hover:bg-white/15"
-          />
+          <div className="size-10" aria-hidden />
         </div>
 
         <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-5 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:gap-7 lg:flex-row lg:gap-16">
@@ -150,27 +146,44 @@ export function NowPlaying() {
           </div>
 
           <div className="flex w-full max-w-md flex-col gap-5">
-            <div className="np-rise text-center" style={delay(0.05)}>
+            <div
+              className="np-rise flex items-center gap-3"
+              style={delay(0.05)}
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={song.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  className="min-w-0"
+                  initial={{ opacity: 0, x: 16 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -16 }}
+                  className="min-w-0 flex-1"
                 >
                   <Link
                     to={`/song/${song.id}`}
                     onClick={() => setOpen(false)}
-                    className="block truncate font-display text-2xl font-bold tracking-wide uppercase hover:underline sm:text-3xl"
+                    className="block truncate font-display text-xl font-bold hover:underline sm:text-2xl"
                   >
                     {song.title}
                   </Link>
-                  <p className="mt-1 truncate text-sm text-white/60">
+                  <p className="truncate text-lg text-white/55 sm:text-xl">
                     {artistNames(song)}
                   </p>
                 </motion.div>
               </AnimatePresence>
+              <LikeButton item={song} variant="star" size="size-6" />
+              <SongMenu
+                song={song}
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="More options"
+                    className="text-white hover:bg-white/10 hover:text-white"
+                  >
+                    <MoreHorizontalIcon className="size-6" />
+                  </Button>
+                }
+              />
             </div>
             <div
               className="np-rise flex items-center justify-between px-1"
@@ -195,19 +208,6 @@ export function NowPlaying() {
                   />
                 )}
                 <QueueButton className="text-white/70" />
-                <SongMenu
-                  song={song}
-                  trigger={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="More options"
-                      className="text-white/70 hover:bg-white/10 hover:text-white"
-                    >
-                      <MoreHorizontalIcon className="size-5" />
-                    </Button>
-                  }
-                />
               </div>
             </div>
           </div>
