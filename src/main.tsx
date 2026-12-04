@@ -7,8 +7,10 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { ApiError } from "./lib/api/client";
 import { preventZoom } from "./lib/no-zoom";
+import { installErrorReporting } from "./lib/report";
 
 preventZoom();
+installErrorReporting();
 
 const queryClient = new QueryClient({
   defaultOptions: {
