@@ -41,7 +41,7 @@ import {
   ShuffleButton,
   VolumeControl,
 } from "./controls";
-import { Dial, WavyArt } from "./Dial";
+import { Dial } from "./Dial";
 import { QueueList } from "./QueuePanel";
 
 // Open/close motion is plain CSS (see .np-* in index.css): transitions run on the compositor, so they
@@ -231,10 +231,25 @@ export function NowPlaying() {
                     : { height: "auto", opacity: 1, marginBottom: 0 }
                 }
                 transition={{ type: "spring", stiffness: 380, damping: 38 }}
-                className="shrink-0 overflow-hidden"
+                // Clip only while tucked away: the cover must be free to fly in from the dial.
+                className={cn("shrink-0", headerHidden && "overflow-hidden")}
               >
                 <div className="flex items-center gap-3">
-                  <WavyArt song={song} layoutId="np-art" className="size-16 shrink-0" />
+                  <motion.div
+                    layoutId="np-art"
+                    transition={{ type: "spring", stiffness: 320, damping: 34 }}
+                    // borderRadius in style so motion keeps the corners round while it scales.
+                    style={{ borderRadius: 14 }}
+                    className="size-16 shrink-0 overflow-hidden bg-white/10 shadow-lg shadow-black/40"
+                  >
+                    <img
+                      // Same size the dial already loaded, so the morph never shows a blank box.
+                      src={img(song.image, "large")}
+                      alt=""
+                      className="size-full object-cover"
+                      draggable={false}
+                    />
+                  </motion.div>
                   <motion.div
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
