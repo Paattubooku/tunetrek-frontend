@@ -31,6 +31,13 @@
   --brand-2: oklch(0.5 0.2 275);
   --accent-art: 124 58 237;
   --surface-glass: oklch(1 0 0 / 0.72);
+  /* Artwork tints. Light theme keeps them pale: a strong tint over white turns khaki or beige. */
+  --wash-top: 0.3;
+  --wash-mid: 0.1;
+  --mini-wash-a: 0.2;
+  --mini-wash-b: 0.08;
+  /* Where the artist photo ends. Light theme keeps it dark so the white name and buttons stay readable. */
+  --hero-end: oklch(0.16 0.01 285 / 0.72);
 }
 
 .dark {
@@ -55,6 +62,11 @@
   --ring: oklch(0.7 0.2 293);
   --brand-2: oklch(0.58 0.19 275);
   --surface-glass: oklch(0.15 0.012 285 / 0.72);
+  --wash-top: 0.55;
+  --wash-mid: 0.18;
+  --mini-wash-a: 0.55;
+  --mini-wash-b: 0.25;
+  --hero-end: var(--background);
 }
 
 @theme inline {

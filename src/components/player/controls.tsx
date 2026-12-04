@@ -287,7 +287,7 @@ export function SeekBar({
                 : "bg-linear-to-t from-primary to-brand-2"
               : light
                 ? "bg-white/35"
-                : "bg-foreground/15",
+                : "bg-foreground/25 dark:bg-foreground/15",
           )}
           style={{ height: `${Math.round(h * 100)}%` }}
         />
@@ -330,7 +330,9 @@ export function SeekBar({
           thumbClassName={cn(
             "seek-thumb w-1 rounded-full opacity-100 shadow-[0_0_12px_2px] focus-visible:ring-2",
             size === "sm" ? "h-6" : "h-9",
-            light ? "bg-white shadow-white/70" : "bg-white shadow-brand-2/80",
+            light
+              ? "bg-white shadow-white/70"
+              : "bg-primary shadow-brand-2/60 dark:bg-white dark:shadow-brand-2/80",
           )}
         />
       </div>
