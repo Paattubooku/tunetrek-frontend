@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PageSpinner } from "@/pages/_shared";
+import RouteError from "@/pages/RouteError";
 import { applyTheme, usePrefs } from "@/stores/prefs";
 
 const Home = lazy(() => import("@/pages/Home"));
@@ -31,25 +32,32 @@ const s = (el: React.ReactNode) => <Suspense fallback={<PageSpinner />}>{el}</Su
 const router = createBrowserRouter([
   {
     element: <AppShell />,
+    errorElement: <RouteError />,
     children: [
-      { path: "/", element: s(<Home />) },
-      { path: "/search", element: s(<Search />) },
-      { path: "/album/:id", element: s(<AlbumPage />) },
-      { path: "/playlist/:id", element: s(<PlaylistPage />) },
-      { path: "/artist/:id", element: s(<ArtistPage />) },
-      { path: "/song/:id", element: s(<SongPage />) },
-      { path: "/radio", element: s(<Radio />) },
-      { path: "/library", element: s(<Library />) },
-      { path: "/library/playlists/:id", element: s(<MyPlaylist />) },
-      { path: "/mix/:id", element: s(<MixPage />) },
-      { path: "/settings", element: s(<Settings />) },
-      { path: "*", element: s(<NotFound />) },
+      {
+        // A crash inside a page keeps the app shell (nav + player) and shows the error in place.
+        errorElement: <RouteError />,
+        children: [
+          { path: "/", element: s(<Home />) },
+          { path: "/search", element: s(<Search />) },
+          { path: "/album/:id", element: s(<AlbumPage />) },
+          { path: "/playlist/:id", element: s(<PlaylistPage />) },
+          { path: "/artist/:id", element: s(<ArtistPage />) },
+          { path: "/song/:id", element: s(<SongPage />) },
+          { path: "/radio", element: s(<Radio />) },
+          { path: "/library", element: s(<Library />) },
+          { path: "/library/playlists/:id", element: s(<MyPlaylist />) },
+          { path: "/mix/:id", element: s(<MixPage />) },
+          { path: "/settings", element: s(<Settings />) },
+          { path: "*", element: s(<NotFound />) },
+        ],
+      },
     ],
   },
-  { path: "/login", element: s(<Login />) },
-  { path: "/register", element: s(<Register />) },
-  { path: "/forgot-password", element: s(<Forgot />) },
-  { path: "/reset-password", element: s(<Reset />) },
+  { path: "/login", element: s(<Login />), errorElement: <RouteError /> },
+  { path: "/register", element: s(<Register />), errorElement: <RouteError /> },
+  { path: "/forgot-password", element: s(<Forgot />), errorElement: <RouteError /> },
+  { path: "/reset-password", element: s(<Reset />), errorElement: <RouteError /> },
 ]);
 
 export function App() {

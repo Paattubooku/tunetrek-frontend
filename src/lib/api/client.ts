@@ -14,15 +14,12 @@ export class ApiError extends Error {
 
 let refreshing: Promise<string | null> | null = null;
 
-/** A valid access token, refreshed 60 s before expiry; one refresh at a time. */
-export async function accessToken(): Promise<string | null> {
-  const s = readSession();
-  if (!s) return null;
-  if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
+/** Swap the refresh token for a new session; one refresh at a time. Signs out only if it fails. */
+function refreshSession(refreshToken: string): Promise<string | null> {
   refreshing ??= fetch(`${API_URL}/v1/auth/refresh`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ refreshToken: s.refresh_token }),
+    body: JSON.stringify({ refreshToken }),
   })
     .then(async (r) => {
       if (!r.ok) throw new Error("refresh");
@@ -40,15 +37,35 @@ export async function accessToken(): Promise<string | null> {
   return refreshing;
 }
 
+/** A valid access token, refreshed 60 s before expiry. */
+export async function accessToken(): Promise<string | null> {
+  const s = readSession();
+  if (!s) return null;
+  if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
+  return refreshSession(s.refresh_token);
+}
+
+export const RATE_LIMITED = "Too many tries. Wait a minute and try again.";
+
 type Opts = { method?: string; body?: unknown; auth?: boolean; token?: string; signal?: AbortSignal; keepalive?: boolean };
 
-export async function api<T>(path: string, { method = "GET", body, auth, token, signal, keepalive }: Opts = {}): Promise<T> {
-  const headers: Record<string, string> = {};
-  if (body !== undefined) headers["content-type"] = "application/json";
+export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
+  const { method = "GET", body, auth, token, signal, keepalive } = opts;
+  const send = (t: string | null) => {
+    const headers: Record<string, string> = {};
+    if (body !== undefined) headers["content-type"] = "application/json";
+    if (t) headers.authorization = `Bearer ${t}`;
+    return fetch(`${API_URL}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal, keepalive });
+  };
   const t = token ?? (auth ? await accessToken() : null);
   if (auth && !t) throw new ApiError(401, "Please sign in");
-  if (t) headers.authorization = `Bearer ${t}`;
-  const res = await fetch(`${API_URL}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal, keepalive });
+  let res = await send(t);
+  // A token can be revoked or expire early (clock skew): refresh once and retry before signing out.
+  if (res.status === 401 && auth && !token) {
+    const s = readSession();
+    const fresh = s ? await refreshSession(s.refresh_token) : null;
+    if (fresh) res = await send(fresh);
+  }
   if (!res.ok) {
     let detail = res.statusText;
     try {
@@ -57,6 +74,7 @@ export async function api<T>(path: string, { method = "GET", body, auth, token, 
       /* not JSON */
     }
     if (res.status === 401 && auth) clearSession();
+    if (res.status === 429 && (!detail || /rate limit|too many requests/i.test(detail))) detail = RATE_LIMITED;
     throw new ApiError(res.status, detail);
   }
   return (await res.json()) as T;
