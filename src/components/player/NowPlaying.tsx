@@ -214,10 +214,11 @@ export function NowPlaying() {
 
         <div
           className={cn(
-            "mx-auto flex min-h-0 w-full flex-1 flex-col items-center gap-6 px-6 pt-2 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))]",
+            "mx-auto flex min-h-0 w-full flex-1 flex-col items-center gap-6 px-6 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1rem))]",
             showQueue
-              ? "max-w-md gap-5"
-              : "max-w-6xl lg:flex-row lg:justify-center lg:gap-16",
+              ? "max-w-md gap-5 pt-2"
+              : // pt matches the gap below, so the dial sits midway between the header and the title.
+                "max-w-6xl pt-6 lg:flex-row lg:justify-center lg:gap-16",
           )}
         >
           {showQueue ? (
@@ -263,7 +264,7 @@ export function NowPlaying() {
                       </p>
                     </div>
                     <LikeButton item={song} tone="light" size="size-5" />
-                    {menu("size-5")}
+                    <div className="-mr-2">{menu("size-5")}</div>
                   </motion.div>
                 </div>
               </motion.div>
@@ -359,7 +360,7 @@ export function NowPlaying() {
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.22, type: "spring", stiffness: 260, damping: 30 }}
-                className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_14px,black_calc(100%-28px),transparent)] py-2"
+                className="-mx-4 min-h-0 flex-1 overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_14px,black_calc(100%-28px),transparent)] py-2"
               >
                 <QueueList tone="light" />
               </motion.div>
@@ -411,14 +412,17 @@ export function NowPlaying() {
                     </motion.div>
                   </AnimatePresence>
                   <LikeButton item={song} tone="light" size="size-6" />
-                  {menu("size-6")}
+                  <div className="-mr-2">{menu("size-6")}</div>
                 </div>
               </motion.div>
             )}
             <div
               className={cn(
-                "np-rise flex items-center px-1",
-                showQueue ? "justify-center gap-12" : "mt-3 justify-between",
+                "np-rise grid items-center justify-items-center",
+                // Edge toggles sit flush with the title's edges; prev/next centre in the space either side of play.
+                showQueue
+                  ? "grid-cols-[1fr_auto_1fr]"
+                  : "-mx-2 mt-3 grid-cols-[auto_1fr_auto_1fr_auto]",
               )}
               style={delay(0.1)}
             >
@@ -430,7 +434,10 @@ export function NowPlaying() {
               {!showQueue && <ShuffleButton className="text-ink/70" />}
             </div>
             <div
-              className="np-rise grid grid-cols-[1fr_auto_1fr] items-center"
+              className={cn(
+                "np-rise grid grid-cols-[1fr_auto_1fr] items-center",
+                !showQueue && "mt-2",
+              )}
               style={delay(0.14)}
             >
               <VolumeControl className="text-ink/70 max-sm:hidden" />

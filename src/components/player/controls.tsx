@@ -302,7 +302,10 @@ export function SeekBar({
         className,
       )}
     >
-      <span className="w-10 text-right">{formatDuration(shown)}</span>
+      {/* On the sheet the times sit flush with the content edges; in the bar they keep a fixed width. */}
+      <span className={light ? "shrink-0" : "w-10 text-right"}>
+        {formatDuration(shown)}
+      </span>
       <div
         className={cn(
           "group/seek relative flex-1",
@@ -336,7 +339,9 @@ export function SeekBar({
           )}
         />
       </div>
-      <span className="w-10">{formatDuration(duration)}</span>
+      <span className={light ? "shrink-0" : "w-10"}>
+        {formatDuration(duration)}
+      </span>
     </div>
   );
 }
