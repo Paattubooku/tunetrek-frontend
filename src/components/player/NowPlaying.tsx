@@ -4,6 +4,7 @@ import {
   AnimatePresence,
   animate,
   motion,
+  useDragControls,
   useMotionValue,
   useReducedMotion,
 } from "motion/react";
@@ -22,10 +23,10 @@ import {
   PrevButton,
   QueueButton,
   RepeatButton,
-  SeekBar,
   ShuffleButton,
   VolumeControl,
 } from "./controls";
+import { Dial } from "./Dial";
 
 // Open/close motion is plain CSS (see .np-* in index.css): transitions run on the compositor, so they
 // stay smooth even while React or the audio engine keeps the main thread busy. Only the drag gesture
@@ -37,11 +38,11 @@ export function NowPlaying() {
   const open = usePlayer((s) => s.nowPlayingOpen);
   const song = usePlayer(current);
   const setOpen = usePlayer((s) => s.setNowPlaying);
-  const playing = usePlayer((s) => s.isPlaying);
   const source = usePlayer((s) => s.source);
   const upNext = usePlayer((s) => s.queue[s.index + 1]);
   const reduce = useReducedMotion();
   const dragY = useMotionValue(0);
+  const sheetDrag = useDragControls();
   const [r, g, b] = useArtColor(song ? img(song.image, "medium") : undefined);
   useBackToClose(open, () => setOpen(false));
 
@@ -79,6 +80,12 @@ export function NowPlaying() {
       <motion.div
         style={{ y: dragY }}
         drag={reduce || !open ? false : "y"}
+        dragControls={sheetDrag}
+        dragListener={false}
+        onPointerDown={(e) => {
+          // Dragging the progress ring seeks; anywhere else pulls the sheet down.
+          if (!(e.target as Element).closest("[data-ring]")) sheetDrag.start(e);
+        }}
         dragDirectionLock
         dragMomentum={false}
         dragConstraints={{ top: 0 }}
@@ -123,87 +130,63 @@ export function NowPlaying() {
             <ChevronDownIcon className="size-5" />
           </Button>
           <div className="min-w-0 px-4 text-center">
-            <p className="text-[11px] font-semibold tracking-widest text-white/60 uppercase">
+            <p className="text-sm font-semibold">Now Playing</p>
+            <p className="truncate text-[11px] text-white/55">
               {source?.kind === "radio"
                 ? "Radio"
-                : source
-                  ? `Playing from ${source.kind}`
-                  : "Now playing"}
-            </p>
-            <p className="truncate text-sm font-semibold">
-              {source?.title ?? song.album?.name}
+                : (source?.title ?? song.album?.name)}
             </p>
           </div>
-          <SongMenu
-            song={song}
-            trigger={
-              <Button variant="glass" size="icon" aria-label="More options">
-                <MoreHorizontalIcon className="size-5" />
-              </Button>
-            }
+          <LikeButton
+            item={song}
+            size="size-5"
+            className="size-10 rounded-full bg-white/10 backdrop-blur-md hover:bg-white/15"
           />
         </div>
 
-        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-6 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:gap-8 lg:flex-row lg:gap-16">
-          <div className="aspect-square w-full max-w-[min(80vw,40dvh,26rem)] lg:max-w-[min(30rem,60dvh)]">
-            <div className="np-pop size-full">
-              <motion.div
-                initial={false}
-                animate={{ scale: playing ? 1 : 0.9 }}
-                transition={{ type: "spring", stiffness: 260, damping: 22 }}
-                className="size-full"
-              >
-                <Artwork
-                  image={song.image}
-                  eager
-                  rounded="rounded-3xl"
-                  className="size-full shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)]"
-                />
-              </motion.div>
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-5 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:gap-7 lg:flex-row lg:gap-16">
+          <div className="w-full max-w-[min(78vw,42dvh,26rem)] lg:max-w-[min(30rem,60dvh)]">
+            <div className="np-pop">
+              <Dial song={song} />
             </div>
           </div>
 
           <div className="flex w-full max-w-md flex-col gap-5">
-            <div
-              className="np-rise flex items-end justify-between gap-3"
-              style={delay(0.05)}
-            >
+            <div className="np-rise text-center" style={delay(0.05)}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={song.id}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
                   className="min-w-0"
                 >
                   <Link
                     to={`/song/${song.id}`}
                     onClick={() => setOpen(false)}
-                    className="block truncate font-display text-2xl font-bold hover:underline sm:text-3xl"
+                    className="block truncate font-display text-2xl font-bold tracking-wide uppercase hover:underline sm:text-3xl"
                   >
                     {song.title}
                   </Link>
-                  <p className="truncate text-white/70">{artistNames(song)}</p>
+                  <p className="mt-1 truncate text-sm text-white/60">
+                    {artistNames(song)}
+                  </p>
                 </motion.div>
               </AnimatePresence>
-              <LikeButton item={song} size="size-6" className="text-white/70" />
-            </div>
-            <div className="np-rise" style={delay(0.085)}>
-              <SeekBar tone="light" bars={56} />
             </div>
             <div
-              className="np-rise flex items-center justify-between"
-              style={delay(0.12)}
+              className="np-rise flex items-center justify-between px-1"
+              style={delay(0.1)}
             >
-              <ShuffleButton className="text-white/70" />
+              <RepeatButton className="text-white/70" />
               <PrevButton className="text-white [&_svg]:size-7" />
               <PlayPause size="lg" className="bg-white text-black" />
               <NextButton className="text-white [&_svg]:size-7" />
-              <RepeatButton className="text-white/70" />
+              <ShuffleButton className="text-white/70" />
             </div>
             <div
               className="np-rise flex items-center justify-between"
-              style={delay(0.155)}
+              style={delay(0.14)}
             >
               <VolumeControl className="text-white/70 max-sm:hidden" />
               <div className="ml-auto flex items-center gap-1">
@@ -214,11 +197,24 @@ export function NowPlaying() {
                   />
                 )}
                 <QueueButton className="text-white/70" />
+                <SongMenu
+                  song={song}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="More options"
+                      className="text-white/70 hover:bg-white/10 hover:text-white"
+                    >
+                      <MoreHorizontalIcon className="size-5" />
+                    </Button>
+                  }
+                />
               </div>
             </div>
             {upNext && (
               <button
-                style={delay(0.19)}
+                style={delay(0.18)}
                 type="button"
                 onClick={() => usePlayer.getState().next()}
                 className="np-rise flex items-center gap-3 rounded-2xl bg-white/10 p-2.5 text-left transition hover:bg-white/15"
