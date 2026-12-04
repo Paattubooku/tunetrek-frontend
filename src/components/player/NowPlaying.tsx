@@ -62,6 +62,7 @@ export function NowPlaying() {
     setShowQueue(false);
     setQueueClosed(true);
   };
+  const radio = source?.kind === "radio";
   const toggleQueue = () => (showQueue ? closeQueue() : setShowQueue(true));
   // Reopening the sheet starts from the cover again.
   const [wasOpen, setWasOpen] = useState(open);
@@ -231,7 +232,7 @@ export function NowPlaying() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.16, duration: 0.3 }}
-                className="grid grid-cols-3 gap-2"
+                className={cn("grid gap-2", radio ? "grid-cols-2" : "grid-cols-3")}
               >
                 <QueuePill
                   label="Shuffle"
@@ -251,13 +252,17 @@ export function NowPlaying() {
                     <RepeatIcon className="size-[18px]" />
                   )}
                 </QueuePill>
-                <QueuePill
-                  label="Keep playing similar songs"
-                  on={autoplay}
-                  onClick={() => setAutoplay(!autoplay)}
-                >
-                  <InfinityIcon className="size-5" />
-                </QueuePill>
+                {/* A station always tops itself up, so the switch would do nothing there. */}
+                {!radio && (
+                  <QueuePill
+                    label="Keep playing similar songs"
+                    on={autoplay}
+                    disabled={repeat !== "off"}
+                    onClick={() => setAutoplay(!autoplay)}
+                  >
+                    <InfinityIcon className="size-5" />
+                  </QueuePill>
+                )}
               </motion.div>
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
@@ -266,11 +271,17 @@ export function NowPlaying() {
               >
                 <p className="font-display font-bold">Continue Playing</p>
                 <p className="truncate text-xs text-white/55">
-                  {autoplay
-                    ? "Autoplaying similar music"
-                    : source?.title
-                      ? `From ${source.title}`
-                      : "Up next"}
+                  {repeat === "one"
+                    ? "Repeating this song"
+                    : repeat === "all"
+                      ? "Repeating this queue"
+                      : radio
+                        ? "Radio keeps going with similar songs"
+                        : autoplay
+                          ? "Autoplaying similar music"
+                          : source?.title
+                            ? `From ${source.title}`
+                            : "Up next"}
                 </p>
               </motion.div>
               <motion.div
@@ -377,11 +388,14 @@ export function NowPlaying() {
 function QueuePill({
   label,
   on,
+  disabled = false,
   onClick,
   children,
 }: {
   label: string;
   on: boolean;
+  /** Shown dimmed when another setting (repeat) overrides it. */
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -390,9 +404,10 @@ function QueuePill({
       type="button"
       aria-label={label}
       aria-pressed={on}
+      disabled={disabled}
       onClick={onClick}
       className={cn(
-        "grid h-9 place-items-center rounded-full transition active:scale-95",
+        "grid h-9 place-items-center rounded-full transition active:scale-95 disabled:pointer-events-none disabled:opacity-35",
         on
           ? "bg-white/85 text-black"
           : "bg-white/10 text-white/80 hover:bg-white/15",
