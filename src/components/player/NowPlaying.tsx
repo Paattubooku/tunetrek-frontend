@@ -58,7 +58,9 @@ export function NowPlaying() {
   const [showQueue, setShowQueue] = useState(false);
   // Once the queue has been closed, the title row fades back in instead of just appearing.
   const [queueClosed, setQueueClosed] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const closeQueue = () => {
+    setHeaderHidden(false);
     setShowQueue(false);
     setQueueClosed(true);
   };
@@ -69,6 +71,7 @@ export function NowPlaying() {
   if (open !== wasOpen) {
     setWasOpen(open);
     if (!open) {
+      setHeaderHidden(false);
       setShowQueue(false);
       setQueueClosed(false);
     }
@@ -92,6 +95,7 @@ export function NowPlaying() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       if (showQueue) {
+        setHeaderHidden(false);
         setShowQueue(false);
         setQueueClosed(true);
       } else setOpen(false);
@@ -210,24 +214,36 @@ export function NowPlaying() {
         >
           {showQueue ? (
             <div className="flex min-h-0 w-full flex-1 flex-col gap-4 pt-2">
-              <div className="flex items-center gap-3">
-                <WavyArt song={song} layoutId="np-art" className="size-16 shrink-0" />
-                <motion.div
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.12, duration: 0.3 }}
-                  className="flex min-w-0 flex-1 items-center gap-1"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-display font-bold">{song.title}</p>
-                    <p className="truncate text-sm text-white/55">
-                      {artistNames(song)}
-                    </p>
-                  </div>
-                  <LikeButton item={song} tone="light" size="size-5" />
-                  {menu("size-5")}
-                </motion.div>
-              </div>
+              {/* Scrolling the list tucks this row away for more room; back at the top it returns. */}
+              <motion.div
+                initial={false}
+                animate={
+                  headerHidden
+                    ? { height: 0, opacity: 0, marginBottom: -16 }
+                    : { height: "auto", opacity: 1, marginBottom: 0 }
+                }
+                transition={{ type: "spring", stiffness: 380, damping: 38 }}
+                className="shrink-0 overflow-hidden"
+              >
+                <div className="flex items-center gap-3">
+                  <WavyArt song={song} layoutId="np-art" className="size-16 shrink-0" />
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.12, duration: 0.3 }}
+                    className="flex min-w-0 flex-1 items-center gap-1"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-display font-bold">{song.title}</p>
+                      <p className="truncate text-sm text-white/55">
+                        {artistNames(song)}
+                      </p>
+                    </div>
+                    <LikeButton item={song} tone="light" size="size-5" />
+                    {menu("size-5")}
+                  </motion.div>
+                </div>
+              </motion.div>
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -286,6 +302,13 @@ export function NowPlaying() {
               </motion.div>
               <motion.div
                 data-no-sheet-drag
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  // Hysteresis, and only when the list is long enough to stay scrolled once it grows.
+                  if (!headerHidden && el.scrollTop > 24 && el.scrollHeight - el.clientHeight > 160)
+                    setHeaderHidden(true);
+                  else if (headerHidden && el.scrollTop <= 2) setHeaderHidden(false);
+                }}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.22, type: "spring", stiffness: 260, damping: 30 }}
