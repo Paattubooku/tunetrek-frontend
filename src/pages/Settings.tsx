@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckIcon,
+  DownloadIcon,
   InfinityIcon,
   LanguagesIcon,
   MonitorIcon,
@@ -22,6 +23,7 @@ import { useSignedIn } from "@/stores/auth";
 import { LANGUAGES, type Quality, type Theme, usePrefs } from "@/stores/prefs";
 import { ChangePassword } from "./auth/ChangePassword";
 import { RevealText } from "@/components/motion/RevealText";
+import { AppleMusicImport } from "@/components/settings/AppleMusicImport";
 
 export default function Settings() {
   const p = usePrefs();
@@ -132,6 +134,16 @@ export default function Settings() {
             ]}
           />
         </Panel>
+
+        {signedIn && (
+          <Panel
+            icon={<DownloadIcon />}
+            title="Import from Apple Music"
+            desc="Bring your library, Favourite Songs and playlists over with an iPhone Shortcut. Songs are matched to the TuneTrek catalogue; ones it can't find are listed."
+          >
+            <AppleMusicImport />
+          </Panel>
+        )}
 
         {signedIn && <ChangePassword />}
 

@@ -532,3 +532,35 @@ export const allowInRecs = (type: Hidden["type"], id: string) =>
     method: "DELETE",
     auth: true,
   });
+
+// ---- Apple Music import (iPhone Shortcut uploads; the app matches songs step by step) ----
+export type ImportJob = {
+  id: string;
+  kind: "library" | "favourites" | "playlist";
+  name: string;
+  total: number;
+  done: number;
+  matched: number;
+  unmatched: number;
+  status: "pending" | "running" | "done";
+  createdAt: string;
+};
+export const importCodeQuery = queryOptions({
+  queryKey: ["me", "import-code"],
+  queryFn: () =>
+    api<{ exists: boolean; createdAt: string | null; lastUsedAt: string | null }>("/v1/me/import-code", { auth: true }),
+});
+export const importsQuery = queryOptions({
+  queryKey: ["me", "imports"],
+  queryFn: () => api<{ items: ImportJob[] }>("/v1/me/imports", { auth: true }),
+});
+export const importUnmatchedQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["me", "imports", id, "unmatched"],
+    queryFn: () => api<{ items: { title: string; artist: string }[] }>(`/v1/me/imports/${id}/unmatched`, { auth: true }),
+  });
+export const newImportCode = () => api<{ code: string }>("/v1/me/import-code", { method: "POST", auth: true });
+export const deleteImportCode = () => api("/v1/me/import-code", { method: "DELETE", auth: true });
+export const deleteImport = (id: string) => api(`/v1/me/imports/${id}`, { method: "DELETE", auth: true });
+export const importStep = () =>
+  api<{ job: ImportJob | null; pending: number }>("/v1/me/imports/step", { method: "POST", auth: true });
