@@ -3,6 +3,7 @@ import type * as React from "react";
 import { useArtColor } from "@/hooks/use-art-color";
 import { type Image, img } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
+import { Art3D } from "./Art3D";
 import { Artwork } from "./Artwork";
 import { RevealText } from "@/components/motion/RevealText";
 
@@ -33,7 +34,11 @@ export function CollectionHeader({
       <div className="absolute inset-0 -z-10 transition-[background] duration-700" style={{ background: `linear-gradient(180deg, rgb(${r} ${g} ${b} / var(--wash-top)) 0%, rgb(${r} ${g} ${b} / var(--wash-mid)) 60%, transparent 100%)` }} />
       <motion.div style={{ y, opacity }} className="flex flex-col items-center gap-6 md:flex-row md:items-end">
         <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 200, damping: 22 }}>
-          <Artwork image={image} eager alt={title} rounded={round ? "rounded-full" : "rounded-2xl"} className="w-40 shadow-2xl shadow-black/50 min-[400px]:w-48 sm:w-56 lg:w-60" />
+          {round ? (
+            <Artwork image={image} eager alt={title} rounded="rounded-full" className="w-40 shadow-2xl shadow-black/50 min-[400px]:w-48 sm:w-56 lg:w-60" />
+          ) : (
+            <Art3D image={image} flipKey={img(image, "small") ?? title} glow={`${r} ${g} ${b}`} eager alt={title} className="w-40 min-[400px]:w-48 sm:w-56 lg:w-60" />
+          )}
         </motion.div>
         <div className="min-w-0 text-center md:text-left">
           <p className="text-xs font-semibold tracking-widest text-foreground/70 uppercase">{kind}</p>
