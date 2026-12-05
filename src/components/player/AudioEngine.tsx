@@ -552,12 +552,10 @@ export function AudioEngine() {
         "seekto",
         (d) => d.seekTime != null && P.getState().seekTo(d.seekTime),
       );
-      set("seekbackward", (d) =>
-        P.getState().seekTo(a.currentTime - (d.seekOffset ?? 10)),
-      );
-      set("seekforward", (d) =>
-        P.getState().seekTo(a.currentTime + (d.seekOffset ?? 10)),
-      );
+      // iOS shows ±10 s skip buttons instead of previous/next whenever these two are set, so leave
+      // them off: the lock screen then shows track buttons, and the scrubber still seeks (seekto).
+      set("seekbackward", null);
+      set("seekforward", null);
     }
 
     return () => {
