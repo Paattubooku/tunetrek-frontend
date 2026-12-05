@@ -41,7 +41,7 @@ import {
   ShuffleButton,
   VolumeControl,
 } from "./controls";
-import { Dial } from "./Dial";
+import { Cover3D } from "./Cover3D";
 import { QueueList } from "./QueuePanel";
 
 // Open/close motion is plain CSS (see .np-* in index.css): transitions run on the compositor, so they
@@ -376,8 +376,8 @@ export function NowPlaying() {
             </div>
           ) : (
             <div className="flex w-full flex-1 items-center justify-center lg:w-auto lg:flex-none">
-              <div className="np-pop w-full max-w-[min(76vw,44dvh,25rem)] lg:w-[min(30rem,60dvh)] lg:max-w-none">
-                <Dial song={song} layoutId="np-art" />
+              <div className="np-pop w-full max-w-[min(80vw,42dvh,26rem)] lg:w-[min(30rem,60dvh)] lg:max-w-none">
+                <Cover3D song={song} glow={`${r} ${g} ${b}`} layoutId="np-art" />
               </div>
             </div>
           )}
@@ -418,13 +418,18 @@ export function NowPlaying() {
                 </div>
               </motion.div>
             )}
+            {!showQueue && (
+              <div className="np-rise" style={delay(0.08)}>
+                <SeekBar tone="light" bars={56} />
+              </div>
+            )}
             <div
               className={cn(
                 "np-rise grid items-center justify-items-center",
                 // Edge toggles sit flush with the title's edges; prev/next centre in the space either side of play.
                 showQueue
                   ? "grid-cols-[1fr_auto_1fr]"
-                  : "-mx-2 mt-3 grid-cols-[auto_1fr_auto_1fr_auto]",
+                  : "-mx-2 grid-cols-[auto_1fr_auto_1fr_auto]",
               )}
               style={delay(0.1)}
             >
