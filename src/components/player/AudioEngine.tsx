@@ -128,6 +128,7 @@ export function AudioEngine() {
       }
       setSource(list[0] as string, startAt);
       updateMediaSession(song);
+      registerMediaActions(a);
       document.title = `${song.title} · ${artistNames(song, 2)}`;
       if (useAuth.getState().user) {
         addRecent(song)
@@ -532,31 +533,10 @@ export function AudioEngine() {
     a.addEventListener("error", onError);
     a.addEventListener("loadedmetadata", onMeta);
 
-    if ("mediaSession" in navigator) {
-      const ms = navigator.mediaSession;
-      const set = (
-        k: MediaSessionAction,
-        h: MediaSessionActionHandler | null,
-      ) => {
-        try {
-          ms.setActionHandler(k, h);
-        } catch {
-          /* unsupported action */
-        }
-      };
-      set("play", () => P.getState().setPlaying(true));
-      set("pause", () => P.getState().setPlaying(false));
-      set("previoustrack", () => P.getState().prev());
-      set("nexttrack", () => P.getState().next());
-      set(
-        "seekto",
-        (d) => d.seekTime != null && P.getState().seekTo(d.seekTime),
-      );
-      // iOS shows ±10 s skip buttons instead of previous/next whenever these two are set, so leave
-      // them off: the lock screen then shows track buttons, and the scrubber still seeks (seekto).
-      set("seekbackward", null);
-      set("seekforward", null);
-    }
+    registerMediaActions(a);
+    // Safari can reset the lock-screen buttons when a new track starts, so apply them again.
+    const onPlayingActions = () => registerMediaActions(a);
+    a.addEventListener("playing", onPlayingActions);
 
     return () => {
       unsub();
@@ -572,6 +552,7 @@ export function AudioEngine() {
       a.removeEventListener("canplay", onCanPlay);
       a.removeEventListener("error", onError);
       a.removeEventListener("loadedmetadata", onMeta);
+      a.removeEventListener("playing", onPlayingActions);
     };
   }, [qc]);
 
@@ -599,6 +580,34 @@ export function AudioEngine() {
   );
 
   return null;
+}
+
+/**
+ * Lock-screen and headphone actions. Previous/next only: iOS shows ±10 s skip buttons instead of
+ * track buttons while it thinks skipping is supported, and Safari treats skipping as supported by
+ * default. Clearing a handler only turns that off if one was set first, so each skip handler is set
+ * and then cleared. The scrubber still seeks through "seekto".
+ */
+function registerMediaActions(a: HTMLAudioElement) {
+  if (!("mediaSession" in navigator)) return;
+  const ms = navigator.mediaSession;
+  const P = usePlayer;
+  const set = (k: MediaSessionAction, h: MediaSessionActionHandler | null) => {
+    try {
+      ms.setActionHandler(k, h);
+    } catch {
+      /* unsupported action */
+    }
+  };
+  set("play", () => P.getState().setPlaying(true));
+  set("pause", () => P.getState().setPlaying(false));
+  set("previoustrack", () => P.getState().prev());
+  set("nexttrack", () => P.getState().next());
+  set("seekto", (d) => d.seekTime != null && P.getState().seekTo(d.seekTime));
+  for (const k of ["seekbackward", "seekforward"] as const) {
+    set(k, () => P.getState().seekTo(a.currentTime));
+    set(k, null);
+  }
 }
 
 function updateMediaSession(song: Song) {
