@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { BadgeCheckIcon, PauseIcon, PlayIcon, RadioIcon } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useState } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { LikeButton } from "@/components/media/LikeButton";
@@ -61,70 +61,36 @@ function ArtistHero({ artist: a }: { artist: Artist }) {
   const active = usePlayer((s) => s.source?.kind === "artist" && s.source.id === a.id);
   const playing = usePlayer((s) => s.isPlaying) && active;
   const top = a.topSongs ?? [];
-  const reduce = useReducedMotion();
   return (
     <header className="relative isolate -mx-4 -mt-20 overflow-hidden sm:-mx-6 lg:-mx-8">
-      {/* Backdrop: the photo blurred into a colour field, so its low resolution never shows. */}
-      <motion.div style={{ scale, opacity: fade }} className="absolute inset-0 -z-10" aria-hidden>
-        <img src={img(a.image, "medium")} alt="" className="size-full scale-125 object-cover blur-3xl saturate-150" />
-        <div
-          className="absolute inset-0 transition-[background] duration-700"
-          style={{ background: `radial-gradient(90% 70% at 50% 30%, rgb(${r} ${g} ${b} / 0.45), transparent 70%), linear-gradient(180deg, rgb(0 0 0 / 0.25) 0%, rgb(0 0 0 / 0.35) 50%, var(--hero-end) 100%)` }}
-        />
+      <motion.div style={{ scale, opacity: fade }} className="absolute inset-0 -z-10">
+        <img src={img(a.image)} alt="" aria-hidden className="size-full object-cover object-[50%_25%]" />
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgb(${r} ${g} ${b} / 0.35) 0%, rgb(0 0 0 / 0.35) 45%, var(--hero-end) 100%)` }} />
       </motion.div>
-      <div className="flex flex-col items-center gap-6 px-4 pt-24 pb-6 text-center sm:px-6 md:flex-row md:items-end md:gap-8 md:text-left lg:px-8">
-        {/* Portrait at its real size, with a slowly turning glow ring and a gentle float. */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", stiffness: 200, damping: 22 }}
-          className="relative shrink-0"
-        >
-          <div aria-hidden className="absolute -inset-6 rounded-full opacity-70 blur-2xl transition-[background] duration-700" style={{ background: `rgb(${r} ${g} ${b})` }} />
-          <motion.div
-            animate={reduce ? undefined : { y: [0, -6, 0] }}
-            transition={{ duration: 5, ease: "easeInOut", repeat: Number.POSITIVE_INFINITY }}
-            className="relative grid size-44 place-items-center rounded-full p-[3px] min-[400px]:size-48 sm:size-56"
-          >
-            <motion.span
-              aria-hidden
-              className="absolute inset-0 rounded-full"
-              style={{ background: `conic-gradient(from 0deg, rgb(${r} ${g} ${b}), rgb(255 255 255 / 0.85), rgb(${r} ${g} ${b}), rgb(255 255 255 / 0.15), rgb(${r} ${g} ${b}))` }}
-              animate={reduce ? undefined : { rotate: 360 }}
-              transition={{ duration: 8, ease: "linear", repeat: Number.POSITIVE_INFINITY }}
-            />
-            <img
-              src={img(a.image)}
-              alt={a.name}
-              className="relative size-full rounded-full border-4 border-black/40 object-cover object-[50%_25%] shadow-2xl shadow-black/50"
-            />
-          </motion.div>
-        </motion.div>
-        <div className="min-w-0">
-          {a.isVerified && (
-            <p className="flex items-center justify-center gap-1.5 text-sm font-semibold text-white md:justify-start">
-              <BadgeCheckIcon className="size-5 fill-sky-500 text-white" /> Verified artist
-            </p>
-          )}
-          <RevealText as="h1" onLoad delay={0.05} text={a.name} className="mt-1 font-display text-4xl font-black tracking-tight text-balance text-white drop-shadow-lg sm:text-6xl lg:text-7xl" />
-          {!!a.followers && <p className="mt-2 text-sm font-medium text-white/80">{formatCount(a.followers)} followers</p>}
-          <div className="mt-5 flex items-center justify-center gap-3 md:justify-start">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.94 }}>
-              <Button
-                size="icon-lg"
-                variant="gradient"
-                aria-label={playing ? "Pause" : "Play top songs"}
-                disabled={!top.length}
-                onClick={() => (active ? usePlayer.getState().toggle() : usePlayer.getState().playList(top, 0, source))}
-              >
-                {playing ? <PauseIcon className="size-6 fill-current" /> : <PlayIcon className="ml-0.5 size-6 fill-current" />}
-              </Button>
-            </motion.div>
-            <Button variant="glass" onClick={() => void playStation({ type: "artist", name: a.name, artistId: a.id, ...(languages.length ? { lang: languages.join(",") } : {}) }, { id: `artist:${a.id}`, title: a.name })}>
-              <RadioIcon /> Artist radio
+      <div className="flex min-h-[22rem] flex-col justify-end px-4 pt-28 pb-6 sm:min-h-[26rem] sm:px-6 lg:px-8">
+        {a.isVerified && (
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
+            <BadgeCheckIcon className="size-5 fill-sky-500 text-white" /> Verified artist
+          </p>
+        )}
+        <RevealText as="h1" onLoad delay={0.05} text={a.name} className="mt-2 font-display text-5xl font-black tracking-tight text-white drop-shadow-lg sm:text-7xl lg:text-8xl" />
+        {!!a.followers && <p className="mt-3 text-sm font-medium text-white/80">{formatCount(a.followers)} followers</p>}
+        <div className="mt-6 flex items-center gap-3">
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.94 }}>
+            <Button
+              size="icon-lg"
+              variant="gradient"
+              aria-label={playing ? "Pause" : "Play top songs"}
+              disabled={!top.length}
+              onClick={() => (active ? usePlayer.getState().toggle() : usePlayer.getState().playList(top, 0, source))}
+            >
+              {playing ? <PauseIcon className="size-6 fill-current" /> : <PlayIcon className="ml-0.5 size-6 fill-current" />}
             </Button>
-            <LikeButton item={a} size="size-6" className="text-white/80" />
-          </div>
+          </motion.div>
+          <Button variant="glass" onClick={() => void playStation({ type: "artist", name: a.name, artistId: a.id, ...(languages.length ? { lang: languages.join(",") } : {}) }, { id: `artist:${a.id}`, title: a.name })}>
+            <RadioIcon /> Artist radio
+          </Button>
+          <LikeButton item={a} size="size-6" className="text-white/80" />
         </div>
       </div>
     </header>
