@@ -64,7 +64,7 @@ function ArtistHero({ artist: a }: { artist: Artist }) {
   return (
     <header className="relative isolate -mx-4 -mt-20 overflow-hidden sm:-mx-6 lg:-mx-8">
       <motion.div style={{ scale, opacity: fade }} className="absolute inset-0 -z-10">
-        <img src={img(a.image)} alt="" aria-hidden className="size-full object-cover object-[50%_25%]" />
+        <img src={img(a.image)} alt="" aria-hidden className="size-full object-cover object-[50%_25%] blur-[2px]" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgb(${r} ${g} ${b} / 0.35) 0%, rgb(0 0 0 / 0.35) 45%, var(--hero-end) 100%)` }} />
       </motion.div>
       <div className="flex min-h-[22rem] flex-col justify-end px-4 pt-28 pb-6 sm:min-h-[26rem] sm:px-6 lg:px-8">
