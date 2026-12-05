@@ -16,12 +16,14 @@ import { usePlayer } from "@/stores/player";
 /** Card thickness: this many thin slices behind the art give it a visible edge as it turns. */
 const SLICES = 8;
 const RADIUS = 24;
+/** Loop speed: one full figure-of-eight takes about 5.8 s. */
+const TEMPO = 1.8;
 
 /**
  * Now Playing cover: a thick, glossy card that floats and turns through a slow 3D loop on its own.
- * Tilt, height, glare, edge and floor shadow all come from one clock, so they move together. The
- * loop eases to a stop when paused and picks up again on play; a new song spins the card round to
- * show its art. Reduce Motion keeps the card still.
+ * Tilt, height, glare, edge and floor shadow all come from one clock, so they move together. It keeps
+ * moving while paused too; a new song spins the card round to show its art. Reduce Motion keeps the
+ * card still.
  */
 export function Cover3D({
   song,
@@ -39,10 +41,10 @@ export function Cover3D({
   const playing = usePlayer((s) => s.isPlaying);
   const reduce = useReducedMotion() ?? false;
 
-  // One clock drives everything. `speed` springs between 0 and 1 so pausing slows the loop to a
-  // stop instead of freezing it mid-turn, and playing again winds it back up.
-  const speed = useSpring(playing && !reduce ? 1 : 0, { stiffness: 30, damping: 14 });
-  useEffect(() => speed.set(playing && !reduce ? 1 : 0), [playing, reduce, speed]);
+  // One clock drives everything. The loop runs whether or not a song is playing; `speed` only
+  // springs to 0 under Reduce Motion.
+  const speed = useSpring(reduce ? 0 : 1, { stiffness: 30, damping: 14 });
+  useEffect(() => speed.set(reduce ? 0 : 1), [reduce, speed]);
   const phase = useRef(0);
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
@@ -50,7 +52,7 @@ export function Cover3D({
   const lift = useMotionValue(0);
   useAnimationFrame((_, dt) => {
     const s = speed.get();
-    phase.current += (Math.min(dt, 64) / 1000) * s;
+    phase.current += (Math.min(dt, 64) / 1000) * s * TEMPO;
     const t = phase.current;
     // Two slightly different frequencies trace a slow figure-of-eight, so the loop never looks mechanical.
     rx.set(s * 11 * Math.sin(t * 0.9));
