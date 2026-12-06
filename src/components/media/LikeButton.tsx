@@ -9,6 +9,7 @@ import { useSignedIn } from "@/stores/auth";
 /**
  * Favourite (star) toggle with a burst animation. Sends signed-out users to log in.
  * `tone="light"` is the Now Playing sheet's star: ink when off, brand purple when on.
+ * `tone="overlay"` sits on artwork (Home spotlight): white outline when off, brand purple when on.
  */
 export function LikeButton({
   item,
@@ -19,7 +20,7 @@ export function LikeButton({
   item: Card;
   className?: string;
   size?: string;
-  tone?: "default" | "light";
+  tone?: "default" | "light" | "overlay";
 }) {
   const star = tone === "light";
   const signedIn = useSignedIn();
@@ -44,7 +45,11 @@ export function LikeButton({
           ? on
             ? "text-primary hover:text-primary"
             : "text-ink/80 hover:text-ink"
-          : on
+          : tone === "overlay"
+            ? on
+              ? "text-primary hover:text-primary"
+              : "text-white/85 hover:text-white"
+            : on
             ? "text-primary hover:text-foreground"
             : "text-muted-foreground hover:text-foreground",
         className,

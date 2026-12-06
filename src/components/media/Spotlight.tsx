@@ -102,7 +102,7 @@ function Slide({ song, songs, index }: { song: Song; songs: Song[]; index: numbe
               {playing ? <PauseIcon className="size-4 fill-current sm:size-5" /> : <PlayIcon className="size-4 fill-current sm:size-5" />}
               {playing ? "Pause" : "Play"}
             </button>
-            <LikeButton item={song} size="size-5 sm:size-6" className="text-white/85 hover:text-white" />
+            <LikeButton item={song} tone="overlay" size="size-5 sm:size-6" />
           </div>
         </div>
       </div>
