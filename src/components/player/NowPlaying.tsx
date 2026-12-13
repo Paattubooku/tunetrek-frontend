@@ -119,6 +119,7 @@ export function NowPlaying() {
   const menu = (icon: string) => (
     <SongMenu
       song={song}
+      sleepTimer
       trigger={
         <Button
           variant="ghost"

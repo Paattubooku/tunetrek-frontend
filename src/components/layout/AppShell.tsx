@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect } from "react";
 import { useLocation, useOutlet } from "react-router";
 import { AudioEngine } from "@/components/player/AudioEngine";
+import { SleepEngine } from "@/components/player/SleepEngine";
 import { MiniPlayer } from "@/components/player/MiniPlayer";
 import { NowPlaying } from "@/components/player/NowPlaying";
 import { QueuePanel } from "@/components/player/QueuePanel";
@@ -55,6 +56,7 @@ export function AppShell() {
       <SearchPalette />
       <NewPlaylistDialog />
       <AudioEngine />
+      <SleepEngine />
     </div>
   );
 }

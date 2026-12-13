@@ -8,6 +8,7 @@ import {
   PaletteIcon,
   SparklesIcon,
   SunIcon,
+  TimerIcon,
   WavesIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -22,6 +23,7 @@ import { useSignedIn } from "@/stores/auth";
 import { LANGUAGES, type Quality, type Theme, usePrefs } from "@/stores/prefs";
 import { ChangePassword } from "./auth/ChangePassword";
 import { RevealText } from "@/components/motion/RevealText";
+import { SleepTimer } from "@/components/settings/SleepTimer";
 
 export default function Settings() {
   const p = usePrefs();
@@ -109,6 +111,14 @@ export default function Settings() {
 
         <Panel icon={<InfinityIcon />} title="Playback">
           <AutoplaySwitch />
+        </Panel>
+
+        <Panel
+          icon={<TimerIcon />}
+          title="Sleep timer"
+          desc="Stop the music after a while. The last 10 seconds fade out. Keeps counting if you reload the page."
+        >
+          <SleepTimer />
         </Panel>
 
         {signedIn && (
