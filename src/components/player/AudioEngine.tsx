@@ -26,6 +26,7 @@ import { prefetchStreams, streamUrls } from "@/lib/stream";
 import { useAuth } from "@/stores/auth";
 import { current, usePlayer } from "@/stores/player";
 import { usePrefs } from "@/stores/prefs";
+import { stopForSleep, useSleep } from "@/stores/sleep";
 
 const PREFETCH = 10;
 
@@ -449,6 +450,11 @@ export function AudioEngine() {
       const song = session.current.song;
       finishSession(true, false);
       session.current = { song, ms: 0, last: null };
+      // Sleep timer set to "End of this song": stop here instead of moving on.
+      if (useSleep.getState().mode === "song") {
+        stopForSleep();
+        return;
+      }
       if (P.getState().repeat === "one") {
         a.currentTime = 0;
         void a.play();
