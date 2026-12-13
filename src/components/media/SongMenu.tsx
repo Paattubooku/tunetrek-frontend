@@ -10,10 +10,12 @@ import {
   ListPlusIcon,
   ListStartIcon,
   MicVocalIcon,
+  MoonIcon,
   MoreHorizontalIcon,
   PlusIcon,
   RadioIcon,
   Share2Icon,
+  XIcon,
 } from "lucide-react";
 import { useState } from "react";
 import type * as React from "react";
@@ -40,9 +42,11 @@ import {
   useSignedInQuery,
 } from "@/lib/api/queries";
 import type { Song } from "@/lib/api/types";
+import { formatLeft, SLEEP_MINUTES, sleepLeft } from "@/lib/sleep";
 import { useSignedIn } from "@/stores/auth";
 import { usePlayer } from "@/stores/player";
 import { share } from "@/lib/share";
+import { useSleep } from "@/stores/sleep";
 import { useUI } from "@/stores/ui";
 
 /** The "…" menu on every track: queue, playlists, radio, navigation, share. */
@@ -52,6 +56,7 @@ export function SongMenu({
   removeLabel = "Remove from this playlist",
   trigger,
   hideable,
+  sleepTimer,
 }: {
   song: Song;
   onRemove?: () => void;
@@ -59,6 +64,8 @@ export function SongMenu({
   trigger?: React.ReactNode;
   /** In recommendations: offer "Hide this song" and "Don't recommend <artist>". */
   hideable?: boolean;
+  /** In Now Playing: offer the sleep timer. */
+  sleepTimer?: boolean;
 }) {
   const nav = useNavigate();
   const { pathname } = useLocation();
@@ -69,7 +76,54 @@ export function SongMenu({
   // On phones a side submenu has no room and runs off the screen, so the
   // playlist list replaces the menu's items instead.
   const [compact, setCompact] = useState(false);
-  const [view, setView] = useState<"main" | "playlists">("main");
+  const [view, setView] = useState<"main" | "playlists" | "sleep">("main");
+  const sleep = useSleep();
+  const [now, setNow] = useState(() => Date.now());
+  const sleepLabel =
+    sleep.mode === "time" && sleep.endsAt
+      ? formatLeft(sleepLeft(sleep.endsAt, now))
+      : sleep.mode === "song"
+        ? "End of song"
+        : null;
+  const sleepItems = (
+    <>
+      {SLEEP_MINUTES.map((m) => (
+        <DropdownMenuItem
+          key={m}
+          aria-label={`Stop playing in ${m} minutes`}
+          onSelect={() => {
+            sleep.startMinutes(m);
+            toast(`Sleep timer set for ${m} min`, { icon: "🌙" });
+          }}
+        >
+          {m} minutes
+        </DropdownMenuItem>
+      ))}
+      <DropdownMenuItem
+        aria-label="Stop playing at the end of this song"
+        onSelect={() => {
+          sleep.startEndOfSong();
+          toast("Music will stop after this song", { icon: "🌙" });
+        }}
+      >
+        End of this song
+      </DropdownMenuItem>
+      {sleep.mode && (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            aria-label="Turn off the sleep timer"
+            onSelect={() => {
+              sleep.clear();
+              toast("Sleep timer off");
+            }}
+          >
+            <XIcon /> Turn off timer
+          </DropdownMenuItem>
+        </>
+      )}
+    </>
+  );
   // "Not for me": hide now from every mix in the cache, tell the API, offer Undo.
   const hide = async (type: "song" | "artist", id: string, name: string) => {
     const drop = (x: Song) =>
@@ -137,7 +191,10 @@ export function SongMenu({
     <DropdownMenu
       modal={false}
       onOpenChange={(open) => {
-        if (open) setCompact(matchMedia("(max-width: 639px)").matches);
+        if (open) {
+          setCompact(matchMedia("(max-width: 639px)").matches);
+          setNow(Date.now());
+        }
         setView("main");
       }}
     >
@@ -158,7 +215,21 @@ export function SongMenu({
         className="max-h-(--radix-dropdown-menu-content-available-height) w-56 overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        {view === "playlists" ? (
+        {view === "sleep" ? (
+          <>
+            <DropdownMenuItem
+              onSelect={(e) => {
+                e.preventDefault();
+                setView("main");
+              }}
+              className="font-medium"
+            >
+              <ChevronLeftIcon /> Sleep timer
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {sleepItems}
+          </>
+        ) : view === "playlists" ? (
           <>
             <DropdownMenuItem
               onSelect={(e) => {
@@ -264,6 +335,33 @@ export function SongMenu({
             >
               <Share2Icon /> Share
             </DropdownMenuItem>
+            {sleepTimer && (
+              <>
+                <DropdownMenuSeparator />
+                {compact ? (
+                  <DropdownMenuItem
+                    onSelect={(e) => {
+                      e.preventDefault();
+                      setView("sleep");
+                    }}
+                  >
+                    <MoonIcon /> Sleep timer
+                    <span className="ml-auto flex items-center gap-1 text-xs text-primary tabular-nums">
+                      {sleepLabel}
+                      <ChevronRightIcon className="text-muted-foreground" />
+                    </span>
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                      <MoonIcon className="size-4 text-muted-foreground" /> Sleep timer
+                      {sleepLabel && <span className="ml-auto text-xs text-primary tabular-nums">{sleepLabel}</span>}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="w-48">{sleepItems}</DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                )}
+              </>
+            )}
           </>
         )}
       </DropdownMenuContent>
