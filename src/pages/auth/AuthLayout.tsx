@@ -15,10 +15,10 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
   );
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="relative isolate hidden overflow-hidden bg-[oklch(0.12_0.03_290)] p-12 text-white lg:flex lg:flex-col">
+      <div className="relative isolate hidden overflow-hidden bg-[#2b2d42] p-12 text-[#edf2f4] lg:flex lg:flex-col">
         {blob("-top-20 -left-20 size-96 bg-primary/60", 16)}
         {blob("top-1/3 right-0 size-80 bg-brand-2/50", 20)}
-        {blob("bottom-0 left-1/4 size-96 bg-sky-500/30", 24)}
+        {blob("bottom-0 left-1/4 size-96 bg-[#8d99ae]/25", 24)}
         <Logo className="relative" />
         <div className="relative mt-auto max-w-md">
           <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="font-display text-5xl leading-tight font-black tracking-tight">

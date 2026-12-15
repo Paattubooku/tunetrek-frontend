@@ -9,40 +9,40 @@
 :root {
   color-scheme: light;
   --radius: 0.9rem;
-  --background: oklch(0.985 0.004 286);
-  --foreground: oklch(0.18 0.02 285);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 285);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 285);
-  --primary: oklch(0.58 0.24 293);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.95 0.008 286);
-  --secondary-foreground: oklch(0.22 0.02 285);
-  --muted: oklch(0.95 0.008 286);
-  --muted-foreground: oklch(0.5 0.02 286);
-  --accent: oklch(0.94 0.02 293);
-  --accent-foreground: oklch(0.22 0.02 285);
-  --destructive: oklch(0.6 0.22 25);
-  --border: oklch(0.91 0.008 286);
-  --input: oklch(0.91 0.008 286);
-  --ring: oklch(0.58 0.24 293);
-  /* Second brand colour: a deeper indigo-violet, so brand gradients stay in the violet family (no pink). */
-  --brand-2: oklch(0.5 0.2 275);
-  --accent-art: 124 58 237;
-  --surface-glass: oklch(1 0 0 / 0.72);
+  --background: #edf2f4;
+  --foreground: #2b2d42;
+  --card: color-mix(in oklab, #edf2f4 45%, white);
+  --card-foreground: #2b2d42;
+  --popover: color-mix(in oklab, #edf2f4 35%, white);
+  --popover-foreground: #2b2d42;
+  --primary: #d90429;
+  --primary-foreground: #edf2f4;
+  --secondary: color-mix(in oklab, #edf2f4 80%, #8d99ae);
+  --secondary-foreground: #2b2d42;
+  --muted: color-mix(in oklab, #edf2f4 80%, #8d99ae);
+  --muted-foreground: #61687d;
+  --accent: color-mix(in oklab, #edf2f4 68%, #8d99ae);
+  --accent-foreground: #2b2d42;
+  --destructive: #d90429;
+  --border: color-mix(in oklab, #edf2f4 62%, #8d99ae);
+  --input: color-mix(in oklab, #edf2f4 45%, #8d99ae);
+  --ring: #d90429;
+  /* Second brand colour: the brighter red, so brand gradients run crimson ↔ red. Palette: coolors.co/2b2d42-8d99ae-edf2f4-ef233c-d90429 */
+  --brand-2: #ef233c;
+  --accent-art: 217 4 41;
+  --surface-glass: color-mix(in oklab, #edf2f4 78%, transparent);
   /* Artwork tints. Light theme keeps them pale: a strong tint over white turns khaki or beige. */
   --wash-top: 0.3;
   --wash-mid: 0.1;
   --mini-wash-a: 0.2;
   --mini-wash-b: 0.08;
   /* Where the artist photo ends. Light theme keeps it dark so the white name and buttons stay readable. */
-  --hero-end: oklch(0.16 0.01 285 / 0.72);
+  --hero-end: color-mix(in oklab, #2b2d42 72%, transparent);
   /* Now Playing sheet: ink is its text/icon colour; the rest tune its art-tinted backdrop. */
-  --ink: oklch(0.2 0.02 285);
+  --ink: #2b2d42;
   --np-blur: 0.55;
   --np-wash: 0.5;
-  --np-shade: 255 255 255;
+  --np-shade: 237 242 244;
   --np-shade-top: 0.35;
   --np-shade-end: 0.82;
   --np-art-shadow: 0.28;
@@ -50,32 +50,34 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.13 0.012 285);
-  --foreground: oklch(0.97 0.004 286);
-  --card: oklch(0.17 0.014 285);
-  --card-foreground: oklch(0.97 0.004 286);
-  --popover: oklch(0.19 0.015 285);
-  --popover-foreground: oklch(0.97 0.004 286);
-  --primary: oklch(0.7 0.2 293);
-  --primary-foreground: oklch(0.13 0.012 285);
-  --secondary: oklch(0.23 0.016 285);
-  --secondary-foreground: oklch(0.97 0.004 286);
-  --muted: oklch(0.22 0.014 285);
-  --muted-foreground: oklch(0.68 0.016 286);
-  --accent: oklch(0.25 0.03 293);
-  --accent-foreground: oklch(0.97 0.004 286);
-  --destructive: oklch(0.65 0.21 25);
-  --border: oklch(1 0 0 / 0.08);
-  --input: oklch(1 0 0 / 0.12);
-  --ring: oklch(0.7 0.2 293);
-  --brand-2: oklch(0.58 0.19 275);
-  --surface-glass: oklch(0.15 0.012 285 / 0.72);
+  --background: #2b2d42;
+  --foreground: #edf2f4;
+  --card: #313348;
+  --card-foreground: #edf2f4;
+  --popover: #35384d;
+  --popover-foreground: #edf2f4;
+  --primary: #d90429;
+  --primary-foreground: #edf2f4;
+  --secondary: #393c51;
+  --secondary-foreground: #edf2f4;
+  --muted: #393c51;
+  --muted-foreground: color-mix(in oklab, #8d99ae 78%, #edf2f4);
+  --accent: #3f4358;
+  --accent-foreground: #edf2f4;
+  --destructive: #ee6b7c;
+  --border: color-mix(in oklab, #edf2f4 10%, transparent);
+  --input: color-mix(in oklab, #edf2f4 16%, transparent);
+  --ring: #ef233c;
+  --brand-2: #ef233c;
+  --surface-glass: color-mix(in oklab, #2b2d42 78%, transparent);
   --wash-top: 0.55;
   --wash-mid: 0.18;
   --mini-wash-a: 0.55;
   --mini-wash-b: 0.25;
   --hero-end: var(--background);
-  --ink: #fff;
+  --ink: #edf2f4;
+  /* Both reds are too dark for text on #2b2d42 (3.2:1 / 2.6:1), so red text uses this lighter coral (4.5:1); fills keep #d90429. */
+  --primary-ink: #ee6b7c;
   --np-blur: 0.5;
   --np-wash: 0.6;
   --np-shade: 0 0 0;
@@ -241,4 +243,10 @@
 /* Rows and grids waiting to stagger their cards in (see use-stagger-reveal.ts). */
 [data-reveal="pending"] > * {
   opacity: 0;
+}
+
+/* Dark theme: red text and icons use the lighter red so they stay readable on #2b2d42. */
+.dark .text-primary,
+.dark .hover\:text-primary:hover {
+  color: var(--primary-ink);
 }
