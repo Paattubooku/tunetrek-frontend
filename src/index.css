@@ -78,6 +78,9 @@
   --ink: #edf2f4;
   /* Both reds are too dark for text on #2b2d42 (3.2:1 / 2.6:1), so red text uses this lighter coral (4.5:1); fills keep #d90429. */
   --primary-ink: #ee6b7c;
+  /* Gradient text (e.g. your name on Home): coral → bright red, 4.5:1 and 3.2:1 on navy (large text needs 3:1). */
+  --text-gradient-a: #ee6b7c;
+  --text-gradient-b: #ef233c;
   --np-blur: 0.5;
   --np-wash: 0.6;
   --np-shade: 0 0 0;
@@ -170,7 +173,8 @@
 }
 
 @utility text-gradient {
-  background: linear-gradient(100deg, var(--primary), var(--brand-2));
+  /* Dark theme swaps in readable stops (see .dark): crimson is only 2.6:1 on navy. */
+  background: linear-gradient(100deg, var(--text-gradient-a, var(--primary)), var(--text-gradient-b, var(--brand-2)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
