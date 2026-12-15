@@ -22,6 +22,8 @@ export function SleepEngine() {
       if (mode === "time" && endsAt) {
         const left = sleepLeft(endsAt, Date.now());
         if (left <= 0) {
+          // Put the volume back even if playback was already paused mid-fade.
+          if (faded) a.volume = vol;
           faded = false;
           if (P.getState().isPlaying) stopForSleep();
           else useSleep.getState().clear();
