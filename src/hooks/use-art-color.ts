@@ -2,7 +2,7 @@ import { getColor } from "colorthief";
 import { useEffect, useState } from "react";
 
 const cache = new Map<string, [number, number, number]>();
-const FALLBACK: [number, number, number] = [124, 58, 237];
+const FALLBACK: [number, number, number] = [162, 44, 41]; // #a22c29, the brand red
 
 /** Dominant colour of an artwork (Color Thief), boosted so it works as a dark-UI accent. */
 export function useArtColor(src: string | undefined): [number, number, number] {
