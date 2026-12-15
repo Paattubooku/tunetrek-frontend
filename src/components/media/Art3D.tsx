@@ -125,7 +125,7 @@ export function Art3D({
                 <div
                   key={i}
                   aria-hidden
-                  className="absolute inset-0 bg-[#131814]"
+                  className="absolute inset-0 bg-[#313348]"
                   style={{ borderRadius: RADIUS, transform: `translateZ(${-(i + 1) * 1.4}px)` }}
                 />
               ))}
