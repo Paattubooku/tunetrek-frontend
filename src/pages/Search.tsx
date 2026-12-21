@@ -7,7 +7,7 @@ import { Artwork } from "@/components/media/Artwork";
 import { CardGrid, CardGridSkeleton, Shelf } from "@/components/media/Shelf";
 import { TrackList, TrackListSkeleton } from "@/components/media/TrackList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useBlurOnDrag } from "@/hooks/use-blur-on-drag";
+import { useBlurOnTouchOutside } from "@/hooks/use-blur-on-touch-outside";
 import { useDebounced } from "@/hooks/use-debounce";
 import { cardHref, usePlayCard } from "@/hooks/use-play";
 import { chartsQuery, type SearchKind, searchKindQuery, searchQuery, topSearchesQuery, useLanguages } from "@/lib/api/queries";
@@ -26,7 +26,8 @@ export default function Search() {
   const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "all";
   const dq = useDebounced(q.trim(), 300);
   const inputRef = useRef<HTMLInputElement>(null);
-  useBlurOnDrag(inputRef);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useBlurOnTouchOutside(inputRef, boxRef);
 
   useEffect(() => {
     const next = new URLSearchParams(params);
@@ -41,7 +42,7 @@ export default function Search() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative">
+      <div ref={boxRef} className="relative">
         <SearchIcon className="absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" />
         <input
           ref={inputRef}
