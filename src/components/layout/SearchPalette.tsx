@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRightIcon, HistoryIcon, Loader2Icon, PlayIcon, TrendingUpIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Artwork } from "@/components/media/Artwork";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { useBlurOnDrag } from "@/hooks/use-blur-on-drag";
 import { useDebounced } from "@/hooks/use-debounce";
 import { cardHref, usePlayCard } from "@/hooks/use-play";
 import { searchQuery, topSearchesQuery, useLanguages } from "@/lib/api/queries";
@@ -17,6 +18,8 @@ export function SearchPalette() {
   const open = useUI((u) => u.searchOpen);
   const setOpen = useUI((u) => u.setSearchOpen);
   const [q, setQ] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  useBlurOnDrag(inputRef);
   const dq = useDebounced(q.trim(), 200);
   const nav = useNavigate();
   const play = usePlayCard();
@@ -62,7 +65,7 @@ export function SearchPalette() {
           <DialogPrimitive.Title className="sr-only">Search</DialogPrimitive.Title>
           <Command shouldFilter={false} loop>
             <div className="relative">
-              <CommandInput value={q} onValueChange={setQ} placeholder="What do you want to listen to?" autoFocus />
+              <CommandInput ref={inputRef} value={q} onValueChange={setQ} placeholder="What do you want to listen to?" autoFocus />
               {res.isFetching && <Loader2Icon className="absolute top-1/2 right-4 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
             </div>
             <CommandList>
