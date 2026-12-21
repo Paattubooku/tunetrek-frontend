@@ -1,12 +1,13 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { HistoryIcon, PlayIcon, SearchIcon, XIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Artwork } from "@/components/media/Artwork";
 import { CardGrid, CardGridSkeleton, Shelf } from "@/components/media/Shelf";
 import { TrackList, TrackListSkeleton } from "@/components/media/TrackList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useBlurOnTouchOutside } from "@/hooks/use-blur-on-touch-outside";
 import { useDebounced } from "@/hooks/use-debounce";
 import { cardHref, usePlayCard } from "@/hooks/use-play";
 import { chartsQuery, type SearchKind, searchKindQuery, searchQuery, topSearchesQuery, useLanguages } from "@/lib/api/queries";
@@ -24,6 +25,9 @@ export default function Search() {
   const [q, setQ] = useState(params.get("q") ?? "");
   const tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "all";
   const dq = useDebounced(q.trim(), 300);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useBlurOnTouchOutside(inputRef, boxRef);
 
   useEffect(() => {
     const next = new URLSearchParams(params);
@@ -38,10 +42,12 @@ export default function Search() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="relative">
+      <div ref={boxRef} className="relative">
         <SearchIcon className="absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground" />
         <input
+          ref={inputRef}
           autoFocus
+          enterKeyHint="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="What do you want to listen to?"
